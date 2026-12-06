@@ -23,6 +23,21 @@ npm test
 Compile some roles: `node tools/compile.mjs spec planner`, a bundle: `node tools/compile.mjs --bundle foundation`, or print without writing: `--stdout`.
 `--min-importance N` (default 7) drops non-essential entries. Anti-traits and entries tagged `always-include` are always kept.
 
+## Use the agents in your own project
+
+Clone this repo once, then install into any project:
+
+```sh
+git clone https://github.com/sivapokuriacn/sdlcagentframework.git
+cd sdlcagentframework
+node tools/install.mjs ~/path/to/your-project            # all 9 agents + the skill
+node tools/install.mjs ~/path/to/your-project --bundle foundation   # only some roles
+node tools/install.mjs --user                            # every project on this machine
+```
+
+Then start a new Claude Code session in your project and run `/agents`. Begin with the product-manager.
+To update, `git pull` here and run the install command again. It overwrites the agent files, so change agents in this repo, never in your project.
+
 ## Roles
 
 | Role | Does | Tools |
