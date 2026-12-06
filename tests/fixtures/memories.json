@@ -1,0 +1,11 @@
+{
+  "memories": [
+    { "type": "procedure", "title": "Zeta step", "importance": 9, "content": "Runs last among nines.", "tags": [] },
+    { "type": "procedure", "title": "Alpha step", "importance": 9, "content": "Runs first among nines.\nSecond line collapses.", "tags": [], "phase": "build" },
+    { "type": "procedure", "title": "Default step", "content": "Importance defaults to 8.", "tags": [] },
+    { "type": "personality", "title": "Calm", "importance": 9, "content": "Stays calm.", "tags": [] },
+    { "type": "anti-trait", "title": "Never guess", "importance": 2, "content": "Low importance, still emitted.", "tags": [] },
+    { "type": "skill", "title": "Niche", "importance": 5, "content": "Dropped at default threshold.", "tags": [] },
+    { "type": "skill", "title": "Pinned niche", "importance": 5, "content": "Kept by always-include.", "tags": ["always-include"] }
+  ]
+}

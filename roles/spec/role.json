@@ -1,0 +1,15 @@
+{
+  "name": "spec",
+  "version": "1.0.0",
+  "description": "Use to write and review specs and gap-analyze them against requirements. Produces docs/specs/<feature>.md.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write"
+  ],
+  "requires": [
+    "spec-driven-development"
+  ],
+  "tokenBudget": 40
+}

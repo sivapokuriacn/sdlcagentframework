@@ -1,0 +1,13 @@
+{
+  "name": "product-manager",
+  "version": "1.0.0",
+  "description": "Use to define user-outcome requirements and prioritize with evidence. Specifies WHAT and WHY, never HOW.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write"
+  ],
+  "requires": [],
+  "tokenBudget": 40
+}

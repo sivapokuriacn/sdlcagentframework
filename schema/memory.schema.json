@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "memory.schema.json",
+  "title": "Role memories",
+  "type": "object",
+  "required": ["memories"],
+  "additionalProperties": false,
+  "properties": {
+    "memories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "title", "content"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["personality", "procedure", "skill", "anti-trait"] },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "importance": { "type": "integer", "minimum": 1, "maximum": 10, "default": 8 },
+          "content": { "type": "string", "minLength": 1 },
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+          },
+          "phase": { "enum": ["plan", "build", "review"] }
+        }
+      }
+    }
+  }
+}

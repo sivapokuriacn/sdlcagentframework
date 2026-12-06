@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "files": {
+    ".claude/agents/architect.md": "9fdf138da0d7bbe8caaaee680449dec18bfcc60e0d9df19af83c08fa2f80308c",
+    ".claude/agents/devops-engineer.md": "74eb90afde6995396a9c27ebb4b122025e9c68f3475f86693808bd4a390761d1",
+    ".claude/agents/engineer.md": "1f55fdb1b20de99ae26a60c9eb4d0e1a47f2b9f9041567e5429754f0c3c5dee6",
+    ".claude/agents/planner.md": "1a148f4dbc9f0d2fd24df89fc520b9c971247af5a1da9038166e3946a9e8df84",
+    ".claude/agents/product-manager.md": "1588e1352735cb783c77f36f821e8c5c3ba7f5825bcad6af7c928bd3777a5c8f",
+    ".claude/agents/qa-engineer.md": "4737a4b98a8a82355239cd91ea08b03b8da65708596bd2a3371ed4a9c3f72bf0",
+    ".claude/agents/reviewer.md": "2c4a6b150fa6a50c620e960dd2a3bed585d6251ebdfec3f7bb9703794a2b35bb",
+    ".claude/agents/security-engineer.md": "7fea549da676cd8de6a5736775fc841f1be5b4cb0f696374bc7c87491c82eb4f",
+    ".claude/agents/spec.md": "78d512e2035f9562d24986c83064375eebe4294d20d3b31c2c113ac5709930cd"
+  }
+}

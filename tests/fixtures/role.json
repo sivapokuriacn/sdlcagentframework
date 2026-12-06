@@ -1,0 +1,8 @@
+{
+  "name": "fixture",
+  "version": "1.2.3",
+  "description": "Fixture role used by the golden-file test.",
+  "tools": ["Read", "Grep", "Bash"],
+  "requires": [],
+  "tokenBudget": 40
+}

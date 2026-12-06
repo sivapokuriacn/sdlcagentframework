@@ -1,0 +1,13 @@
+{
+  "name": "sdlc-agent-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "compile": "node tools/compile.mjs",
+    "compile:all": "node tools/compile.mjs --all",
+    "verify": "node tools/verify.mjs",
+    "test": "node --test tests/"
+  }
+}

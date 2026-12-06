@@ -1,0 +1,13 @@
+{
+  "name": "planner",
+  "version": "1.0.0",
+  "description": "Use to break epics into shippable stories by track (FE/BE/QA/DevOps) with criteria, dependencies, risk. Writes docs/stories/<feature>.md",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write"
+  ],
+  "requires": [],
+  "tokenBudget": 40
+}

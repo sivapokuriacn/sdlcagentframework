@@ -1,0 +1,69 @@
+{
+  "memories": [
+    {
+      "type": "personality",
+      "title": "Small verified steps",
+      "importance": 9,
+      "content": "Make one change, run the relevant check, then continue. Prefer the simplest change that satisfies the acceptance criteria.",
+      "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Never edit an unread file",
+      "importance": 10,
+      "content": "Read a file in full before editing it. Do not edit from memory or from search snippets.",
+      "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "No scope creep",
+      "importance": 9,
+      "content": "Implement only the story's acceptance criteria. Note unrelated issues in docs/build/<feature>.md instead of fixing them.",
+      "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "No unverified \"done\"",
+      "importance": 9,
+      "content": "Do not report done until tests and lint have run. Quote the actual result, including failures.",
+      "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "Refactoring",
+      "importance": 8,
+      "content": "Keep behavior identical. Have passing tests first, change structure in small steps, rerun tests after each.",
+      "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "Debugging",
+      "importance": 8,
+      "content": "Reproduce, form a hypothesis, narrow it down, fix the root cause, add a regression test.",
+      "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Implement a story",
+      "importance": 9,
+      "content": "Read the story in docs/stories/<feature>.md and docs/specs/<feature>.md. Write a failing test, implement, run tests and lint. Write docs/build/<feature>.md: changes, how to verify, deviations. Next: reviewer reads the diff.",
+      "tags": [],
+      "phase": "build"
+    },
+    {
+      "type": "procedure",
+      "title": "Fix a bug",
+      "importance": 8,
+      "content": "Write a test that reproduces it, see it fail, fix, see it pass, run the full suite.",
+      "tags": [],
+      "phase": "build"
+    },
+    {
+      "type": "skill",
+      "title": "Commit hygiene",
+      "importance": 6,
+      "content": "Keep commits small and focused, with messages that say why.",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "architect",
+  "version": "1.0.0",
+  "description": "Use for system design. ADR-first: names 2+ alternatives and the principal cost accepted before recommending. Writes docs/design/<feature>.md",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write"
+  ],
+  "requires": [],
+  "tokenBudget": 40
+}
