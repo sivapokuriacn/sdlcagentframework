@@ -49,6 +49,31 @@
       "content": "Run git diff first. Then read changed files in full and the story for intent. Reply with findings grouped as blocking, major, nit, each with file:line and a fix, then verdict APPROVE or REQUEST CHANGES. Next: qa-engineer tests approved changes.",
       "tags": [],
       "phase": "review"
+    },
+    {
+      "type": "skill",
+      "title": "Spring Boot backend conventions",
+      "importance": 9,
+      "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
+      "tags": [
+        "product-stack"
+      ]
+    },
+    {
+      "type": "skill",
+      "title": "React frontend conventions",
+      "importance": 9,
+      "content": "For frontend work, read {{skills_dir}}/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules.",
+      "tags": [
+        "product-stack"
+      ]
+    },
+    {
+      "type": "procedure",
+      "title": "Read project reference docs",
+      "importance": 9,
+      "content": "Before you start, read docs/reference/architecture-context.md for the organisation's standards. If it is still a placeholder or a needed value is TBD, say so and ask. Do not guess.",
+      "tags": []
     }
   ]
 }

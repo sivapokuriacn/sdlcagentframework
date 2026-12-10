@@ -1,40 +1,77 @@
 #!/usr/bin/env node
-// Copies the compiled agents and skills into a project (or your user folder).
-//   node tools/install.mjs <project-dir>          install into <project-dir>/.claude
-//   node tools/install.mjs --user                 install into ~/.claude (all projects)
-//   node tools/install.mjs <dir> --bundle quality only the roles in that bundle
-// Re-run it any time to update. It overwrites agent files with the same name.
-import { readFileSync, readdirSync, cpSync, mkdirSync, existsSync } from 'node:fs';
+// Installs a built package (packages/<target>/) into a project. Same result as unzipping the zip,
+// but with the starter files copied only when missing, so a team's edits are never overwritten.
+//   node tools/install.mjs <project-dir> [--target claude|copilot] [--bundle <name>]
+//   node tools/install.mjs --user                  Claude agents and skills into ~/.claude (all projects)
+// Run `npm run pack` first if packages/ is out of date. Node 20, no dependencies.
+import { readFileSync, readdirSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { walk } from './pack.mjs';
+import { loadTarget, listTargets } from './compile.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const fail = (m) => { console.error(`error: ${m}`); process.exit(1); };
+const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 
 const user = args.includes('--user');
-const bi = args.indexOf('--bundle');
-const bundle = bi >= 0 ? args[bi + 1] : null;
-const positional = args.filter((a, i) => !a.startsWith('--') && (bi < 0 || i !== bi + 1));
-if (!user && positional.length !== 1) fail('usage: install.mjs <project-dir> | --user  [--bundle <name>]');
+const targetName = opt('--target') ?? 'claude';
+const bundle = opt('--bundle');
+const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--target' && args[i - 1] !== '--bundle');
+if (!user && positional.length !== 1) fail('usage: install.mjs <project-dir> [--target claude|copilot] [--bundle <name>] | --user');
+if (user && targetName !== 'claude') fail('--user is only for the claude target');
+if (!listTargets(root).includes(targetName)) fail(`unknown target "${targetName}" (have: ${listTargets(root).join(', ')})`);
 
-const target = user ? join(homedir(), '.claude') : join(resolve(positional[0]), '.claude');
-if (!user && !existsSync(resolve(positional[0]))) fail(`project folder not found: ${positional[0]}`);
+const target = loadTarget(root, targetName);
+const pkgDir = join(root, 'packages', targetName);
+if (!existsSync(pkgDir)) fail(`packages/${targetName}/ not found. Run: npm run pack`);
 
-let agents = readdirSync(join(root, '.claude', 'agents')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+let allow = null;
 if (bundle) {
   const bundles = JSON.parse(readFileSync(join(root, 'bundles.json'), 'utf8'));
   if (!bundles[bundle]) fail(`unknown bundle "${bundle}" (have: ${Object.keys(bundles).join(', ')})`);
-  agents = agents.filter((a) => bundles[bundle].includes(a));
+  allow = new Set(bundles[bundle].map((r) => `${r}${target.agentExt}`));
 }
 
-mkdirSync(join(target, 'agents'), { recursive: true });
-for (const a of agents) cpSync(join(root, '.claude', 'agents', `${a}.md`), join(target, 'agents', `${a}.md`));
+const STARTER = '.sdlc-agents/starter/';
+const dest = user ? join(homedir(), '.claude') : resolve(positional[0]);
+if (!user && !existsSync(dest)) fail(`project folder not found: ${positional[0]}`);
 
-const skillsDir = join(root, '.claude', 'skills');
-const skills = readdirSync(skillsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-for (const s of skills) cpSync(join(skillsDir, s), join(target, 'skills', s), { recursive: true });
-
-console.log(`installed ${agents.length} agents and ${skills.length} skill(s) into ${target}`);
-console.log('Start a new Claude Code session there and run /agents to confirm.');
+let framework = 0, starterNew = 0, starterKept = 0;
+let instructionsKept = false;
+const put = (from, to, overwrite) => {
+  if (!overwrite && existsSync(to)) return false;
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(from, to);
+  return true;
+};
+for (const [rel] of walk(pkgDir)) {
+  const from = join(pkgDir, rel);
+  if (user) {
+    // ~/.claude gets agents and skills only
+    const m = /^\.claude\/((?:agents|skills)\/.+)$/.exec(rel);
+    if (!m || (allow && m[1].startsWith('agents/') && !allow.has(m[1].slice(7)))) continue;
+    put(from, join(dest, m[1]), true); framework++;
+    continue;
+  }
+  if (allow && rel.startsWith(`${target.agentsDir}/`) && !allow.has(rel.slice(target.agentsDir.length + 1))) continue;
+  if (rel.startsWith(STARTER)) {
+    put(from, join(dest, rel), true); // the pristine starter copy is always refreshed
+    if (put(from, join(dest, rel.slice(STARTER.length)), false)) starterNew++;
+    else {
+      starterKept++;
+      if (rel === STARTER + target.instructionsFile) instructionsKept = true;
+    }
+  } else { put(from, join(dest, rel), true); framework++; }
+}
+console.log(`installed ${framework} framework files${user ? '' : `, ${starterNew} new starter files (${starterKept} already existed and were kept)`} into ${dest}`);
+if (instructionsKept) {
+  // Stay quiet once the project file already has the docs/reference section.
+  const mine = readFileSync(join(dest, target.instructionsFile), 'utf8');
+  if (!mine.includes('docs/reference/')) {
+    console.log(`You already have a ${target.instructionsFile}. Please copy the docs/reference section from .sdlc-agents/starter/${target.instructionsFile} into it.`);
+  }
+}
+console.log(user ? 'Start a new Claude Code session and run /agents.' : 'Next: fill in the TODOs in the project instructions file, then read .sdlc-agents/WORKFLOW.md.');

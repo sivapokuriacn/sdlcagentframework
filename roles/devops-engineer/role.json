@@ -1,6 +1,6 @@
 {
   "name": "devops-engineer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Use for CI/CD, IaC and deploys with rollback discipline. Never bypasses linters or hooks. Writes docs/deploy/<feature>.md",
   "tools": [
     "Read",

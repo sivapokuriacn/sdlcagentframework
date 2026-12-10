@@ -56,6 +56,22 @@
       "content": "Read git diff, check against OWASP and the threat model, and append findings by severity to docs/security/<feature>.md. Next: reviewer and engineer act on blockers.",
       "tags": [],
       "phase": "review"
+    },
+    {
+      "type": "skill",
+      "title": "Spring Boot backend conventions",
+      "importance": 9,
+      "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
+      "tags": [
+        "product-stack"
+      ]
+    },
+    {
+      "type": "procedure",
+      "title": "Read project reference docs",
+      "importance": 9,
+      "content": "Before you start, read docs/reference/architecture-context.md and docs/reference/integrations.md. If the file is still a placeholder or a needed value is TBD, say so in your output and ask. Do not guess or invent it. Where a reference file and a source page disagree, the source page wins.",
+      "tags": []
     }
   ]
 }

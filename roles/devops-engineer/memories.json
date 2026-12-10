@@ -69,6 +69,13 @@
       "importance": 6,
       "content": "Note the cost impact of new infrastructure in the deployment doc.",
       "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Read project reference docs",
+      "importance": 9,
+      "content": "Before you start, read docs/reference/architecture-context.md, docs/reference/integrations.md and docs/reference/mcp-setup.md. If the file is still a placeholder or a needed value is TBD, say so in your output and ask. Do not guess or invent it. Where a reference file and a source page disagree, the source page wins.",
+      "tags": []
     }
   ]
 }

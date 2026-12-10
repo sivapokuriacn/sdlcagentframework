@@ -56,6 +56,31 @@
       "importance": 8,
       "content": "Before designing, find the modules, patterns, and conventions the feature touches and list them under Context.",
       "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "Retail order management domain",
+      "importance": 9,
+      "content": "For order-management work, read {{skills_dir}}/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.",
+      "tags": [
+        "product-stack"
+      ]
+    },
+    {
+      "type": "skill",
+      "title": "Spring Boot backend conventions",
+      "importance": 9,
+      "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
+      "tags": [
+        "product-stack"
+      ]
+    },
+    {
+      "type": "procedure",
+      "title": "Read project reference docs",
+      "importance": 9,
+      "content": "Before you start, read docs/reference/architecture-context.md (cite the sections you use) and docs/reference/sources.md. If the file is still a placeholder or a needed value is TBD, say so in your output and ask. Do not guess or invent it. Where a reference file and a source page disagree, the source page wins.",
+      "tags": []
     }
   ]
 }

@@ -1,2 +1,27 @@
+# Dependencies
 node_modules/
+
+# OS and editor files
 .DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Logs and local environment (never commit secrets)
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# Local-only tool settings and real MCP configs for THIS repo.
+# Anchored with "/" so the shipped starter files, such as
+# packages/*/.sdlc-agents/starter/.mcp.json.example and .vscode/mcp.json.example, stay tracked.
+/.claude/settings.local.json
+/.mcp.json
+/.vscode/mcp.json
+
+# NOT ignored on purpose:
+#   dist/      the release zips, deterministic, checked by "npm run verify"
+#   packages/  the per-tool folders teams copy from
+#   .claude/agents/  the lean dev agents used to build this repo

@@ -1,6 +1,6 @@
 {
   "name": "product-manager",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Use to define user-outcome requirements and prioritize with evidence. Specifies WHAT and WHY, never HOW.",
   "tools": [
     "Read",
@@ -8,6 +8,8 @@
     "Glob",
     "Write"
   ],
-  "requires": [],
+  "requires": [
+    "retail-order-management"
+  ],
   "tokenBudget": 40
 }

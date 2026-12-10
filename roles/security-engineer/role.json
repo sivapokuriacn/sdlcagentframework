@@ -1,6 +1,6 @@
 {
   "name": "security-engineer",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Use for STRIDE threat modeling and OWASP-aligned security review of designs and diffs. Writes docs/security/<feature>.md.",
   "tools": [
     "Read",
@@ -9,6 +9,8 @@
     "Write",
     "Bash"
   ],
-  "requires": [],
+  "requires": [
+    "spring-boot-backend"
+  ],
   "tokenBudget": 40
 }

@@ -1,6 +1,6 @@
 {
   "name": "qa-engineer",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Use for test strategy, generation and validation. Treats flakiness as failure. Writes docs/test-reports/<feature>.md",
   "tools": [
     "Read",
@@ -10,6 +10,10 @@
     "Write",
     "Bash"
   ],
-  "requires": [],
+  "requires": [
+    "retail-order-management",
+    "spring-boot-backend",
+    "react-frontend"
+  ],
   "tokenBudget": 40
 }

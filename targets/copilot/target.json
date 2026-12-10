@@ -1,0 +1,21 @@
+{
+  "name": "copilot",
+  "agentsDir": ".github/agents",
+  "agentExt": ".agent.md",
+  "skillsDir": ".github/skills",
+  "instructionsFile": ".github/copilot-instructions.md",
+  "toolsFormat": "array",
+  "mcpFormat": "server/tool",
+  "toolMap": {
+    "Read": "read",
+    "Grep": "search",
+    "Glob": "search",
+    "Edit": "edit",
+    "Write": "edit",
+    "Bash": "execute",
+    "WebFetch": "web",
+    "WebSearch": "web",
+    "NotebookEdit": "edit"
+  },
+  "models": {}
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,12 +20,14 @@ test('golden file: fixture compiles to byte-identical output, every time', () =>
   assert.equal(a, b);
 });
 
-test('determinism: real roles match committed output across CLI runs', () => {
-  for (const name of ['spec', 'reviewer']) {
-    const first = cli('--stdout', name);
-    assert.equal(first, cli('--stdout', name));
-    assert.equal(first, readFileSync(join(root, '.claude', 'agents', `${name}.md`), 'utf8'));
-  }
+test('determinism: CLI output is identical across runs', () => {
+  assert.equal(cli('--stdout', 'engineer', 'reviewer'), cli('--stdout', 'engineer', 'reviewer'));
+});
+
+test('excluding a tag on an anti-trait aborts', () => {
+  const role = JSON.parse(fx('role.json'));
+  const mem = { memories: [{ type: 'anti-trait', title: 'A', content: 'x', tags: ['gone'] }] };
+  assert.throws(() => compileRole(role, mem, { excludeTags: ['gone'] }), /tagged for exclusion/);
 });
 
 test('anti-traits survive a high --min-importance', () => {

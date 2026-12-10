@@ -1,0 +1,54 @@
+# SDLC agents for GitHub Copilot
+
+Package: `sdlc-agents-copilot`. Built for Copilot custom agents in VS Code. IntelliJ is not verified (see Known limits).
+
+## What is in this package
+| Folder | Kind | On update |
+|---|---|---|
+| `.github/agents/` | 9 role agents | overwritten |
+| `.github/skills/` | skills the agents read on demand | overwritten |
+| `.sdlc-agents/WORKFLOW.md`, `INSTALL.md`, `MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
+
+Starter files are copied into your project once, then they are yours to edit:
+- `.github/copilot-instructions.md` project instructions with TODOs
+- `.vscode/mcp.json.example` an example MCP config with every value TBD. Copy it to `.vscode/mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
+- `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
+- `docs/<stage>/README.md` for requirements, specs, design, security, stories, build, test-reports, deploy
+
+## Install (first time)
+1. Unzip into the root of your project.
+2. Copy the starter files, **without overwriting anything that already exists**:
+   - macOS / Linux: `cp -Rn .sdlc-agents/starter/. .`
+   - Windows (PowerShell or cmd): `robocopy .sdlc-agents\starter . /E /XC /XN /XO`
+3. If `.github/copilot-instructions.md` already existed, yours was kept. Open `.sdlc-agents/starter/.github/copilot-instructions.md` and merge the sections you are missing.
+4. Fill in the TODOs in `.github/copilot-instructions.md`: project name, commands, identity provider, environments.
+5. Commit `.github/`, `docs/` and `.github/copilot-instructions.md` so the whole team shares them.
+
+## Use
+Read `.sdlc-agents/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
+
+## Update
+1. Download the newer zip and unzip it over the project. Only the framework files in the table above are overwritten. Starter files stay in `.sdlc-agents/starter/` and your project copies are never touched.
+2. Check `version` in `.sdlc-agents/MANIFEST.json` and the framework release notes. If a new starter file was added, copy it by hand.
+3. Do not edit the framework files in your project. Raise changes against the framework repository.
+
+## Rules
+- Install only one target per project. Do not also unzip the Claude package, because Copilot reads `.claude/agents` and would show duplicate agents.
+- Fill in `docs/reference/*.md` before relying on org-specific skills. Its `mcp-setup.md` is the Copilot version.
+- Copilot has no automatic chain between agents here. Run each stage yourself, in order. The files on disk carry the handoff.
+
+## Known limits (read before rolling out)
+- **Not tested on a real Copilot install.** The format follows the VS Code custom agent docs. Run the quick check before rolling out.
+- **Tool names are mapped, not identical.** Read -> read, Grep/Glob -> search, Edit/Write -> edit, Bash -> execute, WebFetch/WebSearch -> web. Edit and Write both become `edit`, so a doc-writing role can edit any file. "Write only your own docs file" is an instruction only.
+- **Read-only roles.** The reviewer gets read, search and execute, with no edit. `execute` can still change files, so its instructions say to run read-only commands only.
+- **MCP tools.** `mcp__server__tool` is written as `server/tool`. The VS Code docs document `<server>/*` and do not state a per-tool form, so test it before relying on it.
+- **Skills and instructions.** Confirm in your VS Code version that `.github/skills` and `.github/copilot-instructions.md` are read.
+- **Behavior differs by model.** Run the quick check on the model your team uses.
+- **IntelliJ.** Not verified for this package.
+
+## Quick check
+1. Open the project in VS Code with GitHub Copilot Chat. The 9 agents should appear in the agent picker.
+2. Pick `reviewer` and ask it to edit a file. It should refuse or have no edit tool.
+3. Pick `spec` and give it a two-line requirement. It should read `.github/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md`.
+4. Run `planner` on that spec. It should write `docs/stories/<feature>.md` that cites the spec's requirement IDs.

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Compiles roles/<name>/{role,memories}.json into .claude/agents/<name>.md
+// Compiles roles/<name>/{role,memories}.json into agent files.
+//   --target <name>  stage the full set under dist/<name>/<agentsDir>/ (npm run pack builds the packages)
 // Node 20, no dependencies. compileRole() is pure: same input, same bytes.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -7,6 +8,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_MIN_IMPORTANCE = 7;
+
+// Built-in Claude target. targets/claude/target.json must stay identical (a test checks it).
+export const CLAUDE_TARGET = {
+  name: 'claude',
+  agentsDir: '.claude/agents',
+  agentExt: '.md',
+  skillsDir: '.claude/skills',
+  instructionsFile: 'CLAUDE.md',
+  toolsFormat: 'csv',
+};
 
 // ---------- minimal JSON Schema (draft-07 subset) validator ----------
 const typeOk = (t, v) => ({
@@ -90,10 +101,32 @@ export function validateMemories(file, schema) {
 const imp = (m) => m.importance ?? 8;
 const byImportanceThenTitle = (a, b) => imp(b) - imp(a) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 const oneLine = (s) => s.trim().replace(/\s*\n\s*/g, ' ');
-const bullet = (m) => `- **${m.title}**${m.phase ? ` [${m.phase}]` : ''}: ${oneLine(m.content)}`;
+const fill = (s, target) => s.replaceAll('{{skills_dir}}', target.skillsDir);
+const bullet = (m, target) => `- **${m.title}**${m.phase ? ` [${m.phase}]` : ''}: ${fill(oneLine(m.content), target)}`;
 
-export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE } = {}) {
-  const all = memoriesFile.memories;
+// Map a Claude tool name to the target's name. mcp__server__tool -> server/tool when the target says so.
+export function mapTool(tool, target) {
+  if (!target.toolMap) return tool;
+  if (target.toolMap[tool]) return target.toolMap[tool];
+  const mcp = /^mcp__([A-Za-z0-9_-]+?)__([A-Za-z0-9_-]+)$/.exec(tool);
+  if (mcp && target.mcpFormat === 'server/tool') return `${mcp[1]}/${mcp[2]}`;
+  throw new Error(`target "${target.name}" has no mapping for tool "${tool}"`);
+}
+
+const toolsLine = (role, target) => {
+  const mapped = [...new Set(role.tools.map((t) => mapTool(t, target)))];
+  return target.toolsFormat === 'array' ? `tools: [${mapped.map((t) => `'${t}'`).join(', ')}]` : `tools: ${mapped.join(', ')}`;
+};
+
+// Claude aliases only apply to the claude target. Others set target.models to translate, or get no model line.
+const modelFor = (role, target) => (target.models ? target.models[role.model] : role.model);
+
+export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE, target = CLAUDE_TARGET, excludeTags = [] } = {}) {
+  const all = memoriesFile.memories.filter((m) => {
+    const hit = (m.tags ?? []).some((t) => excludeTags.includes(t));
+    if (hit && m.type === 'anti-trait') throw new Error(`anti-trait "${m.title}" is tagged for exclusion; aborting`);
+    return !hit;
+  });
   const admitted = all.filter(
     (m) => m.type === 'anti-trait' || (m.tags ?? []).includes('always-include') || imp(m) >= minImportance,
   );
@@ -104,14 +137,14 @@ export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IM
   }
   const section = (heading, type) => {
     const items = admitted.filter((m) => m.type === type).sort(byImportanceThenTitle);
-    return items.length ? [`## ${heading}`, '', ...items.map(bullet), ''] : [];
+    return items.length ? [`## ${heading}`, '', ...items.map((m) => bullet(m, target)), ''] : [];
   };
   const lines = [
     '---',
     `name: ${role.name}`,
     `description: ${JSON.stringify(role.description)}`,
-    `tools: ${role.tools.join(', ')}`,
-    ...(role.model ? [`model: ${role.model}`] : []),
+    toolsLine(role, target),
+    ...(modelFor(role, target) ? [`model: ${modelFor(role, target)}`] : []),
     '---',
     `<!-- Compiled by tools/compile.mjs from roles/${role.name}. DO NOT EDIT. | v${role.version} | entries ${admitted.length}/${all.length} | tokenBudget ${role.tokenBudget} -->`,
     '',
@@ -136,6 +169,30 @@ export function listRoles(root) {
     .map((d) => d.name).sort();
 }
 
+export function listTargets(root) {
+  const dir = join(root, 'targets');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, 'target.json')))
+    .map((d) => d.name).sort();
+}
+
+export function loadTarget(root, name) {
+  if (!listTargets(root).includes(name)) {
+    throw new Error(`unknown target "${name}" (have: ${listTargets(root).join(', ') || 'none'})`);
+  }
+  const t = readJson(join(root, 'targets', name, 'target.json'));
+  const errs = [];
+  if (t.name !== name) errs.push(`name "${t.name}" does not match folder "${name}"`);
+  for (const k of ['agentsDir', 'agentExt', 'skillsDir', 'toolsFormat']) if (typeof t[k] !== 'string') errs.push(`missing "${k}"`);
+  if (!['csv', 'array'].includes(t.toolsFormat)) errs.push('toolsFormat must be csv or array');
+  if (t.toolMap) {
+    for (const [k, v] of Object.entries(t.toolMap)) if (/[*?]/.test(v)) errs.push(`toolMap "${k}": wildcard "${v}" is not allowed`);
+  }
+  if (errs.length) throw new Error(`targets/${name}/target.json: invalid\n  ` + errs.join('\n  '));
+  return t;
+}
+
 export function loadAndCompile(root, name, opts) {
   const s = schemas(root);
   const dir = join(root, 'roles', name);
@@ -147,20 +204,22 @@ export function loadAndCompile(root, name, opts) {
     ...(role.name !== name ? [`role.json: name "${role.name}" does not match folder "${name}"`] : []),
     ...validateMemories(memories, s.memory).map((e) => `memories.json ${e}`),
     ...(role.requires ?? [])
-      .filter((r) => !existsSync(join(root, '.claude', 'skills', r, 'SKILL.md')))
-      .map((r) => `role.json: required skill "${r}" not found in .claude/skills/`),
+      .filter((r) => !existsSync(join(root, 'skills', r, 'SKILL.md')))
+      .map((r) => `role.json: required skill "${r}" not found in skills/`),
   ];
   if (errs.length) throw new Error(`${name}: invalid\n  ` + errs.join('\n  '));
   return compileRole(role, memories, opts);
 }
 
 export function parseArgs(argv) {
-  const o = { names: [], all: false, bundle: null, stdout: false, minImportance: DEFAULT_MIN_IMPORTANCE };
+  const o = { names: [], all: false, bundle: null, stdout: false, target: 'claude', excludeTags: [], minImportance: DEFAULT_MIN_IMPORTANCE };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--all') o.all = true;
     else if (a === '--stdout') o.stdout = true;
     else if (a === '--bundle') o.bundle = argv[++i];
+    else if (a === '--target') o.target = argv[++i];
+    else if (a === '--exclude-tag') o.excludeTags.push(argv[++i]);
     else if (a === '--min-importance') o.minImportance = Number(argv[++i]);
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else o.names.push(a);
@@ -181,17 +240,19 @@ export function main(argv, root = DEFAULT_ROOT) {
     if (!bundles[o.bundle]) throw new Error(`unknown bundle "${o.bundle}" (have: ${Object.keys(bundles).join(', ')})`);
     bundles[o.bundle].forEach((n) => selected.add(n));
   }
-  if (selected.size === 0) throw new Error('nothing to compile. Usage: compile.mjs [names...] [--all] [--bundle <name>] [--min-importance N] [--stdout]');
+  if (selected.size === 0) throw new Error('nothing to compile. Usage: compile.mjs [names...] [--all] [--bundle <name>] [--target <name>] [--exclude-tag <tag>] [--min-importance N] [--stdout]');
   const names = [...selected].sort();
   for (const n of names) if (!available.includes(n)) throw new Error(`unknown role "${n}"`);
-  const out = join(root, '.claude', 'agents');
+  const target = loadTarget(root, o.target);
+  // Output is staged under dist/<target>/ for inspection. tools/pack.mjs builds the shipped packages.
+  const out = join(root, 'dist', target.name, target.agentsDir);
   if (!o.stdout) mkdirSync(out, { recursive: true });
   for (const n of names) {
-    const r = loadAndCompile(root, n, { minImportance: o.minImportance });
+    const r = loadAndCompile(root, n, { minImportance: o.minImportance, target, excludeTags: o.excludeTags });
     r.warnings.forEach((w) => console.error(`warning: ${w}`));
     if (o.stdout) process.stdout.write(r.content);
     else {
-      writeFileSync(join(out, `${n}.md`), r.content);
+      writeFileSync(join(out, `${n}${target.agentExt}`), r.content);
       console.error(`compiled ${n}: ${r.emitted}/${r.total} entries, ${r.nonBlank} lines`);
     }
   }

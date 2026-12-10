@@ -1,6 +1,34 @@
 {
-  "foundation": ["spec", "planner", "engineer", "reviewer"],
-  "delivery": ["spec", "planner", "engineer", "reviewer", "architect", "qa-engineer", "devops-engineer", "product-manager"],
-  "quality": ["reviewer", "qa-engineer", "security-engineer"],
-  "full": ["product-manager", "spec", "architect", "planner", "engineer", "reviewer", "qa-engineer", "security-engineer", "devops-engineer"]
+  "foundation": [
+    "spec",
+    "planner",
+    "engineer",
+    "reviewer"
+  ],
+  "delivery": [
+    "spec",
+    "planner",
+    "engineer",
+    "reviewer",
+    "architect",
+    "qa-engineer",
+    "devops-engineer",
+    "product-manager"
+  ],
+  "quality": [
+    "reviewer",
+    "qa-engineer",
+    "security-engineer"
+  ],
+  "full": [
+    "product-manager",
+    "spec",
+    "architect",
+    "planner",
+    "engineer",
+    "reviewer",
+    "qa-engineer",
+    "security-engineer",
+    "devops-engineer"
+  ]
 }

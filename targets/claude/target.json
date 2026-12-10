@@ -1,0 +1,8 @@
+{
+  "name": "claude",
+  "agentsDir": ".claude/agents",
+  "agentExt": ".md",
+  "skillsDir": ".claude/skills",
+  "instructionsFile": "CLAUDE.md",
+  "toolsFormat": "csv"
+}
