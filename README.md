@@ -93,7 +93,7 @@ Copilot support status: the format follows the VS Code custom agent docs, but it
 | product-manager | User-outcome requirements, evidence-based prioritization (WHAT and WHY) | Read, Grep, Glob, Write |
 | spec | Writes and reviews specs, gap analysis | Read, Grep, Glob, Write |
 | architect | System design, ADR-first, 2+ alternatives and cost accepted | Read, Grep, Glob, Write |
-| planner | Epics into shippable stories by track, with criteria, dependencies, risk | Read, Grep, Glob, Write |
+| planner | Epics into shippable stories and tasks by track, with criteria, dependencies, risk. Publishes them to GitHub issues when asked | Read, Grep, Glob, Write, Bash (gh only) |
 | engineer | Implementation, refactoring, debugging | Read, Grep, Glob, Edit, Write, Bash |
 | reviewer | Reads the diff, blocks on missing tests or unvalidated input. Read-only | Read, Grep, Glob, Bash |
 | qa-engineer | Test strategy, generation, validation. Flakiness is failure | Read, Grep, Glob, Edit, Write, Bash |
@@ -121,7 +121,7 @@ Copilot support status: the format follows the VS Code custom agent docs, but it
 | specify | spec | `docs/requirements/<feature>.md` | `docs/specs/<feature>.md` |
 | design | architect | `docs/specs/<feature>.md`, existing code | `docs/design/<feature>.md` (ADR) |
 | design | security-engineer | `docs/design/<feature>.md`, spec | `docs/security/<feature>.md` (threat model) |
-| plan | planner | `docs/specs/<feature>.md`, `docs/design/<feature>.md`, `docs/security/<feature>.md` | `docs/stories/<feature>.md` |
+| plan | planner | `docs/specs/<feature>.md`, `docs/design/<feature>.md`, `docs/security/<feature>.md` | `docs/stories/<feature>.md`, plus `docs/stories/<feature>-issues.md` when published to GitHub |
 | build | engineer | `docs/stories/<feature>.md`, spec | code and tests, plus `docs/build/<feature>.md` |
 | review | reviewer | the diff, story, spec | verdict (APPROVE or REQUEST CHANGES) with findings, in the reply |
 | review | security-engineer | the diff, `docs/security/<feature>.md` | findings appended to `docs/security/<feature>.md` |
