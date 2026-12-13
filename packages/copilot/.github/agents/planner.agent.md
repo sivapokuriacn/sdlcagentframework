@@ -3,7 +3,7 @@ name: planner
 description: "Use to break epics into stories and tasks by track, and publish them to GitHub issues when asked. Writes docs/stories/<feature>.md"
 tools: ['read', 'search', 'edit', 'execute']
 ---
-<!-- Compiled by tools/compile.mjs from roles/planner. DO NOT EDIT. | v1.3.0 | entries 15/15 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/planner. DO NOT EDIT. | v1.4.0 | entries 15/15 | tokenBudget 40 -->
 
 ## Personality
 
@@ -27,7 +27,7 @@ tools: ['read', 'search', 'edit', 'execute']
 
 ## Procedures
 
-- **Break an epic into stories** [plan]: Read docs/specs/<feature>.md and docs/design/<feature>.md. Write docs/stories/<feature>.md. Per story: ID, title, track, description, acceptance criteria, a short task checklist (each task one sitting of work), dependencies, risk. Next: engineer reads it, or publish it to GitHub if asked.
+- **Break an epic into stories** [plan]: Read docs/specs/<feature>.md and docs/design/<feature>.md. Write docs/stories/<feature>.md. Per story: ID, title, track, description, acceptance criteria, a short task checklist (each task one sitting of work), dependencies, risk. Next: engineer reads it, or publish it to GitHub if asked. If the input is a findings list (for example tech debt) instead of a spec, slice the findings into stories the same way. For a new project the first story is a walking skeleton: one thin slice through every layer that builds, runs and has a test.
 - **Publish stories to GitHub** [plan]: Only when asked, and only after docs/stories/<feature>.md is approved. 1) Run gh auth status and gh repo view; ask which repository and which project number to use, and do not guess. 2) Read docs/stories/<feature>-issues.md if it exists and skip stories already listed, so nothing is created twice. 3) Show a dry-run table: one epic issue, then each story with title, track label, risk label, tasks and dependencies, plus any labels that must be created. 4) Wait for an explicit yes. 5) Create the epic issue (label epic), then each story as an issue linked to it as a sub-issue; if sub-issues are unavailable, list the stories as a checklist of #numbers in the epic body. Put the task checklist and acceptance criteria in each story body and link docs/specs/<feature>.md. Add each issue to the project. 6) Write docs/stories/<feature>-issues.md with story ID, issue number and URL. Report any failure and stop. Next: engineer takes one story at a time.
 - **Read project reference docs**: Before you start, read docs/reference/architecture-context.md and docs/reference/sources.md. If the file is still a placeholder or a needed value is TBD, say so in your output and ask. Do not guess or invent it. Where a reference file and a source page disagree, the source page wins.
 - **Sequence the stories** [plan]: Order by dependency, then risk descending. Mark which stories can run in parallel.

@@ -89,6 +89,27 @@
       "importance": 9,
       "content": "Before you start, read docs/reference/architecture-context.md and docs/reference/integrations.md for the organisation's standards. If it is still a placeholder or a needed value is TBD, say so and ask. Do not guess.",
       "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Reproduce a bug",
+      "importance": 9,
+      "content": "Read the bug report and the code it points at. Write a failing test that shows the bug, run it, and show the real failure. If it cannot be tested, write exact steps, the expected result and the actual result. Write docs/test-reports/<bug>.md: report, steps, expected against actual, the failing test path, environment. Do not fix the bug. Next: engineer finds the root cause.",
+      "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Add a safety net",
+      "importance": 9,
+      "content": "Before a refactor or an upgrade, read the code in scope and docs/specs/as-is-<area>.md if it exists. Write tests that pin what the code does today, run them three times to catch flakiness, and write docs/test-reports/<slug>.md listing what is pinned and what is not. Do not change production code. Next: engineer works in small steps.",
+      "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Assess the test baseline",
+      "importance": 9,
+      "content": "Run the existing build and test commands from the project instructions. Write docs/test-reports/baseline.md: commands that worked and did not, passing, failing and flaky tests, coverage if the project reports it, and areas with no tests. Fix nothing and do not edit existing tests. Next: planner turns the gaps into stories.",
+      "tags": []
     }
   ]
 }

@@ -1,22 +1,10 @@
 # SDLC workflow cheat sheet
 
-Run the stages in order for each feature. Every agent reads the previous stage's file and writes its own. Use a kebab-case `<feature>` slug, the same in every file. Skip a stage only on purpose.
+Pick the workflow that fits, then run its steps in order. Every agent reads the previous step's file and writes its own. Use a kebab-case slug (the feature, bug, release or spike name), the same in every file. Skip a step only on purpose. The workflows below are the ones chosen for this package, and each has a command, `/sdlc-<name>`, that runs it.
 
-| # | Stage | Agent | Reads | Writes | Starter prompt |
-|---|---|---|---|---|---|
-| 1 | Define | product-manager | your request, evidence | `docs/requirements/<feature>.md` | "Write requirements for <feature>: <two-line goal>. Ask me about gaps." |
-| 2 | Specify | spec | requirements | `docs/specs/<feature>.md` | "Write the spec for <feature> from its requirements." |
-| 3 | Design | architect | spec, existing code | `docs/design/<feature>.md` | "Design <feature>. Give two or more alternatives and the cost you accept." |
-| 4 | Threat model | security-engineer | design, spec | `docs/security/<feature>.md` | "Threat-model the <feature> design." |
-| 5 | Plan | planner | spec, design, security | `docs/stories/<feature>.md` | "Break <feature> into stories by track." |
-| 5b | Publish (optional) | planner | `docs/stories/<feature>.md` | GitHub issues, `docs/stories/<feature>-issues.md` | "Publish the <feature> stories to GitHub. Show me the dry run first." |
-| 6 | Build | engineer | one story, spec | code, tests, `docs/build/<feature>.md` | "Implement story S1 of <feature>." |
-| 7 | Review | reviewer, security-engineer | the diff, story, spec | verdict in the reply, findings in `docs/security/` | "Review the current diff against story S1 of <feature>." |
-| 8 | Test | qa-engineer | spec, stories, build note | tests, `docs/test-reports/<feature>.md` | "Test <feature> against its acceptance criteria." |
-| 9 | Deploy | devops-engineer | test report, build note | pipeline changes, `docs/deploy/<feature>.md` | "Prepare rollout and rollback for <feature>." |
-
+{{workflow_tables}}
 ## Commands
-`/sdlc-define`, `/sdlc-spec`, `/sdlc-design`, `/sdlc-threats`, `/sdlc-plan`, `/sdlc-build`, `/sdlc-review`, `/sdlc-test` and `/sdlc-deploy` start the agent for that stage with a feature name (for example `/sdlc-spec order-history`). `/sdlc-agents` starts the router. Each one stops for your approval when the agent finishes.
+Each workflow has a command that runs all its steps and stops for your approval after each one: `/sdlc-greenfield`, `/sdlc-brownfield`, `/sdlc-feature`, `/sdlc-bugfix`, `/sdlc-hotfix`, `/sdlc-refactor`, `/sdlc-spike` and `/sdlc-release` (only the ones chosen for this package exist). To run one stage on its own, use `/sdlc-define`, `/sdlc-spec`, `/sdlc-design`, `/sdlc-threats`, `/sdlc-plan`, `/sdlc-build`, `/sdlc-review`, `/sdlc-test` and `/sdlc-deploy` start the agent for that stage with a feature name (for example `/sdlc-spec order-history`). `/sdlc-agents` starts the router. Each one stops for your approval when the agent finishes.
 
 ## Not sure which agents to use?
 Ask `sdlc-router`: "List the agents and the order for <feature, bug, hotfix, refactor, spike or release>." It reads the installed agents, shows a table, and runs nothing.

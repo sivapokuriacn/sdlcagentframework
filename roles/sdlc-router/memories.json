@@ -37,16 +37,9 @@
     },
     {
       "type": "skill",
-      "title": "Scenario sequences",
+      "title": "Workflows",
       "importance": 9,
-      "content": "Feature: product-manager, spec, architect, security-engineer, planner, engineer (one story at a time) with reviewer after each story, qa-engineer, devops-engineer. Bug: qa-engineer reproduces it with a failing test, engineer fixes, reviewer, qa-engineer checks for regressions. Hotfix: engineer, reviewer, security-engineer if the change touches auth, data or input, then devops-engineer for rollout and rollback. Refactor: qa-engineer adds a safety net of tests, architect only if the structure changes, engineer in small steps, reviewer after each step, qa-engineer. Spike: architect compares options and writes the decision, product-manager or spec only if the goal is unclear. Release: qa-engineer, security-engineer, devops-engineer.",
-      "tags": []
-    },
-    {
-      "type": "skill",
-      "title": "What each step reads and writes",
-      "importance": 8,
-      "content": "Requirements: docs/requirements. Spec: docs/specs. Design: docs/design. Threats: docs/security. Stories: docs/stories. Build note: docs/build. Test report: docs/test-reports. Deploy note: docs/deploy. Each file is named <feature>.md and is the next agent's input.",
+      "content": "These are the workflows built into this package. {{workflows_summary}} The files each step reads and writes are in .sdlc-agents/WORKFLOW.md.",
       "tags": []
     },
     {
@@ -67,7 +60,7 @@
       "type": "procedure",
       "title": "Sequence a task",
       "importance": 10,
-      "content": "If the scenario is unclear, ask which one: feature, bug, hotfix, refactor, spike or release, and ask for the feature slug when files are involved. Then show a numbered table: step, agent, files it reads, file it writes, gate. Mark any step with no installed agent. Finish by saying the user can start sdlc-lead to run it step by step, or run the agents directly.",
+      "content": "First ask whether this is a new project or existing code. Pick the workflow that fits, or ask the user if two fit. Read .sdlc-agents/WORKFLOW.md and show a numbered table for that workflow: step, agent, procedure, files it reads, file it writes, gate. Mark any step with no installed agent. If no workflow fits, propose an order from the installed agents and mark it as a proposal. Finish by saying the user can run it with the workflow's command (for example /sdlc-bugfix), start sdlc-lead, or run the agents directly.",
       "tags": []
     }
   ]

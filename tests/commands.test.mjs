@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTarget, listRoles } from '../tools/compile.mjs';
+import { loadTarget, listRoles, loadConfig } from '../tools/compile.mjs';
 import { KINDS, compileCommand, loadCommands } from '../tools/kinds.mjs';
 import { buildPackage, unzip } from '../tools/pack.mjs';
 
@@ -12,7 +12,7 @@ const cmds = loadCommands(root);
 const forTool = (t) => cmds.filter((c) => !c.only || c.only.includes(t));
 
 test('every command is valid: name matches the file, agent is a role, body exists', () => {
-  assert.ok(cmds.length >= 11);
+  assert.ok(cmds.length >= 10);
   const roles = listRoles(root);
   for (const c of cmds) {
     assert.match(c.name, /^sdlc-/);
@@ -23,20 +23,25 @@ test('every command is valid: name matches the file, agent is a role, body exist
   assert.deepEqual(files, cmds.map((c) => c.name).sort(), 'every .md body has a .json and the other way round');
 });
 
-test('claude ships its commands in .claude/commands and copilot in .github/prompts', () => {
+test('claude ships its commands in .claude/commands and copilot in .github/prompts, workflow commands included', () => {
+  const config = loadConfig(root);
   for (const [t, dir, ext] of [['claude', '.claude/commands', '.md'], ['copilot', '.github/prompts', '.prompt.md']]) {
     const files = unzip(buildPackage(root, t).zip);
     const got = [...files.keys()].filter((k) => k.startsWith(`${dir}/`)).sort();
-    assert.deepEqual(got, forTool(t).map((c) => `${dir}/${c.name}${ext}`).sort(), t);
+    const want = [...forTool(t).map((c) => c.name), ...config.scenarios.map((n) => `sdlc-${n}`)].map((n) => `${dir}/${n}${ext}`).sort();
+    assert.deepEqual(got, want, t);
   }
 });
 
-test('commands marked for one tool are not shipped to the other', () => {
-  const feature = cmds.find((c) => c.name === 'sdlc-feature');
-  assert.deepEqual(feature.only, ['copilot']);
-  const claude = unzip(buildPackage(root, 'claude').zip);
-  assert.ok(![...claude.keys()].some((k) => k.includes('sdlc-feature')));
-  assert.ok(unzip(buildPackage(root, 'copilot').zip).has('.github/prompts/sdlc-feature.prompt.md'));
+test('a workflow command is the same prompt for both tools except the agent line', () => {
+  const claude = unzip(buildPackage(root, 'claude').zip).get('.claude/commands/sdlc-feature.md').toString();
+  const copilot = unzip(buildPackage(root, 'copilot').zip).get('.github/prompts/sdlc-feature.prompt.md').toString();
+  assert.ok(!/^agent:/m.test(claude));
+  assert.match(copilot, /^agent: sdlc-lead$/m);
+  assert.match(claude, /with the Agent tool/);
+  assert.match(copilot, /as a subagent/);
+  assert.match(claude, /Request: \$ARGUMENTS/);
+  assert.match(copilot, /Request: \$\{input:request:/);
 });
 
 test('frontmatter and argument placeholder follow each tool', () => {
@@ -69,7 +74,7 @@ test('a tool with no commandsDir skips commands and says so', () => {
   assert.match(notes.join(), /future: no commandsDir/);
 });
 
-test('the stage commands cover every stage agent in the workflow', () => {
+test('every role has a stage command, except the conductor which the workflow commands use', () => {
   const used = new Set(cmds.map((c) => c.agent));
-  for (const a of ['product-manager', 'spec', 'architect', 'security-engineer', 'planner', 'engineer', 'reviewer', 'qa-engineer', 'devops-engineer', 'sdlc-router', 'sdlc-lead']) assert.ok(used.has(a), `no command for ${a}`);
+  for (const a of listRoles(root).filter((r) => r !== 'sdlc-lead')) assert.ok(used.has(a), `no command for ${a}`);
 });

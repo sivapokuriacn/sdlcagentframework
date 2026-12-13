@@ -1,7 +1,7 @@
 {
   "name": "sdlc-router",
-  "version": "1.0.0",
-  "description": "Use to see every installed agent and the order to run them for a task: feature, bug, hotfix, refactor, spike or release. Plans only.",
+  "version": "1.1.0",
+  "description": "Use to see every installed agent and the workflow and order for a task: new project, existing code, feature, bug or hotfix. Plans only.",
   "tools": [
     "Read",
     "Grep",

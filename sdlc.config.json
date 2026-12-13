@@ -36,6 +36,8 @@
     "okta"
   ],
   "scenarios": [
+    "greenfield",
+    "brownfield",
     "feature",
     "bugfix",
     "hotfix",
@@ -81,6 +83,8 @@
       "okta"
     ],
     "scenarios": [
+      "greenfield",
+      "brownfield",
       "feature",
       "bugfix",
       "hotfix",

@@ -1,0 +1,56 @@
+{
+  "name": "bugfix",
+  "mode": "brownfield",
+  "description": "Fix a defect in shipped code: reproduce, find the cause, fix, review, check for regressions.",
+  "slug": "bug-id",
+  "steps": [
+    {
+      "id": "reproduce",
+      "agent": "qa-engineer",
+      "procedure": "Reproduce a bug",
+      "reads": [
+        "the bug report"
+      ],
+      "writes": "docs/test-reports/{slug}.md"
+    },
+    {
+      "id": "cause",
+      "agent": "engineer",
+      "procedure": "Find the root cause",
+      "reads": [
+        "docs/test-reports/{slug}.md"
+      ],
+      "writes": "docs/build/{slug}.md"
+    },
+    {
+      "id": "fix",
+      "agent": "engineer",
+      "procedure": "Fix a bug",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "code, tests and docs/build/{slug}.md"
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "procedure": "Review a change",
+      "reads": [
+        "the diff",
+        "docs/test-reports/{slug}.md"
+      ],
+      "writes": "a verdict in the reply"
+    },
+    {
+      "id": "regression",
+      "agent": "qa-engineer",
+      "procedure": "Validate a feature",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "docs/test-reports/{slug}.md (regression result added)"
+    }
+  ]
+}

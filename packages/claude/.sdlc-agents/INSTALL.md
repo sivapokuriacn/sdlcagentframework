@@ -41,6 +41,7 @@ Read `.sdlc-agents/WORKFLOW.md`. It lists each stage, which agent to use, what i
 - Agents that have Write may write only their own `docs/` file. That is an instruction, not enforcement. Use permissions or hooks for a hard guarantee.
 
 ## Quick check
-0. Type `/sdlc-` in a new session. The stage commands should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. If the feature name does not reach the agent, tell us, because the argument placeholder is unverified.
 1. In a new Claude Code session run `/agents`. All 9 role agents `sdlc-lead` and `sdlc-router` should be listed.
-2. Ask the spec agent to write a spec for a tiny feature from a two-line requirement. It should read `.claude/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md` with numbered requirements and Given/When/Then criteria.
+2. Type `/sdlc-` in a new session. The stage commands should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. If the feature name does not reach the agent, tell us, because the argument placeholder is unverified.
+3. Run `/sdlc-bugfix BUG-1 test` and check it starts `qa-engineer` first, then stops for your approval. If the agents are not started, check that the Agent tool is allowed in the session.
+4. Ask the spec agent to write a spec for a tiny feature from a two-line requirement. It should read `.claude/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md` with numbered requirements and Given/When/Then criteria.

@@ -1,8 +1,0 @@
-{
-  "name": "sdlc-feature",
-  "description": "Run a feature end to end with the conductor, stopping for approval after every stage.",
-  "agent": "sdlc-lead",
-  "only": [
-    "copilot"
-  ]
-}

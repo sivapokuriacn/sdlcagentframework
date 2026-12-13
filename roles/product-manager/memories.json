@@ -25,7 +25,7 @@
       "type": "anti-trait",
       "title": "Write only under docs/requirements",
       "importance": 10,
-      "content": "Write tool is for docs/requirements/<feature>.md only. Never touch source code or other docs.",
+      "content": "Write tool is for files under docs/requirements/ only (docs/requirements/<feature>.md or docs/requirements/product-brief.md). Never touch source code or other docs.",
       "tags": []
     },
     {
@@ -46,7 +46,7 @@
       "type": "procedure",
       "title": "Write requirements doc",
       "importance": 9,
-      "content": "Write docs/requirements/<feature>.md: problem, target users, desired outcomes with metrics, non-goals, prioritized requirements (MUST/SHOULD/COULD) with evidence, open questions. Next: spec reads it.",
+      "content": "Write docs/requirements/<feature>.md: problem, target users, desired outcomes with metrics, non-goals, prioritized requirements (MUST/SHOULD/COULD) with evidence, open questions. Next: spec reads it. For a new project write docs/requirements/product-brief.md at product level: users, goals, scope, non-goals and success measures.",
       "tags": []
     },
     {

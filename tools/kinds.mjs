@@ -5,7 +5,7 @@
 // Handlers receive ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes }.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema } from './compile.mjs';
+import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, workflowTables, MODE_LABEL } from './compile.mjs';
 import { walk } from './fsutil.mjs';
 
 const text = (p) => readFileSync(p, 'utf8');
@@ -27,7 +27,7 @@ export function compileCommand(cmd, body, target) {
   const fill = (s) => s.replaceAll('{{agent}}', () => cmd.agent).replaceAll('{{args}}', () => target.commandArgs ?? '');
   const head = ['---', `description: ${JSON.stringify(cmd.description)}`, ...(target.commandFormat === 'copilot' ? [`agent: ${cmd.agent}`] : []), '---'];
   const intro = target.commandIntro ? `${fill(target.commandIntro)}\n\n` : '';
-  return `${head.join('\n')}\n<!-- Compiled by tools/compile.mjs from commands/${cmd.name}. DO NOT EDIT. -->\n\n${intro}${fill(body.trim())}\n`;
+  return `${head.join('\n')}\n<!-- Compiled by tools/compile.mjs from ${cmd.source ?? `commands/${cmd.name}`}. DO NOT EDIT. -->\n\n${intro}${fill(body.trim())}\n`;
 }
 
 export function loadCommands(root) {
@@ -66,6 +66,56 @@ const commands = {
       const out = compileCommand(c, c.body, target);
       if (/\{\{[a-z_]+\}\}/.test(out)) throw new Error(`commands/${c.name}: unresolved placeholder`);
       files.set(posix.join(target.commandsDir, `${c.name}${target.commandExt}`), Buffer.from(out));
+    }
+  },
+};
+
+// One command per workflow chosen in sdlc.config.json: /sdlc-<name>. Claude runs it in the main session, which can
+// start subagents. Copilot hands it to the sdlc-lead agent through the prompt's agent line.
+export function workflowCommand(w, target) {
+  const slugged = (s) => s.replaceAll('{slug}', `<${w.slug}>`);
+  const start = target.commandFormat === 'copilot' ? 'as a subagent' : 'with the Agent tool';
+  const steps = w.steps.map((s, i) => {
+    const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+    return `${i + 1}. **${s.id}**: ${s.agent}, procedure "${s.procedure}". Reads: ${s.reads.map(slugged).join('; ')}. Writes: ${slugged(s.writes)}.${notes ? ` (${notes})` : ''}`;
+  }).join('\n');
+  const body = [
+    `Run the ${w.name} workflow: ${w.description} It is for ${MODE_LABEL[w.mode]}.`,
+    '',
+    'Request: {{args}}',
+    '',
+    `If the request above is empty, ask me for the ${w.slug} name (kebab-case, used in every file name) and a two-line goal before you start.`,
+    '',
+    'Rules:',
+    `- Start each step's agent ${start}. Give it the ${w.slug} name, the files to read, the file to write and my answers so far. It cannot see this chat.`,
+    '- Do not do a step yourself.',
+    '- After each step read the file the agent wrote. If it is missing or still a placeholder, say so and stop.',
+    '- Summarise the result, list the open questions, and stop for my approval before the next step.',
+    '- Do not skip, reorder or merge steps unless I say so, and tell me when I do.',
+    '- If I ask you to resume, list the files below for the name and continue from the first missing one.',
+    '',
+    'Steps:',
+    steps,
+  ].join('\n');
+  const cmd = { name: `sdlc-${w.name}`, description: w.description, agent: 'sdlc-lead', source: `workflows/${w.name}` };
+  return compileCommand(cmd, body, { ...target, commandIntro: null });
+}
+
+const workflowCommands = {
+  name: 'workflow-commands',
+  build({ root, target, config, files, notes }) {
+    const list = loadWorkflows(root, config);
+    if (!list.length) return;
+    if (!target.commandsDir) {
+      notes.push(`${target.name}: no commandsDir in target.json, so ${list.length} workflow commands were skipped`);
+      return;
+    }
+    for (const w of list) {
+      const path = posix.join(target.commandsDir, `sdlc-${w.name}${target.commandExt}`);
+      if (files.has(path)) throw new Error(`workflows/${w.name}.json and commands/sdlc-${w.name}.json both write ${path}`);
+      const out = workflowCommand(w, target);
+      if (/\{\{[a-z_]+\}\}/.test(out)) throw new Error(`workflows/${w.name}: unresolved placeholder`);
+      files.set(path, Buffer.from(out));
     }
   },
 };
@@ -127,11 +177,12 @@ const connectors = {
 
 const workflow = {
   name: 'workflow',
-  build({ root, mods, files }) {
+  build({ root, config, mods, files }) {
     const p = join(root, 'shared', 'WORKFLOW.md');
     if (!existsSync(p)) return;
     const skillsList = [...mods.enabled].map(([n, d]) => `- \`${n}\`: ${d}`).join('\n');
-    files.set('.sdlc-agents/WORKFLOW.md', Buffer.from(text(p).replace('{{skills_list}}', skillsList)));
+    const tables = workflowTables(loadWorkflows(root, config));
+    files.set('.sdlc-agents/WORKFLOW.md', Buffer.from(text(p).replace('{{workflow_tables}}', () => tables).replace('{{skills_list}}', () => skillsList)));
   },
 };
 
@@ -152,4 +203,4 @@ const install = {
   },
 };
 
-export const KINDS = [agents, commands, skills, starter, connectors, workflow, overlay, install];
+export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, workflow, overlay, install];

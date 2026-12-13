@@ -1,0 +1,56 @@
+{
+  "name": "release",
+  "mode": "both",
+  "description": "Ship what is merged: final tests, security check, release notes, rollout and rollback steps.",
+  "slug": "release",
+  "steps": [
+    {
+      "id": "validate",
+      "agent": "qa-engineer",
+      "procedure": "Validate a feature",
+      "reads": [
+        "the stories and test reports in the release"
+      ],
+      "writes": "docs/test-reports/{slug}.md"
+    },
+    {
+      "id": "security",
+      "agent": "security-engineer",
+      "procedure": "Security review of a change",
+      "reads": [
+        "the diff since the last release"
+      ],
+      "writes": "docs/security/{slug}.md"
+    },
+    {
+      "id": "dependencies",
+      "agent": "security-engineer",
+      "procedure": "Review dependencies",
+      "reads": [
+        "the build files"
+      ],
+      "writes": "docs/security/{slug}.md",
+      "when": "dependencies changed since the last release"
+    },
+    {
+      "id": "notes",
+      "agent": "devops-engineer",
+      "procedure": "Write release notes",
+      "reads": [
+        "stories, build notes and test reports",
+        "the git log since the last release"
+      ],
+      "writes": "docs/deploy/{slug}-notes.md"
+    },
+    {
+      "id": "deploy",
+      "agent": "devops-engineer",
+      "procedure": "Prepare a deployment",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/deploy/{slug}-notes.md"
+      ],
+      "writes": "docs/deploy/{slug}.md"
+    }
+  ]
+}

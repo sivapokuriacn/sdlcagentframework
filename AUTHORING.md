@@ -65,6 +65,17 @@ Every role needs at least one personality, one anti-trait, and one procedure (ai
 - Never hard-code a skills path. Write `{{skills_dir}}/<skill>/SKILL.md`. Tag it `stack-<name>` or `domain-<name>` if it only applies when that module is chosen in `sdlc.config.json`. The compiler fills in each target's folder (`.claude/skills`, `.github/skills`). `{{agents_dir}}` and `{{agent_ext}}` work the same way for the agents folder and file extension.
 - Tool names in `role.json` are Claude names. Each target maps them in `targets/<target>/target.json`. A tool with no mapping fails the build.
 
+## Workflows
+
+A workflow is `workflows/<name>.json`: `name` (same as the file), `mode` (`greenfield`, `brownfield` or `both`), `description` (max 140 characters), `slug` (what the files are named after, such as `feature` or `bug-id`) and `steps`. A step has `id`, `agent`, `procedure`, `reads` (a list), `writes`, and optionally `when` (a condition the conductor asks the user about) and `repeat`. Use `{slug}` in a path where the slug goes.
+
+The build checks that each `agent` is a role, that the agent has a procedure with that exact title, and that every `docs/<folder>/` is a known folder. To add a workflow:
+1. Add any missing procedure to the role's `memories.json`. If it writes a new file, loosen that role's "write only" rule by exactly that path.
+2. Write `workflows/<name>.json` and add the name to `scenarios` in `modules.json` options, in `sdlc.config.json` and in its `$options`.
+3. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`.
+
+The tables in `WORKFLOW.md`, the command `/sdlc-<name>` and the summaries in `sdlc-lead` and `sdlc-router` are all generated. Do not write the sequence anywhere else by hand.
+
 ## Kinds of file and commands
 
 A package is made of kinds: agents, commands, skills, starter files, connector examples, the workflow doc, the overlay and the install guide. Each kind is one handler in `tools/kinds.mjs`, run in order by `tools/pack.mjs`. A tool supports a kind when its `target.json` has that kind's settings, and a tool without them skips the kind and the build prints a note.

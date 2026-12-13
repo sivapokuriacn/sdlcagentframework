@@ -1,0 +1,95 @@
+{
+  "name": "greenfield",
+  "mode": "greenfield",
+  "description": "Start a new project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once, before the first feature.",
+  "slug": "project",
+  "steps": [
+    {
+      "id": "brief",
+      "agent": "product-manager",
+      "procedure": "Write requirements doc",
+      "reads": [
+        "your idea and any evidence"
+      ],
+      "writes": "docs/requirements/product-brief.md"
+    },
+    {
+      "id": "baseline",
+      "agent": "architect",
+      "procedure": "Write a design ADR",
+      "reads": [
+        "docs/requirements/product-brief.md"
+      ],
+      "writes": "docs/design/architecture-baseline.md"
+    },
+    {
+      "id": "threats",
+      "agent": "security-engineer",
+      "procedure": "Threat model a design",
+      "reads": [
+        "docs/design/architecture-baseline.md",
+        "docs/requirements/product-brief.md"
+      ],
+      "writes": "docs/security/baseline.md"
+    },
+    {
+      "id": "context",
+      "agent": "architect",
+      "procedure": "Fill in the architecture context",
+      "reads": [
+        "docs/design/architecture-baseline.md"
+      ],
+      "writes": "docs/reference/architecture-context.md"
+    },
+    {
+      "id": "plan",
+      "agent": "planner",
+      "procedure": "Break an epic into stories",
+      "reads": [
+        "docs/design/architecture-baseline.md",
+        "docs/security/baseline.md"
+      ],
+      "writes": "docs/stories/walking-skeleton.md"
+    },
+    {
+      "id": "scaffold",
+      "agent": "engineer",
+      "procedure": "Scaffold a project",
+      "reads": [
+        "docs/stories/walking-skeleton.md",
+        "docs/design/architecture-baseline.md"
+      ],
+      "writes": "code and docs/build/scaffold.md"
+    },
+    {
+      "id": "pipeline",
+      "agent": "devops-engineer",
+      "procedure": "Set up a pipeline",
+      "reads": [
+        "docs/build/scaffold.md",
+        "docs/design/architecture-baseline.md"
+      ],
+      "writes": "docs/deploy/pipeline.md"
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "procedure": "Review a change",
+      "reads": [
+        "the scaffold diff",
+        "docs/stories/walking-skeleton.md"
+      ],
+      "writes": "a verdict in the reply"
+    },
+    {
+      "id": "test",
+      "agent": "qa-engineer",
+      "procedure": "Validate a feature",
+      "reads": [
+        "docs/stories/walking-skeleton.md",
+        "docs/build/scaffold.md"
+      ],
+      "writes": "docs/test-reports/walking-skeleton.md"
+    }
+  ]
+}

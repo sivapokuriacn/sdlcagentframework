@@ -30,7 +30,7 @@ Edit `sdlc.config.json`, then run `npm run compile:all` and `node tools/verify.m
   "knowledge": ["confluence", "sharepoint", "google-drive", "local-files"],
   "host": ["github", "gitlab", "bitbucket", "azure"],
   "identity": ["oidc", "azure-ad", "okta"],
-  "scenarios": ["feature", "bugfix", "hotfix", "refactor", "spike", "release"]
+  "scenarios": ["greenfield", "brownfield", "feature", "bugfix", "hotfix", "refactor", "spike", "release"]
 }
 ```
 
@@ -45,7 +45,7 @@ The shipped file has everything selected. An organization deletes the values it 
 | `knowledge` | confluence, sharepoint, google-drive, local-files | connector config only (local-files needs none) |
 | `host` | github, gitlab, bitbucket, azure | connector config only |
 | `identity` | oidc, azure-ad, okta | recorded only, not built yet |
-| `scenarios` | feature, bugfix, hotfix, refactor, spike, release | recorded only, not built yet |
+| `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands and as tables in `WORKFLOW.md` |
 
 Use `[]` for none. Unknown names fail the build with a list of valid ones. A skill that no choice enables is not shipped, is not named in any agent, and is left out of `WORKFLOW.md` and the starter instructions file. To add a stack or domain, see AUTHORING.md. Every option is accepted and checked, and written to `MANIFEST.json`. For `tracker`, `knowledge` and `host`, the package also gets a connector example file (`.mcp.json.example` for Claude, `.vscode/mcp.json.example` for Copilot) with one entry per MCP server the choices need, and matching rows in `docs/reference/mcp-setup.md`. Jira and Confluence share one server, as do the GitHub tracker and host. Every URL and token value stays TBD, and no server is created: a team fills in the file and authorises each server. Choices that do not build anything yet print a warning so nobody expects content that is not there. Each is turned on as its module is built.
 
@@ -152,9 +152,26 @@ To start the conductor:
 
 Neither path has been run on a real install.
 
+## Workflows
+
+A workflow is an ordered list of steps. Each step names an agent, one of that agent's procedures, the files it reads and the file it writes. They live in `workflows/<name>.json`, and `scenarios` in `sdlc.config.json` chooses which ones ship. One definition produces the tables in `WORKFLOW.md`, the `/sdlc-<name>` command, and the workflow summaries in `sdlc-lead` and `sdlc-router`, so they cannot disagree.
+
+| Workflow | Mode | Use it to |
+|---|---|---|
+| `greenfield` | new project | Start a project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once. |
+| `brownfield` | existing code | Assess existing code before changing it: as-is survey, behavior, test and security baselines, debt backlog. Run once. |
+| `feature` | both | Build a feature from request to deployment |
+| `bugfix` | existing code | Reproduce, find the cause, fix, review, check for regressions |
+| `hotfix` | existing code | Urgent fix with review, a security check when needed, rollback ready |
+| `refactor` | existing code | Change structure with no behavior change: impact, safety net, small steps |
+| `spike` | both | Answer one time-boxed question and end in a recommendation |
+| `release` | both | Final tests, security check, release notes, rollout |
+
+Run one with `/sdlc-<name> <slug and goal>`, for example `/sdlc-bugfix BUG-142 login fails after password reset`. It starts each step's agent in turn, reads the file the agent wrote, and stops for your approval before the next step. In Claude Code the main session starts the agents. In Copilot the prompt hands the run to `sdlc-lead`. For `greenfield` and `brownfield`, the shared step "Fill in the architecture context" writes `docs/reference/architecture-context.md` that every agent reads.
+
 ## Commands
 
-Each stage has a short command, so a team does not retype the prompts in `WORKFLOW.md`:
+Each stage also has a short command that runs just that agent:
 
 | Command | Starts | Writes |
 |---|---|---|
@@ -168,9 +185,8 @@ Each stage has a short command, so a team does not retype the prompts in `WORKFL
 | `/sdlc-test <feature>` | qa-engineer | `docs/test-reports/<feature>.md` |
 | `/sdlc-deploy <feature>` | devops-engineer | `docs/deploy/<feature>.md` |
 | `/sdlc-agents <task>` | sdlc-router | a table in the reply |
-| `/sdlc-feature <request>` | sdlc-lead (Copilot only) | every stage in turn |
 
-A command is a saved prompt. It starts the agent, passes the feature name, and tells it to stop for your approval. It cannot stop an agent from doing something. Claude gets the files in `.claude/commands/` and Copilot in `.github/prompts/`. There is no `/sdlc-feature` for Claude, because a command runs in the normal session and the conductor only works when the whole session starts as that agent (`claude --agent sdlc-lead`). Argument passing (`$ARGUMENTS` for Claude, `${input:...}` for Copilot) and the Copilot `agent:` line come from documentation I could not fully confirm, so run the quick check in each `INSTALL.md`.
+A command is a saved prompt. It starts the agent, passes the feature name, and tells it to stop for your approval. It cannot stop an agent from doing something. Claude gets the files in `.claude/commands/` and Copilot in `.github/prompts/`. Argument passing (`$ARGUMENTS` for Claude, `${input:...}` for Copilot) and the Copilot `agent:` line come from documentation I could not fully confirm, so run the quick check in each `INSTALL.md`.
 
 ## Bundles
 

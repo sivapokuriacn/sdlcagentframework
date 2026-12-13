@@ -115,9 +115,10 @@ test('every option in the catalog validates, and choices that build nothing yet 
   assert.match(w, /stack "node" is planned/);
   assert.match(w, /domain "supply-chain" is planned/);
   assert.match(w, /connector config only, no agents or docs yet: tracker, knowledge, host/);
-  assert.match(w, /not built yet: identity, scenarios/);
-  assert.equal(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: ['github'], identity: [], scenarios: [] }).join(), 'connector config only, no agents or docs yet: host');
-  assert.deepEqual(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: [], identity: [], scenarios: [] }), []);
+  assert.match(w, /not built yet: identity$/m);
+  assert.ok(!/scenarios/.test(w), 'scenarios now build workflows');
+  assert.equal(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: ['github'], identity: [] }).join(), 'connector config only, no agents or docs yet: host');
+  assert.deepEqual(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: [], identity: [] }), []);
 });
 
 test('sdlc.config.json lists every accepted option, kept in step with the catalog', () => {

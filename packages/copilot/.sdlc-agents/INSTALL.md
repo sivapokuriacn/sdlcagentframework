@@ -49,8 +49,9 @@ Read `.sdlc-agents/WORKFLOW.md`. It lists each stage, which agent to use, what i
 - **IntelliJ.** Not verified for this package.
 
 ## Quick check
-0. Type `/sdlc-` in Copilot Chat. The stage prompts should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. Check that `/sdlc-spec` opens as the `spec` agent and asks for the feature name. The `agent:` line and the input prompt are unverified.
 1. Open the project in VS Code with GitHub Copilot Chat. The 9 role agents `sdlc-lead` and `sdlc-router` should appear in the agent picker.
-2. Pick `reviewer` and ask it to edit a file. It should refuse or have no edit tool.
-3. Pick `spec` and give it a two-line requirement. It should read `.github/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md`.
-4. Run `planner` on that spec. It should write `docs/stories/<feature>.md` that cites the spec's requirement IDs.
+2. Type `/sdlc-` in Copilot Chat. The stage prompts should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. Check that `/sdlc-spec` opens as the `spec` agent and asks for the feature name. The `agent:` line and the input prompt are unverified.
+3. Run `/sdlc-bugfix BUG-1 test` and check it opens as `sdlc-lead`, starts `qa-engineer` first, then stops for your approval.
+4. Pick `reviewer` and ask it to edit a file. It should refuse or have no edit tool.
+5. Pick `spec` and give it a two-line requirement. It should read `.github/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md`.
+6. Run `planner` on that spec. It should write `docs/stories/<feature>.md` that cites the spec's requirement IDs.

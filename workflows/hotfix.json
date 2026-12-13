@@ -1,0 +1,46 @@
+{
+  "name": "hotfix",
+  "mode": "brownfield",
+  "description": "Ship an urgent production fix with review, a security check when needed, and a rollback ready.",
+  "slug": "hotfix-id",
+  "steps": [
+    {
+      "id": "fix",
+      "agent": "engineer",
+      "procedure": "Fix a bug",
+      "reads": [
+        "the incident or bug report"
+      ],
+      "writes": "code, tests and docs/build/{slug}.md"
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "procedure": "Review a change",
+      "reads": [
+        "the diff",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "a verdict in the reply"
+    },
+    {
+      "id": "security",
+      "agent": "security-engineer",
+      "procedure": "Security review of a change",
+      "reads": [
+        "the diff"
+      ],
+      "writes": "docs/security/{slug}.md",
+      "when": "the change touches authentication, data or user input"
+    },
+    {
+      "id": "rollout",
+      "agent": "devops-engineer",
+      "procedure": "Prepare a deployment",
+      "reads": [
+        "docs/build/{slug}.md"
+      ],
+      "writes": "docs/deploy/{slug}.md, with the rollback steps ready"
+    }
+  ]
+}

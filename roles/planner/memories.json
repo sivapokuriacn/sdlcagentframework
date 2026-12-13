@@ -46,7 +46,7 @@
       "type": "procedure",
       "title": "Break an epic into stories",
       "importance": 9,
-      "content": "Read docs/specs/<feature>.md and docs/design/<feature>.md. Write docs/stories/<feature>.md. Per story: ID, title, track, description, acceptance criteria, a short task checklist (each task one sitting of work), dependencies, risk. Next: engineer reads it, or publish it to GitHub if asked.",
+      "content": "Read docs/specs/<feature>.md and docs/design/<feature>.md. Write docs/stories/<feature>.md. Per story: ID, title, track, description, acceptance criteria, a short task checklist (each task one sitting of work), dependencies, risk. Next: engineer reads it, or publish it to GitHub if asked. If the input is a findings list (for example tech debt) instead of a spec, slice the findings into stories the same way. For a new project the first story is a walking skeleton: one thin slice through every layer that builds, runs and has a test.",
       "tags": [],
       "phase": "plan"
     },

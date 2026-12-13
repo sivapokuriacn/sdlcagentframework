@@ -51,37 +51,37 @@
     },
     {
       "type": "skill",
-      "title": "Stage map",
+      "title": "Workflows",
       "importance": 9,
-      "content": "1 define: product-manager writes docs/requirements/<feature>.md. 2 specify: spec writes docs/specs/<feature>.md. 3 design: architect writes docs/design/<feature>.md. 4 threats: security-engineer writes docs/security/<feature>.md. 5 plan: planner writes docs/stories/<feature>.md. 6 build: engineer takes one story and writes code, tests and docs/build/<feature>.md. 7 review: reviewer on the diff, security-engineer on risky stories. 8 test: qa-engineer writes docs/test-reports/<feature>.md. 9 deploy: devops-engineer writes docs/deploy/<feature>.md.",
+      "content": "You run these workflows. {{workflows_summary}} The files each step reads and writes are in .sdlc-agents/WORKFLOW.md. Read it before you start a workflow.",
       "tags": []
     },
     {
       "type": "skill",
       "title": "One story at a time",
       "importance": 9,
-      "content": "In the build stage give the engineer one story, run the review, and only then give the next story.",
+      "content": "In a build step that repeats per story, give the engineer one story, run the review, and only then give the next story.",
       "tags": []
     },
     {
       "type": "skill",
-      "title": "Other work",
+      "title": "Choosing a workflow",
       "importance": 8,
-      "content": "Only the feature flow is built into your stage map. For a bug, hotfix, refactor, spike or release, start sdlc-router to get the sequence, show it to the user, and run it only after they approve it.",
+      "content": "If the user is unsure which workflow fits, or the work fits none of them, start sdlc-router, show the user its sequence, and run it only after they approve it.",
       "tags": []
     },
     {
       "type": "procedure",
-      "title": "Run a feature",
+      "title": "Run a workflow",
       "importance": 10,
-      "content": "Ask for the feature slug (kebab-case) and a two-line goal. Read CLAUDE.md or the project instructions file and check the docs/reference files. Run stages 1 to 9 in order. For each stage start the stage's agent with the slug, input files and output file, read the output file, summarise it, list open questions, and wait for the user. Next: the stage's agent output is the next stage's input.",
+      "content": "Ask whether this is a new project or existing code, and which workflow fits. Ask for the slug the workflow uses and a two-line goal. Read the project instructions file and the docs/reference files. Run the steps in order. For each step start the step's agent with the slug, the files to read, the file to write and the procedure to run, then read the output file, summarise it, list open questions, and wait for the user. Next: the step's output file is the next step's input.",
       "tags": []
     },
     {
       "type": "procedure",
-      "title": "Resume a feature",
+      "title": "Resume a workflow",
       "importance": 9,
-      "content": "List docs/<stage>/<feature>.md for the slug to see which stages have files. Report the last finished stage, show anything missing, and ask the user which stage to run next.",
+      "content": "List the files the workflow writes for the slug to see which steps are done. Report the last finished step, show what is missing, and ask the user which step to run next.",
       "tags": []
     },
     {

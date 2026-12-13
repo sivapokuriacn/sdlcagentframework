@@ -108,8 +108,12 @@ export function validateMemories(file, schema) {
 const imp = (m) => m.importance ?? 8;
 const byImportanceThenTitle = (a, b) => imp(b) - imp(a) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 const oneLine = (s) => s.trim().replace(/\s*\n\s*/g, ' ');
-const fill = (s, target) => s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{agent_ext}}', target.agentExt);
-const bullet = (m, target) => `- **${m.title}**${m.phase ? ` [${m.phase}]` : ''}: ${fill(oneLine(m.content), target)}`;
+const fill = (s, target, vars = {}) => {
+  let out = s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{agent_ext}}', target.agentExt);
+  for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{{${k}}}`, () => v);
+  return out;
+};
+const bullet = (m, target, vars) => `- **${m.title}**${m.phase ? ` [${m.phase}]` : ''}: ${fill(oneLine(m.content), target, vars)}`;
 
 // Map a Claude tool name to the target's name. mcp__server__tool -> server/tool when the target says so.
 export function mapTool(tool, target) {
@@ -134,7 +138,7 @@ const toolsLine = (role, target) => {
 // Claude aliases only apply to the claude target. Others set target.models to translate, or get no model line.
 const modelFor = (role, target) => (target.models ? target.models[role.model] : role.model);
 
-export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE, target = CLAUDE_TARGET, excludeTags = [] } = {}) {
+export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE, target = CLAUDE_TARGET, excludeTags = [], vars = {} } = {}) {
   const all = memoriesFile.memories.filter((m) => {
     const hit = (m.tags ?? []).some((t) => excludeTags.includes(t));
     if (hit && m.type === 'anti-trait') throw new Error(`anti-trait "${m.title}" is tagged for exclusion; aborting`);
@@ -150,7 +154,7 @@ export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IM
   }
   const section = (heading, type) => {
     const items = admitted.filter((m) => m.type === type).sort(byImportanceThenTitle);
-    return items.length ? [`## ${heading}`, '', ...items.map((m) => bullet(m, target)), ''] : [];
+    return items.length ? [`## ${heading}`, '', ...items.map((m) => bullet(m, target, vars)), ''] : [];
   };
   const lines = [
     '---',
@@ -312,6 +316,59 @@ export function applyModuleBlocks(text, excludeTags, knownTags, where = 'text') 
   return out.join('\n');
 }
 
+// ---------- workflows: workflows/<name>.json, chosen by "scenarios" in sdlc.config.json ----------
+const DOC_FOLDERS = ['requirements', 'specs', 'design', 'security', 'stories', 'build', 'test-reports', 'deploy', 'reference'];
+export const MODE_LABEL = { greenfield: 'a new project', brownfield: 'existing code', both: 'new or existing code' };
+
+// roleProcs: { roleName: [procedure titles] }. Returns a list of problems.
+export function checkWorkflow(w, schema, roleProcs) {
+  const errs = validateSchema(schema, w);
+  if (errs.length) return errs;
+  const ids = new Set();
+  for (const s of w.steps) {
+    if (ids.has(s.id)) errs.push(`step "${s.id}" appears twice`);
+    ids.add(s.id);
+    if (!roleProcs[s.agent]) errs.push(`step "${s.id}": agent "${s.agent}" is not a role`);
+    else if (!roleProcs[s.agent].includes(s.procedure)) errs.push(`step "${s.id}": ${s.agent} has no procedure "${s.procedure}"`);
+    for (const text of [...s.reads, s.writes]) {
+      for (const m of text.matchAll(/docs\/([a-z-]+)\//g)) if (!DOC_FOLDERS.includes(m[1])) errs.push(`step "${s.id}": unknown folder "docs/${m[1]}/"`);
+    }
+  }
+  return errs;
+}
+
+export function loadWorkflows(root, config) {
+  const schema = readJson(join(root, 'schema', 'workflow.schema.json'));
+  const roleProcs = Object.fromEntries(listRoles(root).map((r) => [r, readJson(join(root, 'roles', r, 'memories.json')).memories.filter((m) => m.type === 'procedure').map((m) => m.title)]));
+  return (config.scenarios ?? []).map((name) => {
+    const p = join(root, 'workflows', `${name}.json`);
+    if (!existsSync(p)) throw new Error(`scenarios: no workflow file workflows/${name}.json`);
+    const w = readJson(p);
+    const errs = checkWorkflow(w, schema, roleProcs);
+    if (w.name !== name) errs.push(`name "${w.name}" does not match the file name "${name}"`);
+    if (errs.length) throw new Error(`workflows/${name}.json: invalid\n  ` + errs.join('\n  '));
+    return w;
+  });
+}
+
+const slugged = (text, w) => text.replaceAll('{slug}', `<${w.slug}>`);
+
+// One compact paragraph for the conductor and the router. The files each step reads and writes are in WORKFLOW.md.
+export function workflowSummary(workflows) {
+  return workflows.map((w) => `${w.name} (${MODE_LABEL[w.mode]}, slug <${w.slug}>): ${w.steps.map((s, i) => `${i + 1}. ${s.agent} "${s.procedure}"${s.when ? ` if ${s.when}` : ''}${s.repeat ? ` (${s.repeat})` : ''}`).join('; ')}`).join('. ') + '.';
+}
+
+// Markdown tables for WORKFLOW.md.
+export function workflowTables(workflows) {
+  return workflows.map((w) => {
+    const rows = w.steps.map((s, i) => {
+      const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+      return `| ${i + 1} | ${s.agent} | ${s.procedure} | ${s.reads.map((r) => slugged(r, w)).join('; ')} | ${slugged(s.writes, w)} | ${notes} |`;
+    });
+    return [`### ${w.name}`, '', `${w.description} For ${MODE_LABEL[w.mode]}. File names use the slug \`<${w.slug}>\`.`, '', '| # | Agent | Procedure | Reads | Writes | Notes |', '|---|---|---|---|---|---|', ...rows, ''].join('\n');
+  }).join('\n');
+}
+
 // A conductor may start only roles that exist, never itself, and never another conductor (subagents cannot start subagents).
 export function checkSubagents(role, roleNames, conductors) {
   const errs = [];
@@ -324,7 +381,9 @@ export function checkSubagents(role, roleNames, conductors) {
 }
 
 export function loadAndCompile(root, name, opts = {}) {
-  const mods = resolveModules(root, opts.config ?? loadConfig(root));
+  const config = opts.config ?? loadConfig(root);
+  const mods = resolveModules(root, config);
+  const vars = { workflows_summary: workflowSummary(loadWorkflows(root, config)), ...(opts.vars ?? {}) };
   const s = schemas(root);
   const dir = join(root, 'roles', name);
   if (!existsSync(dir)) throw new Error(`unknown role "${name}"`);
@@ -340,7 +399,7 @@ export function loadAndCompile(root, name, opts = {}) {
       .map((r) => `role.json: required skill "${r}" not found in skills/`),
   ];
   if (errs.length) throw new Error(`${name}: invalid\n  ` + errs.join('\n  '));
-  return compileRole(role, memories, { ...opts, excludeTags: [...new Set([...(opts.excludeTags ?? []), ...mods.excludeTags])] });
+  return compileRole(role, memories, { ...opts, vars, excludeTags: [...new Set([...(opts.excludeTags ?? []), ...mods.excludeTags])] });
 }
 
 export function parseArgs(argv) {

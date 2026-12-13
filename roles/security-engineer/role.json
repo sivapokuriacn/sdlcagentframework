@@ -1,6 +1,6 @@
 {
   "name": "security-engineer",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Use for STRIDE threat modeling and OWASP-aligned security review of designs and diffs. Writes docs/security/<feature>.md.",
   "tools": [
     "Read",

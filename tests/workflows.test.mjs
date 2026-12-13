@@ -1,0 +1,96 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadConfig, loadCatalog, loadWorkflows, checkWorkflow, workflowSummary, workflowTables, listRoles } from '../tools/compile.mjs';
+import { buildPackage, unzip } from '../tools/pack.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const base = loadConfig(root);
+const schema = JSON.parse(readFileSync(join(root, 'schema', 'workflow.schema.json'), 'utf8'));
+const roleProcs = Object.fromEntries(listRoles(root).map((r) => [r, JSON.parse(readFileSync(join(root, 'roles', r, 'memories.json'), 'utf8')).memories.filter((m) => m.type === 'procedure').map((m) => m.title)]));
+const all = loadWorkflows(root, base);
+const feature = all.find((w) => w.name === 'feature');
+
+test('the scenario options are exactly the workflow files, and every workflow loads', () => {
+  const files = readdirSync(join(root, 'workflows')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+  assert.deepEqual([...loadCatalog(root).options.scenarios].sort(), files);
+  assert.deepEqual(all.map((w) => w.name).sort(), files);
+});
+
+test('every step names a real agent and a procedure that agent has', () => {
+  for (const w of all) for (const s of w.steps) {
+    assert.ok(roleProcs[s.agent], `${w.name}/${s.id}: ${s.agent}`);
+    assert.ok(roleProcs[s.agent].includes(s.procedure), `${w.name}/${s.id}: ${s.agent} has no "${s.procedure}"`);
+  }
+});
+
+test('checkWorkflow reports unknown agents, procedures, folders and repeated ids', () => {
+  const step = { id: 'a', agent: 'spec', procedure: 'Write a spec', reads: ['x'], writes: 'docs/specs/{slug}.md' };
+  const w = { name: 'x', mode: 'both', description: 'd', slug: 's', steps: [step] };
+  assert.deepEqual(checkWorkflow(w, schema, roleProcs), []);
+  assert.match(checkWorkflow({ ...w, steps: [{ ...step, agent: 'nobody' }] }, schema, roleProcs).join(), /not a role/);
+  assert.match(checkWorkflow({ ...w, steps: [{ ...step, procedure: 'Make tea' }] }, schema, roleProcs).join(), /has no procedure "Make tea"/);
+  assert.match(checkWorkflow({ ...w, steps: [{ ...step, writes: 'docs/notes/{slug}.md' }] }, schema, roleProcs).join(), /unknown folder "docs\/notes\/"/);
+  assert.match(checkWorkflow({ ...w, steps: [step, step] }, schema, roleProcs).join(), /appears twice/);
+  assert.match(checkWorkflow({ ...w, mode: 'sideways' }, schema, roleProcs).join(), /must be one of/);
+});
+
+test('greenfield and brownfield each end in the architecture context, and brownfield starts with the survey', () => {
+  const g = all.find((w) => w.name === 'greenfield');
+  const b = all.find((w) => w.name === 'brownfield');
+  assert.equal(g.mode, 'greenfield');
+  assert.equal(b.mode, 'brownfield');
+  for (const w of [g, b]) assert.ok(w.steps.some((s) => s.procedure === 'Fill in the architecture context' && s.writes === 'docs/reference/architecture-context.md'), w.name);
+  assert.equal(b.steps[0].procedure, 'Survey existing code');
+  assert.ok(g.steps.some((s) => s.procedure === 'Scaffold a project'));
+});
+
+test('the scenarios key chooses which workflows ship, in WORKFLOW.md and as commands', () => {
+  const cfg = { ...base, scenarios: ['bugfix', 'spike'] };
+  const files = unzip(buildPackage(root, 'claude', cfg).zip);
+  const wf = files.get('.sdlc-agents/WORKFLOW.md').toString();
+  assert.match(wf, /### bugfix/);
+  assert.match(wf, /### spike/);
+  assert.ok(!/### (greenfield|brownfield|feature|release)/.test(wf));
+  const cmds = [...files.keys()].filter((k) => /^\.claude\/commands\/sdlc-(greenfield|brownfield|feature|bugfix|hotfix|refactor|spike|release)\.md$/.test(k)).sort();
+  assert.deepEqual(cmds, ['.claude/commands/sdlc-bugfix.md', '.claude/commands/sdlc-spike.md']);
+  assert.ok(!wf.includes('{{'));
+});
+
+test('no scenarios: no workflow commands and no workflow tables, and the build still works', () => {
+  const files = unzip(buildPackage(root, 'copilot', { ...base, scenarios: [] }).zip);
+  assert.ok(![...files.keys()].some((k) => /prompts\/sdlc-(feature|bugfix)/.test(k)));
+  assert.ok(!files.get('.sdlc-agents/WORKFLOW.md').toString().includes('{{'));
+});
+
+test('the conductor and router carry a summary of the chosen workflows, and nothing else duplicates it', () => {
+  const files = unzip(buildPackage(root, 'claude').zip);
+  for (const a of ['sdlc-lead', 'sdlc-router']) {
+    const t = files.get(`.claude/agents/${a}.md`).toString();
+    for (const w of all) assert.ok(t.includes(`${w.name} (`), `${a} lacks ${w.name}`);
+    assert.ok(!t.includes('{{'));
+  }
+  const small = unzip(buildPackage(root, 'claude', { ...base, scenarios: ['feature'] }).zip).get('.claude/agents/sdlc-router.md').toString();
+  assert.ok(small.includes('feature (') && !small.includes('bugfix ('));
+});
+
+test('workflowSummary and workflowTables are pure and fill in the slug', () => {
+  assert.equal(workflowSummary(all), workflowSummary(all));
+  assert.match(workflowTables([feature]), /docs\/requirements\/<feature>\.md/);
+  assert.ok(!workflowTables(all).includes('{slug}'));
+});
+
+test('every docs path a workflow writes is one the roles are allowed to write', () => {
+  const allowed = {
+    'product-manager': /^docs\/requirements\//, spec: /^docs\/specs\//, architect: /^docs\/(design\/|reference\/architecture-context\.md)/,
+    'security-engineer': /^docs\/security\//, planner: /^docs\/stories\//, 'qa-engineer': /^docs\/test-reports\//,
+    'devops-engineer': /^docs\/deploy\//, engineer: /^docs\/build\//,
+  };
+  for (const w of all) for (const s of w.steps) {
+    const docs = (s.writes.match(/docs\/[^\s,;)]+/g) ?? []);
+    if (!allowed[s.agent]) continue;
+    for (const d of docs) assert.match(d, allowed[s.agent], `${w.name}/${s.id}: ${s.agent} writes ${d}`);
+  }
+});

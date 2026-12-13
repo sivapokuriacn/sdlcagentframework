@@ -1,0 +1,65 @@
+{
+  "name": "brownfield",
+  "mode": "brownfield",
+  "description": "Assess an existing codebase before changing it: as-is survey, behavior, test and security baselines, debt backlog. Run once.",
+  "slug": "system",
+  "steps": [
+    {
+      "id": "survey",
+      "agent": "architect",
+      "procedure": "Survey existing code",
+      "reads": [
+        "the codebase"
+      ],
+      "writes": "docs/design/as-is.md"
+    },
+    {
+      "id": "context",
+      "agent": "architect",
+      "procedure": "Fill in the architecture context",
+      "reads": [
+        "docs/design/as-is.md"
+      ],
+      "writes": "docs/reference/architecture-context.md"
+    },
+    {
+      "id": "behavior",
+      "agent": "spec",
+      "procedure": "Document existing behavior",
+      "reads": [
+        "the code and tests of the critical areas you name"
+      ],
+      "writes": "docs/specs/as-is-<area>.md",
+      "repeat": "once per critical area, two or three areas"
+    },
+    {
+      "id": "tests",
+      "agent": "qa-engineer",
+      "procedure": "Assess the test baseline",
+      "reads": [
+        "the existing build and test commands"
+      ],
+      "writes": "docs/test-reports/baseline.md"
+    },
+    {
+      "id": "security",
+      "agent": "security-engineer",
+      "procedure": "Baseline an existing system",
+      "reads": [
+        "docs/design/as-is.md"
+      ],
+      "writes": "docs/security/baseline.md"
+    },
+    {
+      "id": "debt",
+      "agent": "planner",
+      "procedure": "Break an epic into stories",
+      "reads": [
+        "docs/design/as-is.md",
+        "docs/test-reports/baseline.md",
+        "docs/security/baseline.md"
+      ],
+      "writes": "docs/stories/tech-debt.md"
+    }
+  ]
+}

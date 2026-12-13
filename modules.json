@@ -57,6 +57,8 @@
       "okta"
     ],
     "scenarios": [
+      "greenfield",
+      "brownfield",
       "feature",
       "bugfix",
       "hotfix",
@@ -68,7 +70,8 @@
   "wired": [
     "tools",
     "stacks",
-    "domains"
+    "domains",
+    "scenarios"
   ],
   "connectors": {
     "knowledge": {

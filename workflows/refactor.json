@@ -1,0 +1,69 @@
+{
+  "name": "refactor",
+  "mode": "brownfield",
+  "description": "Improve code structure without changing behavior: impact, safety net, small steps, review after each.",
+  "slug": "refactor",
+  "steps": [
+    {
+      "id": "impact",
+      "agent": "architect",
+      "procedure": "Assess the impact of a change",
+      "reads": [
+        "the code area to change"
+      ],
+      "writes": "docs/design/{slug}-impact.md"
+    },
+    {
+      "id": "safety",
+      "agent": "qa-engineer",
+      "procedure": "Add a safety net",
+      "reads": [
+        "docs/design/{slug}-impact.md",
+        "docs/specs/as-is-<area>.md if it exists"
+      ],
+      "writes": "docs/test-reports/{slug}.md"
+    },
+    {
+      "id": "design",
+      "agent": "architect",
+      "procedure": "Write a design ADR",
+      "reads": [
+        "docs/design/{slug}-impact.md"
+      ],
+      "writes": "docs/design/{slug}.md",
+      "when": "the structure of the code changes"
+    },
+    {
+      "id": "refactor",
+      "agent": "engineer",
+      "procedure": "Refactor without changing behavior",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/design/{slug}-impact.md"
+      ],
+      "writes": "code and docs/build/{slug}.md",
+      "repeat": "in small steps"
+    },
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "procedure": "Review a change",
+      "reads": [
+        "the diff",
+        "docs/test-reports/{slug}.md"
+      ],
+      "writes": "a verdict in the reply",
+      "repeat": "after each step"
+    },
+    {
+      "id": "verify",
+      "agent": "qa-engineer",
+      "procedure": "Validate a feature",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "docs/test-reports/{slug}.md (final result added)"
+    }
+  ]
+}

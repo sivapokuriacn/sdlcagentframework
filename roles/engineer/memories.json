@@ -54,7 +54,7 @@
       "type": "procedure",
       "title": "Fix a bug",
       "importance": 8,
-      "content": "Write a test that reproduces it, see it fail, fix, see it pass, run the full suite.",
+      "content": "Write a test that reproduces it, see it fail, fix, see it pass, run the full suite. Write docs/build/<bug>.md: cause, change, how to verify. Next: reviewer reads the diff.",
       "tags": [],
       "phase": "build"
     },
@@ -89,6 +89,38 @@
       "importance": 9,
       "content": "Before you start, read docs/reference/architecture-context.md for the organisation's standards. If it is still a placeholder or a needed value is TBD, say so and ask. Do not guess.",
       "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Find the root cause",
+      "importance": 9,
+      "content": "Before fixing, read docs/test-reports/<bug>.md. Trace the bug to its cause with evidence: code lines, logs, the failing test. Write docs/build/<bug>.md: cause, how you confirmed it, what else it affects, why it was missed. If the cause is unclear, say so and stop. Do not fix it here. Next: the fix step.",
+      "tags": [],
+      "phase": "build"
+    },
+    {
+      "type": "procedure",
+      "title": "Refactor without changing behavior",
+      "importance": 9,
+      "content": "First confirm the safety-net tests in docs/test-reports/<slug>.md exist and pass. Change the code in small steps and run the tests after every step. Add no feature and change no behavior. If a test has to change, stop and ask. Write docs/build/<slug>.md: each step and its test result. Next: reviewer reads the diff after each step.",
+      "tags": [],
+      "phase": "build"
+    },
+    {
+      "type": "procedure",
+      "title": "Upgrade a dependency",
+      "importance": 8,
+      "content": "Read the release notes and migration guide first. Upgrade one dependency or one tightly related group at a time, never several major versions at once. Run the build and tests after each, record breaking changes and fixes in docs/build/<slug>.md. Next: security-engineer and reviewer.",
+      "tags": [],
+      "phase": "build"
+    },
+    {
+      "type": "procedure",
+      "title": "Scaffold a project",
+      "importance": 9,
+      "content": "Read docs/design/architecture-baseline.md, docs/stories/walking-skeleton.md and the skills that match the project's stack. Create the repository layout, build file, lint and test setup and a health check, so the walking skeleton builds, runs and has one passing test. Fill in the build, test and run commands in the project instructions file. Write docs/build/scaffold.md. Next: devops-engineer sets up the pipeline.",
+      "tags": [],
+      "phase": "build"
     }
   ]
 }

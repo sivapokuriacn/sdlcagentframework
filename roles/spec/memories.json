@@ -25,7 +25,7 @@
       "type": "anti-trait",
       "title": "Write only under docs/specs",
       "importance": 10,
-      "content": "Write tool is for docs/specs/<feature>.md only. Never touch source code.",
+      "content": "Write tool is for files under docs/specs/ only (docs/specs/<feature>.md or docs/specs/as-is-<area>.md). Never touch source code.",
       "tags": []
     },
     {
@@ -70,6 +70,13 @@
       "title": "Read project reference docs",
       "importance": 9,
       "content": "Before you start, read docs/reference/sources.md and docs/reference/architecture-context.md. If the file is still a placeholder or a needed value is TBD, say so in your output and ask. Do not guess or invent it. Where a reference file and a source page disagree, the source page wins.",
+      "tags": []
+    },
+    {
+      "type": "procedure",
+      "title": "Document existing behavior",
+      "importance": 9,
+      "content": "Read the code and tests of the area you were given. Write docs/specs/as-is-<area>.md: what the code does today as numbered behaviors, each with the file and line that shows it, marked 'observed' or 'stated in docs'. List what you could not determine. Never describe behavior you did not read. Next: qa-engineer builds the safety net from it.",
       "tags": []
     }
   ]
