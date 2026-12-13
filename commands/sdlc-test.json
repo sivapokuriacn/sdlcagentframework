@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-test",
+  "description": "Test a feature against its acceptance criteria. Writes docs/test-reports/<feature>.md.",
+  "agent": "qa-engineer"
+}

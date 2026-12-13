@@ -17,6 +17,38 @@ dist/*.zip                   the same, zipped and committed
 agents.lock.json             SHA-256 of each package (npm run verify)
 ```
 
+## Configure
+Edit `sdlc.config.json`, then run `npm run compile:all` and `node tools/verify.mjs --update`. The packages contain only what you choose.
+
+```json
+{
+  "version": 1,
+  "tools": ["claude", "copilot"],
+  "stacks": ["spring-boot", "react", "node", "python"],
+  "domains": ["retail-order-management", "supply-chain"],
+  "tracker": ["github", "jira"],
+  "knowledge": ["confluence", "sharepoint", "google-drive", "local-files"],
+  "host": ["github", "gitlab", "bitbucket", "azure"],
+  "identity": ["oidc", "azure-ad", "okta"],
+  "scenarios": ["feature", "bugfix", "hotfix", "refactor", "spike", "release"]
+}
+```
+
+The shipped file has everything selected. An organization deletes the values it does not use. The file also carries a `$options` block listing every accepted value.
+
+| Key | Options | Builds something today? |
+|---|---|---|
+| `tools` | claude, copilot | yes: which packages and zips are built |
+| `stacks` | spring-boot, react, node, python | spring-boot and react yes; node and python are planned (no content yet) |
+| `domains` | retail-order-management, supply-chain | retail yes; supply-chain is planned |
+| `tracker` | github, jira | connector config only (publishers not built yet) |
+| `knowledge` | confluence, sharepoint, google-drive, local-files | connector config only (local-files needs none) |
+| `host` | github, gitlab, bitbucket, azure | connector config only |
+| `identity` | oidc, azure-ad, okta | recorded only, not built yet |
+| `scenarios` | feature, bugfix, hotfix, refactor, spike, release | recorded only, not built yet |
+
+Use `[]` for none. Unknown names fail the build with a list of valid ones. A skill that no choice enables is not shipped, is not named in any agent, and is left out of `WORKFLOW.md` and the starter instructions file. To add a stack or domain, see AUTHORING.md. Every option is accepted and checked, and written to `MANIFEST.json`. For `tracker`, `knowledge` and `host`, the package also gets a connector example file (`.mcp.json.example` for Claude, `.vscode/mcp.json.example` for Copilot) with one entry per MCP server the choices need, and matching rows in `docs/reference/mcp-setup.md`. Jira and Confluence share one server, as do the GitHub tracker and host. Every URL and token value stays TBD, and no server is created: a team fills in the file and authorises each server. Choices that do not build anything yet print a warning so nobody expects content that is not there. Each is turned on as its module is built.
+
 ## Quick start
 
 ```sh
@@ -28,7 +60,7 @@ npm test
 ```
 
 Inspect without writing: `node tools/compile.mjs spec planner --stdout`, `--bundle foundation`, `--target copilot`. Output is staged under `dist/<target>/`.
-`--exclude-tag <tag>` leaves out memories carrying that tag. Entries tagged `product-stack` are the retail, Spring Boot and React skill pointers.
+`--exclude-tag <tag>` leaves out memories carrying that tag. Module tags (`stack-<name>`, `domain-<name>`) are excluded automatically from `sdlc.config.json`; see Configure below.
 `--min-importance N` (default 7) drops non-essential entries. Anti-traits and entries tagged `always-include` are always kept.
 
 ## Use the agents in your own project
@@ -38,7 +70,7 @@ Either unzip a package (below), or clone this repo once and install from `packag
 ```sh
 git clone https://github.com/sivapokuriacn/sdlcagentframework.git
 cd sdlcagentframework
-node tools/install.mjs ~/path/to/your-project                         # Claude: 9 agents, skills, starter files
+node tools/install.mjs ~/path/to/your-project                         # Claude: 11 agents, skills, starter files
 node tools/install.mjs ~/path/to/your-project --target copilot        # Copilot
 node tools/install.mjs ~/path/to/your-project --bundle foundation     # only some roles
 node tools/install.mjs --user                                         # Claude agents and skills for every project on this machine
@@ -99,8 +131,46 @@ Copilot support status: the format follows the VS Code custom agent docs, but it
 | qa-engineer | Test strategy, generation, validation. Flakiness is failure | Read, Grep, Glob, Edit, Write, Bash |
 | security-engineer | STRIDE threat modeling, OWASP review | Read, Grep, Glob, Write, Bash |
 | devops-engineer | CI/CD, IaC, rollback discipline | Read, Grep, Glob, Edit, Write, Bash |
+| sdlc-router | Lists every installed agent and gives the order to run them for a feature, bug, hotfix, refactor, spike or release. Plans only. Read-only | Read, Grep, Glob |
+| sdlc-lead | Conductor. Starts each stage's agent in order, checks its file, stops for your approval at every gate. Read-only | Read, Grep, Glob, plus starting the 9 role agents |
 
 `Write` on the doc-producing roles is for their own `docs/` file only, stated as an anti-trait. A tool allowlist cannot enforce paths, so that is an instruction, not a guarantee. Use a hook if you need enforcement.
+
+## Conductor and subagents
+
+`sdlc-router` is the planner for that choice. Ask it "which agents are installed and in what order do I run them for a bug fix?" and it answers with a table. It runs nothing. `sdlc-lead` can start it for work that is not a feature.
+
+Two ways to work:
+- **Directly.** Pick one role agent and give it a task. It does that stage only.
+- **Through the conductor.** `sdlc-lead` runs a feature end to end by starting the role agents one at a time. It cannot edit files or run commands itself, and it stops for your approval after every stage.
+
+A role lists the agents it may start in `role.json`, in a `subagents` array. The compiler writes it for each tool: Claude gets `Agent(a, b, ...)` in the tools line, and Copilot gets the `agent` tool plus an `agents: [...]` list. A subagent cannot start subagents, so only a role that runs as the main agent can have a `subagents` list, and the build rejects a list that names itself, an unknown role or another conductor.
+
+To start the conductor:
+- **Claude Code:** start the session as that agent with `claude --agent sdlc-lead`, or set it as the project default with `"agent": "sdlc-lead"` in `.claude/settings.json`. If you start it any other way, its subagent list is ignored. These two switches come from documentation I could only find in a third-party mirror, so confirm them against the current Claude Code docs.
+- **Copilot (VS Code):** pick `sdlc-lead` in the agent picker. The documentation describes custom-agent subagents as an area that may change, so run the quick check first.
+
+Neither path has been run on a real install.
+
+## Commands
+
+Each stage has a short command, so a team does not retype the prompts in `WORKFLOW.md`:
+
+| Command | Starts | Writes |
+|---|---|---|
+| `/sdlc-define <feature and goal>` | product-manager | `docs/requirements/<feature>.md` |
+| `/sdlc-spec <feature>` | spec | `docs/specs/<feature>.md` |
+| `/sdlc-design <feature>` | architect | `docs/design/<feature>.md` |
+| `/sdlc-threats <feature>` | security-engineer | `docs/security/<feature>.md` |
+| `/sdlc-plan <feature>` | planner | `docs/stories/<feature>.md` |
+| `/sdlc-build <feature> <story>` | engineer | code, tests, `docs/build/<feature>.md` |
+| `/sdlc-review <feature> <story>` | reviewer | a verdict in the reply |
+| `/sdlc-test <feature>` | qa-engineer | `docs/test-reports/<feature>.md` |
+| `/sdlc-deploy <feature>` | devops-engineer | `docs/deploy/<feature>.md` |
+| `/sdlc-agents <task>` | sdlc-router | a table in the reply |
+| `/sdlc-feature <request>` | sdlc-lead (Copilot only) | every stage in turn |
+
+A command is a saved prompt. It starts the agent, passes the feature name, and tells it to stop for your approval. It cannot stop an agent from doing something. Claude gets the files in `.claude/commands/` and Copilot in `.github/prompts/`. There is no `/sdlc-feature` for Claude, because a command runs in the normal session and the conductor only works when the whole session starts as that agent (`claude --agent sdlc-lead`). Argument passing (`$ARGUMENTS` for Claude, `${input:...}` for Copilot) and the Copilot `agent:` line come from documentation I could not fully confirm, so run the quick check in each `INSTALL.md`.
 
 ## Bundles
 

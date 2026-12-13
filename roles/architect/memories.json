@@ -63,7 +63,7 @@
       "importance": 9,
       "content": "For order-management work, read {{skills_dir}}/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.",
       "tags": [
-        "product-stack"
+        "domain-retail-order-management"
       ]
     },
     {
@@ -72,7 +72,7 @@
       "importance": 9,
       "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
       "tags": [
-        "product-stack"
+        "stack-spring-boot"
       ]
     },
     {

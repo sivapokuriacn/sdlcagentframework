@@ -4,7 +4,8 @@ Fill in the TODOs. Keep this short and factual. The SDLC agents read it for proj
 If your project already has this file, merge the sections you are missing instead of replacing it.
 
 ## Project
-- Name and purpose: TODO (for example: retail order management, online and store channels)
+- Name and purpose: TODO
+- Domain: retail order management, online and store channels. Details in the `retail-order-management` skill.
 - Repository layout: TODO (backend folder, frontend folder)
 
 ## Stack
@@ -19,7 +20,7 @@ If your project already has this file, merge the sections you are missing instea
 - Local services (database, Kafka): TODO
 
 ## SDLC agents
-- Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer.
+- Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer. `sdlc-lead` is the conductor that runs them in order. `sdlc-router` lists the agents and the order to use them. Commands such as `/sdlc-spec <feature>` start one stage.
 - Hand-off files live in `docs/<stage>/<feature>.md`. See `.sdlc-agents/WORKFLOW.md`.
 - Do not edit the installed agent and skill files. Raise changes against the framework repository: TODO (URL).
 

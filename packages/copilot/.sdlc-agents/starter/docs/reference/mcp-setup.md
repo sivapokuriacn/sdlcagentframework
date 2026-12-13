@@ -12,10 +12,15 @@ Purpose: connect Confluence and SharePoint to Copilot in VS Code, then wire role
 ## 1. Connect
 | Connector | Server name | Config location | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
-| Confluence (Atlassian) | TBD | TBD | TBD | TBD | TBD |
-| SharePoint (Microsoft 365) | TBD | TBD | TBD | TBD | TBD |
+| Confluence + Jira | atlassian | TBD | TBD | TBD | TBD |
+| Azure DevOps | azure-devops | TBD | TBD | TBD | TBD |
+| Bitbucket | bitbucket | TBD | TBD | TBD | TBD |
+| GitHub issues + GitHub | github | TBD | TBD | TBD | TBD |
+| GitLab | gitlab | TBD | TBD | TBD | TBD |
+| Google Drive | google-drive | TBD | TBD | TBD | TBD |
+| SharePoint (Microsoft 365) | sharepoint | TBD | TBD | TBD | TBD |
 
-- Starter file: `.vscode/mcp.json.example` has both servers with every value TBD. Copy it to `.vscode/mcp.json`, delete the `_comment` line and fill in the values. Or use your user configuration. Then start each server. Do not commit tokens. Use input prompts, environment variables or the OAuth flow.
+- Starter file: `.vscode/mcp.json.example` has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.vscode/mcp.json`, delete the `_comment` line and fill in the values. Or use your user configuration. Then start each server. Do not commit tokens. Use input prompts, environment variables or the OAuth flow.
 - Confirm the server shows as running and lists its tools.
 
 ## 2. Record the tool names

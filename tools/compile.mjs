@@ -17,6 +17,13 @@ export const CLAUDE_TARGET = {
   skillsDir: '.claude/skills',
   instructionsFile: 'CLAUDE.md',
   toolsFormat: 'csv',
+  mcpExample: { path: '.mcp.json.example', rootKey: 'mcpServers', auth: 'env' },
+  subagents: 'agent-tool',
+  commandsDir: '.claude/commands',
+  commandExt: '.md',
+  commandFormat: 'claude',
+  commandArgs: '$ARGUMENTS',
+  commandIntro: 'Use the `{{agent}}` agent for this task.',
 };
 
 // ---------- minimal JSON Schema (draft-07 subset) validator ----------
@@ -101,7 +108,7 @@ export function validateMemories(file, schema) {
 const imp = (m) => m.importance ?? 8;
 const byImportanceThenTitle = (a, b) => imp(b) - imp(a) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 const oneLine = (s) => s.trim().replace(/\s*\n\s*/g, ' ');
-const fill = (s, target) => s.replaceAll('{{skills_dir}}', target.skillsDir);
+const fill = (s, target) => s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{agent_ext}}', target.agentExt);
 const bullet = (m, target) => `- **${m.title}**${m.phase ? ` [${m.phase}]` : ''}: ${fill(oneLine(m.content), target)}`;
 
 // Map a Claude tool name to the target's name. mcp__server__tool -> server/tool when the target says so.
@@ -115,6 +122,12 @@ export function mapTool(tool, target) {
 
 const toolsLine = (role, target) => {
   const mapped = [...new Set(role.tools.map((t) => mapTool(t, target)))];
+  if (role.subagents?.length) {
+    // The agent may start only the subagents it names. Claude: Agent(a, b). Copilot: the agent tool plus an agents list.
+    if (target.subagents === 'agent-tool') mapped.push(`Agent(${role.subagents.join(', ')})`);
+    else if (target.subagents === 'agents-property') mapped.push('agent');
+    else throw new Error(`target "${target.name}" does not support subagents`);
+  }
   return target.toolsFormat === 'array' ? `tools: [${mapped.map((t) => `'${t}'`).join(', ')}]` : `tools: ${mapped.join(', ')}`;
 };
 
@@ -144,6 +157,7 @@ export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IM
     `name: ${role.name}`,
     `description: ${JSON.stringify(role.description)}`,
     toolsLine(role, target),
+    ...(role.subagents?.length && target.subagents === 'agents-property' ? [`agents: [${role.subagents.map((n) => `'${n}'`).join(', ')}]`] : []),
     ...(modelFor(role, target) ? [`model: ${modelFor(role, target)}`] : []),
     '---',
     `<!-- Compiled by tools/compile.mjs from roles/${role.name}. DO NOT EDIT. | v${role.version} | entries ${admitted.length}/${all.length} | tokenBudget ${role.tokenBudget} -->`,
@@ -193,7 +207,124 @@ export function loadTarget(root, name) {
   return t;
 }
 
-export function loadAndCompile(root, name, opts) {
+// ---------- configuration: sdlc.config.json picks tools, stacks and domains from the modules.json catalog ----------
+export function loadCatalog(root) {
+  return readJson(join(root, 'modules.json'));
+}
+
+export function validateConfig(root, config) {
+  const errs = validateSchema(readJson(join(root, 'schema', 'config.schema.json')), config);
+  if (errs.length) return errs;
+  const cat = loadCatalog(root);
+  const have = listTargets(root);
+  for (const t of config.tools) if (!have.includes(t)) errs.push(`tools: unknown tool "${t}" (have: ${have.join(', ')})`);
+  for (const [kind, label] of [['stacks', 'stack'], ['domains', 'domain']]) {
+    const known = Object.keys(cat[kind] ?? {});
+    for (const n of config[kind]) if (!known.includes(n)) errs.push(`${kind}: unknown ${label} "${n}" (have: ${known.join(', ') || 'none'})`);
+  }
+  const opts = cat.options ?? {};
+  for (const [axis, allowed] of Object.entries(opts)) {
+    if (!(axis in config)) continue;
+    for (const v of [].concat(config[axis])) if (!allowed.includes(v)) errs.push(`${axis}: unknown option "${v}" (have: ${allowed.join(', ')})`);
+  }
+  return errs;
+}
+
+// Notes for choices that are accepted but do not change the output yet. Printed by compile and pack.
+export function configWarnings(root, config) {
+  const cat = loadCatalog(root);
+  const out = [];
+  for (const [kind, label] of [['stacks', 'stack'], ['domains', 'domain']]) {
+    for (const n of config[kind]) if (cat[kind]?.[n]?.planned) out.push(`${label} "${n}" is planned and has no content yet; nothing was added for it`);
+  }
+  const wired = cat.wired ?? [];
+  const connOnly = (cat.connectorOnly ?? []).filter((a) => a in config && config[a].length > 0);
+  const idle = Object.keys(cat.options ?? {}).filter((a) => !wired.includes(a) && !(cat.connectorOnly ?? []).includes(a) && a in config && config[a].length > 0);
+  if (connOnly.length) out.push(`connector config only, no agents or docs yet: ${connOnly.join(', ')}`);
+  if (idle.length) out.push(`recorded in the manifest but not built yet: ${idle.join(', ')}`);
+  return out;
+}
+
+export function loadConfig(root) {
+  const p = join(root, 'sdlc.config.json');
+  if (!existsSync(p)) throw new Error('sdlc.config.json not found. Copy the one from the framework repo and choose your tools, stacks and domains.');
+  const config = readJson(p);
+  const errs = validateConfig(root, config);
+  if (errs.length) throw new Error('sdlc.config.json: invalid\n  ' + errs.join('\n  '));
+  return config;
+}
+
+// One entry per MCP server the chosen options need, for example jira and confluence share "atlassian".
+export function selectedConnectors(root, config) {
+  const cat = loadCatalog(root);
+  const by = new Map();
+  for (const [axis, opts] of Object.entries(cat.connectors ?? {})) {
+    for (const o of config[axis] ?? []) {
+      const c = opts[o];
+      if (!c) continue;
+      const e = by.get(c.server) ?? { server: c.server, labels: [] };
+      if (!e.labels.includes(c.label)) e.labels.push(c.label);
+      by.set(c.server, e);
+    }
+  }
+  return [...by.values()].sort((a, b) => (a.server < b.server ? -1 : 1));
+}
+
+// What the config switches on and off. Memory tags are "stack-<name>" and "domain-<name>".
+export function resolveModules(root, config) {
+  const cat = loadCatalog(root);
+  const enabled = new Map(Object.entries(cat.core?.skills ?? {}));
+  const off = new Set();
+  const excludeTags = [];
+  for (const [kind, prefix] of [['domains', 'domain'], ['stacks', 'stack']]) {
+    const chosen = new Set(config[kind]);
+    for (const [name, mod] of Object.entries(cat[kind] ?? {})) {
+      if (chosen.has(name)) for (const [s, d] of Object.entries(mod.skills ?? {})) enabled.set(s, d);
+      else {
+        excludeTags.push(`${prefix}-${name}`);
+        for (const s of Object.keys(mod.skills ?? {})) off.add(s);
+      }
+    }
+  }
+  const disabled = new Set([...off].filter((s) => !enabled.has(s)));
+  const allTags = [['domains', 'domain'], ['stacks', 'stack']].flatMap(([k, p]) => Object.keys(cat[k] ?? {}).map((n) => `${p}-${n}`));
+  return { enabled, disabled, excludeTags, allTags };
+}
+
+// Keeps or drops blocks written as "<!-- if:TAG -->" ... "<!-- endif -->" (own lines, no nesting).
+// A block stays, without its markers, unless TAG is in excludeTags. An unknown TAG is an error.
+export function applyModuleBlocks(text, excludeTags, knownTags, where = 'text') {
+  const out = [];
+  let open = null;
+  let drop = false;
+  for (const line of text.split('\n')) {
+    const m = /^<!-- if:([a-z0-9-]+) -->$/.exec(line);
+    if (m) {
+      if (open) throw new Error(`${where}: block "${m[1]}" starts inside "${open}"`);
+      if (!knownTags.includes(m[1])) throw new Error(`${where}: unknown module tag "${m[1]}"`);
+      open = m[1]; drop = excludeTags.includes(m[1]);
+    } else if (line === '<!-- endif -->') {
+      if (!open) throw new Error(`${where}: endif without a block`);
+      open = null; drop = false;
+    } else if (!drop) out.push(line);
+  }
+  if (open) throw new Error(`${where}: block "${open}" is not closed`);
+  return out.join('\n');
+}
+
+// A conductor may start only roles that exist, never itself, and never another conductor (subagents cannot start subagents).
+export function checkSubagents(role, roleNames, conductors) {
+  const errs = [];
+  for (const n of role.subagents ?? []) {
+    if (n === role.name) errs.push(`subagents: "${n}" cannot start itself`);
+    else if (!roleNames.includes(n)) errs.push(`subagents: unknown role "${n}"`);
+    else if (conductors.includes(n)) errs.push(`subagents: "${n}" has subagents of its own; a subagent cannot start subagents`);
+  }
+  return errs;
+}
+
+export function loadAndCompile(root, name, opts = {}) {
+  const mods = resolveModules(root, opts.config ?? loadConfig(root));
   const s = schemas(root);
   const dir = join(root, 'roles', name);
   if (!existsSync(dir)) throw new Error(`unknown role "${name}"`);
@@ -203,12 +334,13 @@ export function loadAndCompile(root, name, opts) {
     ...validateRole(role, s.role).map((e) => `role.json ${e}`),
     ...(role.name !== name ? [`role.json: name "${role.name}" does not match folder "${name}"`] : []),
     ...validateMemories(memories, s.memory).map((e) => `memories.json ${e}`),
+    ...checkSubagents(role, listRoles(root), listRoles(root).filter((r) => (readJson(join(root, 'roles', r, 'role.json')).subagents ?? []).length > 0)).map((e) => `role.json ${e}`),
     ...(role.requires ?? [])
-      .filter((r) => !existsSync(join(root, 'skills', r, 'SKILL.md')))
+      .filter((r) => !mods.disabled.has(r) && !existsSync(join(root, 'skills', r, 'SKILL.md')))
       .map((r) => `role.json: required skill "${r}" not found in skills/`),
   ];
   if (errs.length) throw new Error(`${name}: invalid\n  ` + errs.join('\n  '));
-  return compileRole(role, memories, opts);
+  return compileRole(role, memories, { ...opts, excludeTags: [...new Set([...(opts.excludeTags ?? []), ...mods.excludeTags])] });
 }
 
 export function parseArgs(argv) {
@@ -244,11 +376,13 @@ export function main(argv, root = DEFAULT_ROOT) {
   const names = [...selected].sort();
   for (const n of names) if (!available.includes(n)) throw new Error(`unknown role "${n}"`);
   const target = loadTarget(root, o.target);
+  const config = loadConfig(root);
+  configWarnings(root, config).forEach((w) => console.error(`warning: ${w}`));
   // Output is staged under dist/<target>/ for inspection. tools/pack.mjs builds the shipped packages.
   const out = join(root, 'dist', target.name, target.agentsDir);
   if (!o.stdout) mkdirSync(out, { recursive: true });
   for (const n of names) {
-    const r = loadAndCompile(root, n, { minImportance: o.minImportance, target, excludeTags: o.excludeTags });
+    const r = loadAndCompile(root, n, { minImportance: o.minImportance, target, excludeTags: o.excludeTags, config });
     r.warnings.forEach((w) => console.error(`warning: ${w}`));
     if (o.stdout) process.stdout.write(r.content);
     else {

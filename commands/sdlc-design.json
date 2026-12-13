@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-design",
+  "description": "Design a feature from its spec, with two or more alternatives. Writes docs/design/<feature>.md.",
+  "agent": "architect"
+}

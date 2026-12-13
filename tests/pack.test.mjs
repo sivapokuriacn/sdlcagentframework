@@ -158,9 +158,9 @@ test('example MCP configs ship as starter files, are valid JSON, and hold no rea
     const files = unzip(buildPackage(root, t).zip);
     const body = text(files, `.sdlc-agents/starter/${file}`);
     const cfg = JSON.parse(body);
-    for (const name of ['confluence', 'sharepoint']) assert.equal(cfg[key][name].url, 'TBD', `${t}/${name}`);
+    for (const name of Object.keys(cfg[key])) assert.equal(cfg[key][name].url, 'TBD', `${t}/${name}`);
     assert.doesNotMatch(body, /https?:\/\//, `${t}: example must not hold a real URL`);
-    assert.doesNotMatch(body, /Bearer [A-Za-z0-9]/, `${t}: example must not hold a token`);
+    assert.doesNotMatch(body.replace(/Bearer \$\{[^}]+\}/g, ''), /Bearer [A-Za-z0-9]/, `${t}: example must not hold a token`);
     // the live config file is never shipped, only the example
     assert.ok(!files.has('.mcp.json') && !files.has('.vscode/mcp.json') && !files.has(`.sdlc-agents/starter/${file.replace('.example', '')}`));
     assert.ok(files.has('.sdlc-agents/starter/docs/reference/integrations.md'));

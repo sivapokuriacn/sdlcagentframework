@@ -10,7 +10,9 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, rmSync
 import { createHash } from 'node:crypto';
 import { join, dirname, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listRoles, listTargets, loadTarget, loadAndCompile } from './compile.mjs';
+import { listTargets, loadTarget, loadConfig, resolveModules, configWarnings } from './compile.mjs';
+import { walk } from './fsutil.mjs';
+import { KINDS } from './kinds.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -109,62 +111,31 @@ export function unzip(buf) {
 }
 
 // ---------- package assembly ----------
-export function walk(dir, base = dir) {
-  const out = [];
-  for (const d of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-    const full = join(dir, d.name);
-    if (d.isDirectory()) out.push(...walk(full, base));
-    else if (d.name !== '.DS_Store') out.push([full.slice(base.length + 1).split('\\').join('/'), readFileSync(full)]);
-  }
-  return out;
-}
+export { walk };
 
-export function buildPackage(root, targetName) {
+export function buildPackage(root, targetName, config = loadConfig(root)) {
   const target = loadTarget(root, targetName);
+  const mods = resolveModules(root, config);
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const files = new Map();
-
-  for (const role of listRoles(root)) {
-    const r = loadAndCompile(root, role, { target });
-    files.set(posix.join(target.agentsDir, `${role}${target.agentExt}`), Buffer.from(r.content));
-  }
-
-  const skillsSrc = join(root, 'skills');
-  if (existsSync(skillsSrc)) {
-    for (const [rel, data] of walk(skillsSrc)) files.set(posix.join(target.skillsDir, rel), data);
-  }
-
-  // Framework files above are safe to overwrite on update. Starter files go under .sdlc-agents/starter/ and
-  // are copied into a project only when missing, so a team's edits are never overwritten.
   const STARTER = '.sdlc-agents/starter';
   const addTree = (dir, prefix) => { if (existsSync(dir)) for (const [rel, data] of walk(dir)) files.set(posix.join(prefix, rel), data); };
-  addTree(join(root, 'shared', 'starter'), STARTER);
-  if (target.instructionsFile) {
-    files.set(posix.join(STARTER, target.instructionsFile), readFileSync(join(root, 'shared', 'project-instructions.md')));
-  }
-  addTree(join(root, 'targets', targetName, 'starter'), STARTER); // target starter files win over shared ones
-
-  const workflow = join(root, 'shared', 'WORKFLOW.md');
-  if (existsSync(workflow)) files.set('.sdlc-agents/WORKFLOW.md', readFileSync(workflow));
-
-  // Overlay mirrors the output layout. A file there adds to or replaces a framework file, so a target can
-  // ship its own version of any skill.
-  addTree(join(root, 'targets', targetName, 'overlay'), '');
-
-  const installPath = join(root, 'targets', targetName, 'INSTALL.md');
-  if (existsSync(installPath)) files.set('.sdlc-agents/INSTALL.md', readFileSync(installPath));
+  const notes = [];
+  const ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes };
+  for (const kind of KINDS) kind.build(ctx);
 
   const manifest = {
     framework: 'sdlc-agent-framework',
     version: pkg.version,
     target: targetName,
     starterDir: STARTER,
+    config: Object.fromEntries(['stacks', 'domains', 'tracker', 'knowledge', 'host', 'identity', 'scenarios'].filter((k) => k in config).map((k) => [k, config[k]])),
     files: Object.fromEntries([...files.keys()].sort().map((k) => [k, sha256(files.get(k))])),
   };
   files.set('.sdlc-agents/MANIFEST.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
 
   const buf = zip(files);
-  return { target: targetName, fileName: `sdlc-agents-${targetName}-${pkg.version}.zip`, files, zip: buf, sha256: sha256(buf) };
+  return { target: targetName, notes, fileName: `sdlc-agents-${targetName}-${pkg.version}.zip`, files, zip: buf, sha256: sha256(buf) };
 }
 
 // Replace packages/<target>/ with the package files. Only ever deletes that one generated folder.
@@ -194,12 +165,15 @@ export function checkTree(root, pkg) {
 
 export function main(argv, root = DEFAULT_ROOT) {
   const available = listTargets(root);
-  const names = argv.length ? argv : available;
+  const config = loadConfig(root);
+  configWarnings(root, config).forEach((w) => console.error(`warning: ${w}`));
+  const names = argv.length ? argv : config.tools;
   for (const n of names) if (!available.includes(n)) throw new Error(`unknown target "${n}" (have: ${available.join(', ')})`);
   const out = join(root, 'dist');
   mkdirSync(out, { recursive: true });
   for (const n of names) {
-    const p = buildPackage(root, n);
+    const p = buildPackage(root, n, config);
+    p.notes.forEach((w) => console.error(`warning: ${w}`));
     writeFileSync(join(out, p.fileName), p.zip);
     writeTree(root, p);
     console.log(`packed packages/${n}/ and dist/${p.fileName}: ${p.files.size} files, sha256 ${p.sha256.slice(0, 12)}`);

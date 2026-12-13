@@ -5,7 +5,8 @@ Package: `sdlc-agents-claude`. Works with Claude Code in a terminal, VS Code or 
 ## What is in this package
 | Folder | Kind | On update |
 |---|---|---|
-| `.claude/agents/` | 9 role agents | overwritten |
+| `.claude/agents/` | 9 role agents plus the `sdlc-lead` conductor and the `sdlc-router` planner | overwritten |
+| `.claude/commands/` | `/sdlc-` stage commands | overwritten |
 | `.claude/skills/` | skills the agents read on demand | overwritten |
 | `.sdlc-agents/WORKFLOW.md`, `INSTALL.md`, `MANIFEST.json` | guides and a SHA-256 per file | overwritten |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
@@ -40,5 +41,6 @@ Read `.sdlc-agents/WORKFLOW.md`. It lists each stage, which agent to use, what i
 - Agents that have Write may write only their own `docs/` file. That is an instruction, not enforcement. Use permissions or hooks for a hard guarantee.
 
 ## Quick check
-1. In a new Claude Code session run `/agents`. All 9 should be listed.
+0. Type `/sdlc-` in a new session. The stage commands should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. If the feature name does not reach the agent, tell us, because the argument placeholder is unverified.
+1. In a new Claude Code session run `/agents`. All 9 role agents `sdlc-lead` and `sdlc-router` should be listed.
 2. Ask the spec agent to write a spec for a tiny feature from a two-line requirement. It should read `.claude/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md` with numbered requirements and Given/When/Then criteria.

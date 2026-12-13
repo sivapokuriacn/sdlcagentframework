@@ -4,5 +4,16 @@
   "agentExt": ".md",
   "skillsDir": ".claude/skills",
   "instructionsFile": "CLAUDE.md",
-  "toolsFormat": "csv"
+  "toolsFormat": "csv",
+  "mcpExample": {
+    "path": ".mcp.json.example",
+    "rootKey": "mcpServers",
+    "auth": "env"
+  },
+  "subagents": "agent-tool",
+  "commandsDir": ".claude/commands",
+  "commandExt": ".md",
+  "commandFormat": "claude",
+  "commandArgs": "$ARGUMENTS",
+  "commandIntro": "Use the `{{agent}}` agent for this task."
 }

@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-define",
+  "description": "Define a feature: requirements for <feature> and a two-line goal. Writes docs/requirements/<feature>.md.",
+  "agent": "product-manager"
+}

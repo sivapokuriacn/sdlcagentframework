@@ -12,10 +12,9 @@ Purpose: connect Confluence and SharePoint to Copilot in VS Code, then wire role
 ## 1. Connect
 | Connector | Server name | Config location | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
-| Confluence (Atlassian) | TBD | TBD | TBD | TBD | TBD |
-| SharePoint (Microsoft 365) | TBD | TBD | TBD | TBD | TBD |
+{{connector_rows}}
 
-- Starter file: `.vscode/mcp.json.example` has both servers with every value TBD. Copy it to `.vscode/mcp.json`, delete the `_comment` line and fill in the values. Or use your user configuration. Then start each server. Do not commit tokens. Use input prompts, environment variables or the OAuth flow.
+- Starter file: `.vscode/mcp.json.example` has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.vscode/mcp.json`, delete the `_comment` line and fill in the values. Or use your user configuration. Then start each server. Do not commit tokens. Use input prompts, environment variables or the OAuth flow.
 - Confirm the server shows as running and lists its tools.
 
 ## 2. Record the tool names

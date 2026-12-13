@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-plan",
+  "description": "Break a feature into stories and tasks by track. Writes docs/stories/<feature>.md.",
+  "agent": "planner"
+}

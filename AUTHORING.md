@@ -4,7 +4,7 @@
 
 1. Create `roles/<name>/role.json` and `roles/<name>/memories.json`. The name is lowercase kebab-case and must match the folder.
 2. Add the name to `bundles.json` (at least `full`).
-3. `node tools/compile.mjs <name>`. Fix any validation errors it prints.
+3. `node tools/compile.mjs <name>`. Fix any validation errors it prints. If the role is a stage agent, add a command for it (see Kinds of file and commands).
 4. `node tools/verify.mjs --update`, then `npm test`.
 5. If the role produces or reads a handoff file, add its row to the README handoff table and use the same path in its procedures.
 
@@ -24,6 +24,7 @@
 - `tools` is an explicit allowlist from: Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch, NotebookEdit, or a full `mcp__server__tool` name. Wildcards are rejected. Give a role only what it needs; read-only roles get no Edit or Write.
 - `requires` lists skills that must exist at `skills/<name>/SKILL.md`. That folder is the single source for skills. Each target's zip copies them to its own skills folder.
 - `tokenBudget` is advisory: the compiler warns if the output has more non-blank lines than this.
+- `subagents` is optional: roles this one may start, for example `["spec", "planner"]`. Use it only on a role that runs as the main agent (a conductor). It cannot name itself, an unknown role or another role that has its own `subagents`. Do not also list an `Agent` tool; the compiler adds it.
 - `model` is optional: sonnet, opus, haiku, fable, or inherit.
 - Bump `version` when behavior changes.
 
@@ -61,8 +62,20 @@ Every role needs at least one personality, one anti-trait, and one procedure (ai
 - Anti-traits say what never to do, and what to do instead when useful.
 - Procedures name their input and output files by path and say who reads the output next.
 - Keep it generic to the role. Project facts belong in CLAUDE.md.
-- Never hard-code a skills path. Write `{{skills_dir}}/<skill>/SKILL.md`. Tag it `product-stack` if it only makes sense for a product project (Spring Boot, React, retail), so it can be left out with `--exclude-tag product-stack`. The compiler fills in each target's folder (`.claude/skills`, `.github/skills`).
+- Never hard-code a skills path. Write `{{skills_dir}}/<skill>/SKILL.md`. Tag it `stack-<name>` or `domain-<name>` if it only applies when that module is chosen in `sdlc.config.json`. The compiler fills in each target's folder (`.claude/skills`, `.github/skills`). `{{agents_dir}}` and `{{agent_ext}}` work the same way for the agents folder and file extension.
 - Tool names in `role.json` are Claude names. Each target maps them in `targets/<target>/target.json`. A tool with no mapping fails the build.
+
+## Kinds of file and commands
+
+A package is made of kinds: agents, commands, skills, starter files, connector examples, the workflow doc, the overlay and the install guide. Each kind is one handler in `tools/kinds.mjs`, run in order by `tools/pack.mjs`. A tool supports a kind when its `target.json` has that kind's settings, and a tool without them skips the kind and the build prints a note.
+
+Commands live in `commands/`, two files each:
+- `commands/sdlc-<name>.json`: `name` (same as the file), `description` (max 140 characters), `agent` (a role) and an optional `only` list of tools.
+- `commands/sdlc-<name>.md`: the prompt. `{{args}}` becomes the tool's argument placeholder and `{{agent}}` the agent's name. Tell the agent which file to read and write, and to stop for approval.
+
+`target.json` settings for commands: `commandsDir`, `commandExt`, `commandFormat` (`claude` or `copilot`, which decides the frontmatter), `commandArgs` and an optional `commandIntro` (a line added before the body, used where the command must name the agent in text).
+
+To add a kind: write a handler in `tools/kinds.mjs`, add it to `KINDS`, add its settings to each `target.json`, and add tests.
 
 ## Targets
 
@@ -80,3 +93,16 @@ Shared sources live in `shared/`: `shared/WORKFLOW.md`, `shared/project-instruct
 - To give one target its own version of a skill or doc, put it under `overlay/` at the output path, for example `targets/copilot/overlay/.github/skills/react-frontend/SKILL.md`. To give one target its own version of a starter doc, put it under `targets/<name>/starter/`, for example `targets/copilot/starter/docs/reference/mcp-setup.md`.
 - To add a target, create `targets/<name>/target.json` and `INSTALL.md`, then run `npm run pack`, `node tools/verify.mjs --update`, `npm test`.
 - Do not claim a target is supported until a person has run its INSTALL.md quick check.
+
+## Modules (stacks and domains)
+
+`sdlc.config.json` chooses `tools`, `stacks` and `domains`. `modules.json` is the catalog of what can be chosen.
+
+To add a stack or domain, for example `python`:
+1. Write `skills/python-backend/SKILL.md`.
+2. Add it to `modules.json` under `stacks.python.skills` with a one-line summary (this appears in `WORKFLOW.md`).
+3. In each role that should point at it, add a `skill` memory tagged `stack-python` that says to read `{{skills_dir}}/python-backend/SKILL.md`. Do not tag an anti-trait (the compiler aborts).
+4. In `shared/project-instructions.md`, wrap stack-specific lines in `<!-- if:stack-python -->` and `<!-- endif -->` on their own lines.
+5. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`. Tests fail if a skill folder is not in the catalog or a `stack-*`/`domain-*` tag has no module.
+
+Core skills (needed by every project) go under `core` in `modules.json`. Do not require a stack or domain skill from a role that must work without it: list it in `requires` only if disabling that module would not break the role, because disabled skills are skipped by the check.

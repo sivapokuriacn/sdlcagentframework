@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-threats",
+  "description": "Threat-model a feature design. Writes docs/security/<feature>.md.",
+  "agent": "security-engineer"
+}

@@ -4,22 +4,33 @@ Fill in the TODOs. Keep this short and factual. The SDLC agents read it for proj
 If your project already has this file, merge the sections you are missing instead of replacing it.
 
 ## Project
-- Name and purpose: TODO (for example: retail order management, online and store channels)
+- Name and purpose: TODO
+<!-- if:domain-retail-order-management -->
+- Domain: retail order management, online and store channels. Details in the `retail-order-management` skill.
+<!-- endif -->
 - Repository layout: TODO (backend folder, frontend folder)
 
 ## Stack
+<!-- if:stack-spring-boot -->
 - Backend: Java 25, Spring Boot (latest stable), Gradle, PostgreSQL, Kafka, modular monolith. Details in the `spring-boot-backend` skill.
+<!-- endif -->
+<!-- if:stack-react -->
 - Frontend: React and TypeScript. Details in the `react-frontend` skill.
+<!-- endif -->
 - Auth: JWT from an external OIDC identity provider. Provider: TODO
 
 ## Commands
+<!-- if:stack-spring-boot -->
 - Backend build and test: `./gradlew build`
+<!-- endif -->
 - Backend run: TODO
+<!-- if:stack-react -->
 - Frontend install, test, lint: TODO (for example `npm ci`, `npm test`, `npm run lint`)
+<!-- endif -->
 - Local services (database, Kafka): TODO
 
 ## SDLC agents
-- Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer.
+- Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer. `sdlc-lead` is the conductor that runs them in order. `sdlc-router` lists the agents and the order to use them. Commands such as `/sdlc-spec <feature>` start one stage.
 - Hand-off files live in `docs/<stage>/<feature>.md`. See `.sdlc-agents/WORKFLOW.md`.
 - Do not edit the installed agent and skill files. Raise changes against the framework repository: TODO (URL).
 

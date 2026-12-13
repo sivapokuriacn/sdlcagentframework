@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "tools": [
+    "claude",
+    "copilot"
+  ],
+  "stacks": [
+    "spring-boot",
+    "react",
+    "node",
+    "python"
+  ],
+  "domains": [
+    "retail-order-management",
+    "supply-chain"
+  ],
+  "tracker": [
+    "github",
+    "jira"
+  ],
+  "knowledge": [
+    "confluence",
+    "sharepoint",
+    "google-drive",
+    "local-files"
+  ],
+  "host": [
+    "github",
+    "gitlab",
+    "bitbucket",
+    "azure"
+  ],
+  "identity": [
+    "oidc",
+    "azure-ad",
+    "okta"
+  ],
+  "scenarios": [
+    "feature",
+    "bugfix",
+    "hotfix",
+    "refactor",
+    "spike",
+    "release"
+  ],
+  "$note": "Everything is selected. Delete the values you do not use, then run: npm run compile:all. Values come from $options. Options marked planned in modules.json are accepted but add no content yet. An empty list [] means none.",
+  "$options": {
+    "tools": [
+      "claude",
+      "copilot"
+    ],
+    "stacks": [
+      "spring-boot",
+      "react",
+      "node",
+      "python"
+    ],
+    "domains": [
+      "retail-order-management",
+      "supply-chain"
+    ],
+    "tracker": [
+      "github",
+      "jira"
+    ],
+    "knowledge": [
+      "confluence",
+      "sharepoint",
+      "google-drive",
+      "local-files"
+    ],
+    "host": [
+      "github",
+      "gitlab",
+      "bitbucket",
+      "azure"
+    ],
+    "identity": [
+      "oidc",
+      "azure-ad",
+      "okta"
+    ],
+    "scenarios": [
+      "feature",
+      "bugfix",
+      "hotfix",
+      "refactor",
+      "spike",
+      "release"
+    ]
+  }
+}

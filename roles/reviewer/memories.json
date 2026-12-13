@@ -56,7 +56,7 @@
       "importance": 9,
       "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
       "tags": [
-        "product-stack"
+        "stack-spring-boot"
       ]
     },
     {
@@ -65,7 +65,7 @@
       "importance": 9,
       "content": "For frontend work, read {{skills_dir}}/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules.",
       "tags": [
-        "product-stack"
+        "stack-react"
       ]
     },
     {

@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-build",
+  "description": "Implement one story of a feature with tests. Writes code and docs/build/<feature>.md.",
+  "agent": "engineer"
+}

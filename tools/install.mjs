@@ -2,13 +2,13 @@
 // Installs a built package (packages/<target>/) into a project. Same result as unzipping the zip,
 // but with the starter files copied only when missing, so a team's edits are never overwritten.
 //   node tools/install.mjs <project-dir> [--target claude|copilot] [--bundle <name>]
-//   node tools/install.mjs --user                  Claude agents and skills into ~/.claude (all projects)
+//   node tools/install.mjs --user                  Claude agents, commands and skills into ~/.claude (all projects)
 // Run `npm run pack` first if packages/ is out of date. Node 20, no dependencies.
 import { readFileSync, readdirSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { walk } from './pack.mjs';
+import { walk } from './fsutil.mjs';
 import { loadTarget, listTargets } from './compile.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,8 +50,8 @@ const put = (from, to, overwrite) => {
 for (const [rel] of walk(pkgDir)) {
   const from = join(pkgDir, rel);
   if (user) {
-    // ~/.claude gets agents and skills only
-    const m = /^\.claude\/((?:agents|skills)\/.+)$/.exec(rel);
+    // ~/.claude gets agents, commands and skills only
+    const m = /^\.claude\/((?:agents|commands|skills)\/.+)$/.exec(rel);
     if (!m || (allow && m[1].startsWith('agents/') && !allow.has(m[1].slice(7)))) continue;
     put(from, join(dest, m[1]), true); framework++;
     continue;

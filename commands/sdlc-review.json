@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-review",
+  "description": "Review the current diff against a story and its spec. Gives a verdict.",
+  "agent": "reviewer"
+}

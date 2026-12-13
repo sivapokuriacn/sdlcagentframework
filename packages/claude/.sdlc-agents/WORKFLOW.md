@@ -15,6 +15,15 @@ Run the stages in order for each feature. Every agent reads the previous stage's
 | 8 | Test | qa-engineer | spec, stories, build note | tests, `docs/test-reports/<feature>.md` | "Test <feature> against its acceptance criteria." |
 | 9 | Deploy | devops-engineer | test report, build note | pipeline changes, `docs/deploy/<feature>.md` | "Prepare rollout and rollback for <feature>." |
 
+## Commands
+`/sdlc-define`, `/sdlc-spec`, `/sdlc-design`, `/sdlc-threats`, `/sdlc-plan`, `/sdlc-build`, `/sdlc-review`, `/sdlc-test` and `/sdlc-deploy` start the agent for that stage with a feature name (for example `/sdlc-spec order-history`). `/sdlc-agents` starts the router. Each one stops for your approval when the agent finishes.
+
+## Not sure which agents to use?
+Ask `sdlc-router`: "List the agents and the order for <feature, bug, hotfix, refactor, spike or release>." It reads the installed agents, shows a table, and runs nothing.
+
+## Run it with the conductor
+Instead of starting each agent yourself, start the session as `sdlc-lead` (Claude: `claude --agent sdlc-lead`; Copilot: pick `sdlc-lead` in the agent picker) and say "Run feature <name>: <two-line goal>". It starts each stage's agent, reads the file it wrote, and stops for your approval before the next stage. You can still run any single agent directly.
+
 ## Habits that make it work
 - Give one story at a time to the engineer. Review before the next story.
 - Answer the open questions the agents raise. They are told not to guess.
@@ -24,7 +33,7 @@ Run the stages in order for each feature. Every agent reads the previous stage's
 
 ## Skills the agents use
 - `spec-driven-development`: how requirements become specs and stories.
+- `org-engineering-standards`: placeholder until your org standards are filled in.
 - `retail-order-management`: order lifecycle, rules and events for online and store channels.
 - `spring-boot-backend`: Java 25, Spring Boot, Gradle, PostgreSQL, Kafka modular monolith.
 - `react-frontend`: React and TypeScript conventions.
-- `org-engineering-standards`: placeholder until your org standards are filled in.

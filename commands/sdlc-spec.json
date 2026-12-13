@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-spec",
+  "description": "Specify a feature: turn its requirements into a spec. Writes docs/specs/<feature>.md.",
+  "agent": "spec"
+}

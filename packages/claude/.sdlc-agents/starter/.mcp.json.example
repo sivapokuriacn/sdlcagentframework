@@ -1,15 +1,54 @@
 {
-  "_comment": "EXAMPLE. Copy to .mcp.json, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use ${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.",
+  "_comment": "EXAMPLE, generated from sdlc.config.json for: atlassian (Confluence + Jira), azure-devops (Azure DevOps), bitbucket (Bitbucket), github (GitHub issues + GitHub), gitlab (GitLab), google-drive (Google Drive), sharepoint (SharePoint (Microsoft 365)). Copy to .mcp.json, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use ${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.",
   "mcpServers": {
-    "confluence": {
+    "atlassian": {
       "type": "http",
       "url": "TBD",
-      "headers": { "Authorization": "Bearer ${TBD_CONFLUENCE_TOKEN_ENV_VAR}" }
+      "headers": {
+        "Authorization": "Bearer ${TBD_ATLASSIAN_TOKEN_ENV_VAR}"
+      }
+    },
+    "azure-devops": {
+      "type": "http",
+      "url": "TBD",
+      "headers": {
+        "Authorization": "Bearer ${TBD_AZURE_DEVOPS_TOKEN_ENV_VAR}"
+      }
+    },
+    "bitbucket": {
+      "type": "http",
+      "url": "TBD",
+      "headers": {
+        "Authorization": "Bearer ${TBD_BITBUCKET_TOKEN_ENV_VAR}"
+      }
+    },
+    "github": {
+      "type": "http",
+      "url": "TBD",
+      "headers": {
+        "Authorization": "Bearer ${TBD_GITHUB_TOKEN_ENV_VAR}"
+      }
+    },
+    "gitlab": {
+      "type": "http",
+      "url": "TBD",
+      "headers": {
+        "Authorization": "Bearer ${TBD_GITLAB_TOKEN_ENV_VAR}"
+      }
+    },
+    "google-drive": {
+      "type": "http",
+      "url": "TBD",
+      "headers": {
+        "Authorization": "Bearer ${TBD_GOOGLE_DRIVE_TOKEN_ENV_VAR}"
+      }
     },
     "sharepoint": {
       "type": "http",
       "url": "TBD",
-      "headers": { "Authorization": "Bearer ${TBD_SHAREPOINT_TOKEN_ENV_VAR}" }
+      "headers": {
+        "Authorization": "Bearer ${TBD_SHAREPOINT_TOKEN_ENV_VAR}"
+      }
     }
   }
 }

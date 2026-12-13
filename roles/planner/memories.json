@@ -64,7 +64,7 @@
       "importance": 9,
       "content": "For order-management work, read {{skills_dir}}/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.",
       "tags": [
-        "product-stack"
+        "domain-retail-order-management"
       ]
     },
     {

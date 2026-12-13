@@ -11,10 +11,15 @@ Purpose: a runbook for connecting Confluence and SharePoint to Claude Code, then
 ## 1. Connect
 | Connector | Server name | Scope (project or user) | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
-| Confluence (Atlassian) | TBD | TBD | TBD | TBD | TBD |
-| SharePoint (Microsoft 365) | TBD | TBD | TBD | TBD | TBD |
+| Confluence + Jira | atlassian | TBD | TBD | TBD | TBD |
+| Azure DevOps | azure-devops | TBD | TBD | TBD | TBD |
+| Bitbucket | bitbucket | TBD | TBD | TBD | TBD |
+| GitHub issues + GitHub | github | TBD | TBD | TBD | TBD |
+| GitLab | gitlab | TBD | TBD | TBD | TBD |
+| Google Drive | google-drive | TBD | TBD | TBD | TBD |
+| SharePoint (Microsoft 365) | sharepoint | TBD | TBD | TBD | TBD |
 
-- Starter file: `.mcp.json.example` in the project root has both servers with every value TBD. Copy it to `.mcp.json`, delete the `_comment` line and fill in the values. Or add with `claude mcp add ...`, either in a project `.mcp.json` (shared with the team) or in user scope (private). Do not commit tokens. Use environment variables or the OAuth flow.
+- Starter file: `.mcp.json.example` in the project root has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.mcp.json`, delete the `_comment` line and fill in the values. Or add with `claude mcp add ...`, either in a project `.mcp.json` (shared with the team) or in user scope (private). Do not commit tokens. Use environment variables or the OAuth flow.
 - In an interactive session run `/mcp`, authorize each server, then confirm it shows as connected.
 
 ## 2. Record the exact tool names

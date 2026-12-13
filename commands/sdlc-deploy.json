@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-deploy",
+  "description": "Prepare rollout and rollback for a feature. Writes docs/deploy/<feature>.md.",
+  "agent": "devops-engineer"
+}

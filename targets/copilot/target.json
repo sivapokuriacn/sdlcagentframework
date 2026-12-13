@@ -17,5 +17,15 @@
     "WebSearch": "web",
     "NotebookEdit": "edit"
   },
-  "models": {}
+  "models": {},
+  "mcpExample": {
+    "path": ".vscode/mcp.json.example",
+    "rootKey": "servers",
+    "auth": "input"
+  },
+  "subagents": "agents-property",
+  "commandsDir": ".github/prompts",
+  "commandExt": ".prompt.md",
+  "commandFormat": "copilot",
+  "commandArgs": "${input:request:feature slug and a two-line goal}"
 }
