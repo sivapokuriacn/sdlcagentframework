@@ -8,7 +8,7 @@ Package: `sdlc-agents-claude`. Works with Claude Code in a terminal, VS Code or 
 | `.claude/agents/` | 9 role agents plus the `sdlc-lead` conductor and the `sdlc-router` planner | overwritten |
 | `.claude/commands/` | `/sdlc-` stage commands | overwritten |
 | `.claude/skills/` | skills the agents read on demand | overwritten |
-| `.sdlc-agents/WORKFLOW.md`, `INSTALL.md`, `MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.sdlc-agents/WORKFLOW.md`, `workflows/*.md`, `INSTALL.md`, `MANIFEST.json` | guides and a SHA-256 per file | overwritten |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:

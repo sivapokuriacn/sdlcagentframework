@@ -67,14 +67,14 @@ Every role needs at least one personality, one anti-trait, and one procedure (ai
 
 ## Workflows
 
-A workflow is `workflows/<name>.json`: `name` (same as the file), `mode` (`greenfield`, `brownfield` or `both`), `description` (max 140 characters), `slug` (what the files are named after, such as `feature` or `bug-id`) and `steps`. A step has `id`, `agent`, `procedure`, `reads` (a list), `writes`, and optionally `when` (a condition the conductor asks the user about) and `repeat`. Use `{slug}` in a path where the slug goes.
+A workflow is `workflows/<name>.json`: `name` (same as the file), `mode` (`greenfield`, `brownfield` or `both`), `description` (max 140 characters), `slug` (what the files are named after, such as `feature` or `bug-id`), `useWhen` (one sentence), `before` (what must exist before you start), `doneWhen` (how you know it is finished), `example` (arguments for the command, such as `BUG-142 Login fails after a password reset`) and `steps`. A step has `id`, `agent`, `procedure`, `reads` (a list), `writes`, and optionally `when` (a condition the conductor asks the user about) and `repeat`. Use `{slug}` in a path where the slug goes.
 
 The build checks that each `agent` is a role, that the agent has a procedure with that exact title, and that every `docs/<folder>/` is a known folder. To add a workflow:
 1. Add any missing procedure to the role's `memories.json`. If it writes a new file, loosen that role's "write only" rule by exactly that path.
 2. Write `workflows/<name>.json` and add the name to `scenarios` in `modules.json` options, in `sdlc.config.json` and in its `$options`.
 3. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`.
 
-The tables in `WORKFLOW.md`, the command `/sdlc-<name>` and the summaries in `sdlc-lead` and `sdlc-router` are all generated. Do not write the sequence anywhere else by hand.
+The index in `WORKFLOW.md`, the per-workflow files in `.sdlc-agents/workflows/`, the command `/sdlc-<name>` and the summaries in `sdlc-lead` and `sdlc-router` are all generated. Do not write the sequence anywhere else by hand.
 
 ## Kinds of file and commands
 

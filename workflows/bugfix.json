@@ -3,6 +3,18 @@
   "mode": "brownfield",
   "description": "Fix a defect in shipped code: reproduce, find the cause, fix, review, check for regressions.",
   "slug": "bug-id",
+  "useWhen": "Shipped code does something wrong and you need a fix that a test proves.",
+  "before": [
+    "A bug report: what happened, what you expected, and how to trigger it.",
+    "The bug's id or a short name, for example BUG-142, used in every file name."
+  ],
+  "doneWhen": [
+    "A failing test reproduces the bug, then passes after the fix.",
+    "docs/build/<bug-id>.md states the cause, the change and how to verify it.",
+    "The reviewer approved the diff.",
+    "The regression result is added to docs/test-reports/<bug-id>.md."
+  ],
+  "example": "BUG-142 Login fails after a password reset",
   "steps": [
     {
       "id": "reproduce",

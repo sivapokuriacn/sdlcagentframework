@@ -3,6 +3,19 @@
   "mode": "brownfield",
   "description": "Ship an urgent production fix with review, a security check when needed, and a rollback ready.",
   "slug": "hotfix-id",
+  "useWhen": "Production is affected and the fix cannot wait for a normal cycle.",
+  "before": [
+    "An incident or bug report with the impact and when it started.",
+    "A way to roll back the current release, ready before the fix goes out.",
+    "Someone who can approve the rollout."
+  ],
+  "doneWhen": [
+    "The fix has a test and a review verdict.",
+    "If the change touches authentication, data or user input, it also has a security review.",
+    "docs/deploy/<hotfix-id>.md has the rollout and the rollback steps.",
+    "You approved the rollout. The workflow prepares the rollout and rollback. Running the deployment is your decision."
+  ],
+  "example": "INC-77 Checkout fails for store orders",
   "steps": [
     {
       "id": "fix",

@@ -3,6 +3,16 @@
   "mode": "both",
   "description": "Answer one time-boxed question with options and evidence, and end in a recommendation. Writes no production code.",
   "slug": "spike",
+  "useWhen": "You need an answer to one question, with evidence, before deciding what to build. No production code is written.",
+  "before": [
+    "The question, written as one sentence.",
+    "A time box, for example two days."
+  ],
+  "doneWhen": [
+    "docs/design/<spike>.md gives the options, the evidence, and a recommendation or 'needs more time'.",
+    "Nothing was added to production code."
+  ],
+  "example": "kafka-vs-outbox Should order events use Kafka directly or the outbox pattern?",
   "steps": [
     {
       "id": "triage",

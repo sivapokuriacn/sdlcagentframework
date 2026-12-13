@@ -369,6 +369,34 @@ export function workflowTables(workflows) {
   }).join('\n');
 }
 
+// The short index in WORKFLOW.md: one row per chosen workflow, linking to its own file.
+export function workflowIndex(workflows) {
+  if (!workflows.length) return '_No workflow was chosen for this package._\n';
+  const rows = workflows.map((w) => `| [${w.name}](workflows/${w.name}.md) | ${MODE_LABEL[w.mode]} | ${w.useWhen} | \`/sdlc-${w.name}\` |`);
+  return ['| Workflow | For | Use it when | Command |', '|---|---|---|---|', ...rows, ''].join('\n');
+}
+
+// One file per workflow, .sdlc-agents/workflows/<name>.md. Agents read only the file for the workflow they run.
+export function workflowDoc(w) {
+  const sl = (t) => slugged(t, w);
+  const steps = w.steps.map((s, i) => {
+    const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+    return `| ${i + 1} | ${s.agent} | ${s.procedure} | ${s.reads.map(sl).join('; ')} | ${sl(s.writes)} | ${notes} |`;
+  });
+  return [
+    `# ${w.name}`, '',
+    w.description, '',
+    `For: ${MODE_LABEL[w.mode]}. Slug: \`<${w.slug}>\`, used in every file name. Command: \`/sdlc-${w.name} <${w.slug}> <goal>\`.`, '',
+    '## Use it when', '', sl(w.useWhen), '',
+    '## Before you start', '', ...w.before.map((b) => `- ${sl(b)}`), '',
+    '## Steps', '',
+    'Each step stops for your approval. The agent for the next step reads the file the previous one wrote.', '',
+    '| # | Agent | Procedure | Reads | Writes | Notes |', '|---|---|---|---|---|---|', ...steps, '',
+    '## Done when', '', ...w.doneWhen.map((d) => `- ${sl(d)}`), '',
+    '## Example', '', `\`/sdlc-${w.name} ${w.example}\``, '',
+  ].join('\n');
+}
+
 // A conductor may start only roles that exist, never itself, and never another conductor (subagents cannot start subagents).
 export function checkSubagents(role, roleNames, conductors) {
   const errs = [];

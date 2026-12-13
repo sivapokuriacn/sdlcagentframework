@@ -3,6 +3,19 @@
   "mode": "both",
   "description": "Ship what is merged: final tests, security check, release notes, rollout and rollback steps.",
   "slug": "release",
+  "useWhen": "A set of merged changes is ready to go out and needs final checks and notes.",
+  "before": [
+    "The merged stories with their build notes and test reports.",
+    "The previous release's tag or version, so the git log can be compared.",
+    "A release name, for example v1.4.0."
+  ],
+  "doneWhen": [
+    "docs/test-reports/<release>.md shows the final run.",
+    "docs/security/<release>.md has the review of the changes, and a dependency review if dependencies changed.",
+    "docs/deploy/<release>-notes.md lists user-visible changes, known issues and upgrade steps.",
+    "docs/deploy/<release>.md has the rollout and rollback steps and you approved it."
+  ],
+  "example": "v1.4.0 Order history and store returns",
   "steps": [
     {
       "id": "validate",

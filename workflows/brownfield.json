@@ -3,6 +3,20 @@
   "mode": "brownfield",
   "description": "Assess an existing codebase before changing it: as-is survey, behavior, test and security baselines, debt backlog. Run once.",
   "slug": "system",
+  "useWhen": "You are adopting the framework on a codebase that already exists and has little or no written description.",
+  "before": [
+    "The code checked out and building on your machine.",
+    "The names of two or three critical areas, for example order placement and payment, for the behavior step.",
+    "The build and test commands, if you know them."
+  ],
+  "doneWhen": [
+    "docs/design/as-is.md describes the modules, entry points, data stores and integrations, and lists what could not be determined.",
+    "docs/reference/architecture-context.md is filled in from it, with TBD where the sources are silent.",
+    "docs/specs/as-is-<area>.md exists for each critical area.",
+    "docs/test-reports/baseline.md shows which tests pass, fail and are flaky.",
+    "docs/security/baseline.md and docs/stories/tech-debt.md exist and you have read them."
+  ],
+  "example": "orders-system Existing Spring Boot order service. Critical areas: order placement, payment",
   "steps": [
     {
       "id": "survey",

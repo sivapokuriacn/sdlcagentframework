@@ -5,7 +5,7 @@
 // Handlers receive ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes }.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, workflowTables, MODE_LABEL } from './compile.mjs';
+import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
 import { walk } from './fsutil.mjs';
 
 const text = (p) => readFileSync(p, 'utf8');
@@ -92,6 +92,7 @@ export function workflowCommand(w, target) {
     '- After each step read the file the agent wrote. If it is missing or still a placeholder, say so and stop.',
     '- Summarise the result, list the open questions, and stop for my approval before the next step.',
     '- Do not skip, reorder or merge steps unless I say so, and tell me when I do.',
+    `- Read .sdlc-agents/workflows/${w.name}.md first. It says what must exist before you start and when the workflow is done.`,
     '- If I ask you to resume, list the files below for the name and continue from the first missing one.',
     '',
     'Steps:',
@@ -181,8 +182,10 @@ const workflow = {
     const p = join(root, 'shared', 'WORKFLOW.md');
     if (!existsSync(p)) return;
     const skillsList = [...mods.enabled].map(([n, d]) => `- \`${n}\`: ${d}`).join('\n');
-    const tables = workflowTables(loadWorkflows(root, config));
-    files.set('.sdlc-agents/WORKFLOW.md', Buffer.from(text(p).replace('{{workflow_tables}}', () => tables).replace('{{skills_list}}', () => skillsList)));
+    const workflows = loadWorkflows(root, config);
+    const index = workflowIndex(workflows);
+    files.set('.sdlc-agents/WORKFLOW.md', Buffer.from(text(p).replace('{{workflow_index}}', () => index).replace('{{skills_list}}', () => skillsList)));
+    for (const w of workflows) files.set(`.sdlc-agents/workflows/${w.name}.md`, Buffer.from(workflowDoc(w)));
   },
 };
 

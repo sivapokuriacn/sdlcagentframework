@@ -3,6 +3,19 @@
   "mode": "both",
   "description": "Build a new feature from request to deployment, one stage at a time.",
   "slug": "feature",
+  "useWhen": "You are adding a new capability and want it specified, designed, built and tested in stages.",
+  "before": [
+    "A request in your own words, and any evidence for it.",
+    "docs/reference/architecture-context.md and sources.md filled in, or be ready to answer questions about them. If the project has neither, run greenfield or brownfield first.",
+    "A short name for the feature, used in every file name."
+  ],
+  "doneWhen": [
+    "Every stage's file exists for the slug and you approved it.",
+    "Every story is built and reviewed, and the tests ran with real output.",
+    "docs/test-reports/<feature>.md shows the acceptance criteria covered.",
+    "docs/deploy/<feature>.md has rollout and rollback steps."
+  ],
+  "example": "order-history Let customers see their past orders online and in store",
   "steps": [
     {
       "id": "define",

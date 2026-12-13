@@ -1,8 +1,8 @@
 # SDLC workflow cheat sheet
 
-Pick the workflow that fits, then run its steps in order. Every agent reads the previous step's file and writes its own. Use a kebab-case slug (the feature, bug, release or spike name), the same in every file. Skip a step only on purpose. The workflows below are the ones chosen for this package, and each has a command, `/sdlc-<name>`, that runs it.
+Pick the workflow that fits, then run its steps in order. Every agent reads the previous step's file and writes its own. Use a kebab-case slug (the feature, bug, release or spike name), the same in every file. Skip a step only on purpose. The workflows below are the ones chosen for this package. Each has its own file under `.sdlc-agents/workflows/` with what you need before you start, every step's files, and when it is done, and each has a command, `/sdlc-<name>`, that runs it.
 
-{{workflow_tables}}
+{{workflow_index}}
 ## Commands
 Each workflow has a command that runs all its steps and stops for your approval after each one: `/sdlc-greenfield`, `/sdlc-brownfield`, `/sdlc-feature`, `/sdlc-bugfix`, `/sdlc-hotfix`, `/sdlc-refactor`, `/sdlc-spike` and `/sdlc-release` (only the ones chosen for this package exist). To run one stage on its own, use `/sdlc-define`, `/sdlc-spec`, `/sdlc-design`, `/sdlc-threats`, `/sdlc-plan`, `/sdlc-build`, `/sdlc-review`, `/sdlc-test` and `/sdlc-deploy` start the agent for that stage with a feature name (for example `/sdlc-spec order-history`). `/sdlc-agents` starts the router. Each one stops for your approval when the agent finishes.
 

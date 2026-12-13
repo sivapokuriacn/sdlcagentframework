@@ -3,6 +3,19 @@
   "mode": "greenfield",
   "description": "Start a new project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once, before the first feature.",
   "slug": "project",
+  "useWhen": "You are starting a product with no code yet and want a brief, an architecture baseline and a working skeleton before the first feature.",
+  "before": [
+    "An idea, a few lines on the users and the problem, and any evidence you have.",
+    "A stack in mind. The stack skills installed with the agents show what the scaffold can follow.",
+    "A name for the project."
+  ],
+  "doneWhen": [
+    "docs/requirements/product-brief.md and docs/design/architecture-baseline.md exist and you approved them.",
+    "docs/reference/architecture-context.md is filled in from the baseline, with TBD where nothing is decided.",
+    "The walking skeleton builds, runs and has one passing test, shown with real output.",
+    "docs/deploy/pipeline.md describes the pipeline and where secrets come from."
+  ],
+  "example": "orders-platform A retail order management system for online and store channels",
   "steps": [
     {
       "id": "brief",

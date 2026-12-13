@@ -45,7 +45,7 @@ The shipped file has everything selected. An organization deletes the values it 
 | `knowledge` | confluence, sharepoint, google-drive, local-files | connector config only (local-files needs none) |
 | `host` | github, gitlab, bitbucket, azure | connector config only |
 | `identity` | oidc, azure-ad, okta | recorded only, not built yet |
-| `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands and as tables in `WORKFLOW.md` |
+| `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands, as rows in the `WORKFLOW.md` index and as files in `.sdlc-agents/workflows/` |
 
 Use `[]` for none. Unknown names fail the build with a list of valid ones. A skill that no choice enables is not shipped, is not named in any agent, and is left out of `WORKFLOW.md` and the starter instructions file. To add a stack or domain, see AUTHORING.md. Every option is accepted and checked, and written to `MANIFEST.json`. For `tracker`, `knowledge` and `host`, the package also gets a connector example file (`.mcp.json.example` for Claude, `.vscode/mcp.json.example` for Copilot) with one entry per MCP server the choices need, and matching rows in `docs/reference/mcp-setup.md`. Jira and Confluence share one server, as do the GitHub tracker and host. Every URL and token value stays TBD, and no server is created: a team fills in the file and authorises each server. Choices that do not build anything yet print a warning so nobody expects content that is not there. Each is turned on as its module is built.
 
@@ -93,7 +93,7 @@ The same files are also committed as ready-made folders, so you can browse exact
 ```
 packages/claude/    .claude/agents, .claude/skills, .sdlc-agents/
 packages/copilot/   .github/agents, .github/skills, .sdlc-agents/
-                    .sdlc-agents/ = INSTALL.md, WORKFLOW.md, MANIFEST.json, starter/
+                    .sdlc-agents/ = INSTALL.md, WORKFLOW.md (index), workflows/, MANIFEST.json, starter/
 ```
 
 Each is the zip already unzipped. Never hand-edit `packages/`. `npm run pack` regenerates it and `npm run verify` fails if it drifts.
@@ -154,7 +154,7 @@ Neither path has been run on a real install.
 
 ## Workflows
 
-A workflow is an ordered list of steps. Each step names an agent, one of that agent's procedures, the files it reads and the file it writes. They live in `workflows/<name>.json`, and `scenarios` in `sdlc.config.json` chooses which ones ship. One definition produces the tables in `WORKFLOW.md`, the `/sdlc-<name>` command, and the workflow summaries in `sdlc-lead` and `sdlc-router`, so they cannot disagree.
+A workflow is an ordered list of steps. Each step names an agent, one of that agent's procedures, the files it reads and the file it writes. They live in `workflows/<name>.json`, and `scenarios` in `sdlc.config.json` chooses which ones ship. One definition produces the index in `WORKFLOW.md`, one file per workflow in `.sdlc-agents/workflows/`, the `/sdlc-<name>` command, and the workflow summaries in `sdlc-lead` and `sdlc-router`, so they cannot disagree.
 
 | Workflow | Mode | Use it to |
 |---|---|---|

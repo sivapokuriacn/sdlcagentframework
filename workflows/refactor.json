@@ -3,6 +3,19 @@
   "mode": "brownfield",
   "description": "Improve code structure without changing behavior: impact, safety net, small steps, review after each.",
   "slug": "refactor",
+  "useWhen": "You want to improve structure, naming or duplication without changing what the code does.",
+  "before": [
+    "The area to change, named as precisely as you can.",
+    "Existing tests you can run, or time to add a safety net first.",
+    "Agreement that no behavior changes in this work."
+  ],
+  "doneWhen": [
+    "docs/design/<refactor>-impact.md lists what the change touches.",
+    "The safety-net tests passed before, after every step and at the end.",
+    "The reviewer approved each step's diff.",
+    "docs/build/<refactor>.md lists each step and its test result."
+  ],
+  "example": "order-service-split Split OrderService into pricing and fulfilment",
   "steps": [
     {
       "id": "impact",

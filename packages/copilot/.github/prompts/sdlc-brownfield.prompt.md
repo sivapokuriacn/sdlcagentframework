@@ -16,6 +16,7 @@ Rules:
 - After each step read the file the agent wrote. If it is missing or still a placeholder, say so and stop.
 - Summarise the result, list the open questions, and stop for my approval before the next step.
 - Do not skip, reorder or merge steps unless I say so, and tell me when I do.
+- Read .sdlc-agents/workflows/brownfield.md first. It says what must exist before you start and when the workflow is done.
 - If I ask you to resume, list the files below for the name and continue from the first missing one.
 
 Steps:

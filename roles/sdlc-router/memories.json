@@ -39,7 +39,7 @@
       "type": "skill",
       "title": "Workflows",
       "importance": 9,
-      "content": "These are the workflows built into this package. {{workflows_summary}} The files each step reads and writes are in .sdlc-agents/WORKFLOW.md.",
+      "content": "These are the workflows built into this package. {{workflows_summary}} The index is .sdlc-agents/WORKFLOW.md, and each workflow has its own file, .sdlc-agents/workflows/<name>.md.",
       "tags": []
     },
     {
@@ -60,7 +60,7 @@
       "type": "procedure",
       "title": "Sequence a task",
       "importance": 10,
-      "content": "First ask whether this is a new project or existing code. Pick the workflow that fits, or ask the user if two fit. Read .sdlc-agents/WORKFLOW.md and show a numbered table for that workflow: step, agent, procedure, files it reads, file it writes, gate. Mark any step with no installed agent. If no workflow fits, propose an order from the installed agents and mark it as a proposal. Finish by saying the user can run it with the workflow's command (for example /sdlc-bugfix), start sdlc-lead, or run the agents directly.",
+      "content": "First ask whether this is a new project or existing code. Pick the workflow that fits from .sdlc-agents/WORKFLOW.md, or ask the user if two fit. Read only that workflow's file, .sdlc-agents/workflows/<name>.md, and show its steps as a numbered table: step, agent, procedure, files it reads, file it writes. Mark any step with no installed agent, and list its 'Before you start' items. If no workflow fits, propose an order from the installed agents and mark it as a proposal. Finish by saying the user can run it with the workflow's command (for example /sdlc-bugfix), start sdlc-lead, or run the agents directly.",
       "tags": []
     }
   ]

@@ -28,7 +28,7 @@ test('every step names a real agent and a procedure that agent has', () => {
 
 test('checkWorkflow reports unknown agents, procedures, folders and repeated ids', () => {
   const step = { id: 'a', agent: 'spec', procedure: 'Write a spec', reads: ['x'], writes: 'docs/specs/{slug}.md' };
-  const w = { name: 'x', mode: 'both', description: 'd', slug: 's', steps: [step] };
+  const w = { name: 'x', mode: 'both', description: 'd', slug: 's', useWhen: 'when you need it for a test', before: ['b'], doneWhen: ['d'], example: 'e.g. x', steps: [step] };
   assert.deepEqual(checkWorkflow(w, schema, roleProcs), []);
   assert.match(checkWorkflow({ ...w, steps: [{ ...step, agent: 'nobody' }] }, schema, roleProcs).join(), /not a role/);
   assert.match(checkWorkflow({ ...w, steps: [{ ...step, procedure: 'Make tea' }] }, schema, roleProcs).join(), /has no procedure "Make tea"/);
@@ -51,9 +51,11 @@ test('the scenarios key chooses which workflows ship, in WORKFLOW.md and as comm
   const cfg = { ...base, scenarios: ['bugfix', 'spike'] };
   const files = unzip(buildPackage(root, 'claude', cfg).zip);
   const wf = files.get('.sdlc-agents/WORKFLOW.md').toString();
-  assert.match(wf, /### bugfix/);
-  assert.match(wf, /### spike/);
-  assert.ok(!/### (greenfield|brownfield|feature|release)/.test(wf));
+  assert.match(wf, /\]\(workflows\/bugfix\.md\)/);
+  assert.match(wf, /\]\(workflows\/spike\.md\)/);
+  assert.ok(!/\]\(workflows\/(greenfield|brownfield|feature|release)\.md\)/.test(wf));
+  const docs = [...files.keys()].filter((k) => k.startsWith('.sdlc-agents/workflows/')).sort();
+  assert.deepEqual(docs, ['.sdlc-agents/workflows/bugfix.md', '.sdlc-agents/workflows/spike.md']);
   const cmds = [...files.keys()].filter((k) => /^\.claude\/commands\/sdlc-(greenfield|brownfield|feature|bugfix|hotfix|refactor|spike|release)\.md$/.test(k)).sort();
   assert.deepEqual(cmds, ['.claude/commands/sdlc-bugfix.md', '.claude/commands/sdlc-spike.md']);
   assert.ok(!wf.includes('{{'));
@@ -92,5 +94,17 @@ test('every docs path a workflow writes is one the roles are allowed to write', 
     const docs = (s.writes.match(/docs\/[^\s,;)]+/g) ?? []);
     if (!allowed[s.agent]) continue;
     for (const d of docs) assert.match(d, allowed[s.agent], `${w.name}/${s.id}: ${s.agent} writes ${d}`);
+  }
+});
+
+test('each workflow gets its own file with the same sections, and no placeholders are left', () => {
+  const files = unzip(buildPackage(root, 'claude').zip);
+  for (const w of all) {
+    const t = files.get(`.sdlc-agents/workflows/${w.name}.md`).toString();
+    for (const h of ['## Use it when', '## Before you start', '## Steps', '## Done when', '## Example']) assert.ok(t.includes(h), `${w.name} lacks ${h}`);
+    assert.ok(t.includes(`/sdlc-${w.name} ${w.example}`), w.name);
+    assert.ok(!t.includes('{{') && !t.includes('{slug}'), w.name);
+    assert.equal((t.match(/^\| \d+ \|/gm) || []).length, w.steps.length, w.name);
+    assert.ok(files.get(`.claude/commands/sdlc-${w.name}.md`).toString().includes(`.sdlc-agents/workflows/${w.name}.md`), w.name);
   }
 });
