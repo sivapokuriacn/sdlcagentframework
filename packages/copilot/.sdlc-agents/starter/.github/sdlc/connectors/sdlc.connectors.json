@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "$note": "Edit this file, then run: node .claude/sdlc/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under \"integrations\" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in \"integrations\", then replace the example values. Anything in the $ blocks is ignored.",
+  "$note": "Edit this file, then run: node .github/sdlc/connectors/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under \"integrations\" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in \"integrations\", then replace the example values. Anything in the $ blocks is ignored.",
   "options": {
     "knowledge": [
       "confluence",

@@ -4,11 +4,11 @@ Generated from `integrations` and the option lists in `sdlc.config.json`. Agents
 
 ## Change a connector
 
-Edit `sdlc.connectors.json` in the project root: add or change an entry under `integrations`, using a shape from the `$examples-copy-from-here` block. Put only URLs and the NAME of the environment variable that holds each token.
+Edit `.claude/sdlc/connectors/sdlc.connectors.json`: add or change an entry under `integrations`, using a shape from the `$examples-copy-from-here` block. Put only URLs and the NAME of the environment variable that holds each token.
 
 ```
-node .claude/sdlc/connect.mjs --dry-run   # shows what it would write
-node .claude/sdlc/connect.mjs             # writes it
+node .claude/sdlc/connectors/connect.mjs --dry-run   # shows what it would write
+node .claude/sdlc/connectors/connect.mjs             # writes it
 ```
 
 Then set each environment variable it lists as NOT SET, on your machine, and authorise each server in the tool. Or run `/sdlc-connect` and let the agent walk you through it. This file is rewritten each time, so do not edit it.

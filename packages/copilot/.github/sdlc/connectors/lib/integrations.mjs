@@ -211,7 +211,7 @@ export function restScript(c) {
   const calls = Object.fromEntries(c.calls.map((x) => [x.name, { method: x.method, path: x.path }]));
   return `#!/usr/bin/env node
 // Generated from sdlc.config.json (integrations.${c.kind === 'rag' ? 'rag' : 'rest'}, "${c.name}"). Do not edit: change the config and rebuild.
-// Usage: node ${'<guide-dir>'}/connectors/${c.name}.mjs <call> [key=value ...]
+// Usage: node ${'<guide-dir>'}/connectors/rest/${c.name}.mjs <call> [key=value ...]
 // GET: path parameters come from key=value and the rest become the query string.
 // POST, PUT and PATCH: key=value pairs become the JSON body. Use --body '<json>' to send a whole body.
 // The token is read from the environment variable named below and is never printed.
@@ -342,7 +342,7 @@ export function hookSettings(hooks, guideDir) {
 // A GitHub Actions workflow per trigger, using the Claude Code action. Only numbers from the event are put in the
 // prompt, never an issue title or body, so text written by someone else cannot become an instruction here.
 export function triggerWorkflow(t, guideDir = '.claude/sdlc') {
-  const head = `# Generated from the "${t.name}" trigger in sdlc.connectors.json. Edit that file and run: node ${guideDir}/connect.mjs . Changes made here are overwritten.
+  const head = `# Generated from the "${t.name}" trigger in ${guideDir}/connectors/sdlc.connectors.json. Edit that file and run: node ${guideDir}/connectors/connect.mjs . Changes made here are overwritten.
 # Needs the repository secret ANTHROPIC_API_KEY. Nobody is present to approve steps in this run, so it does one bounded thing.
 name: sdlc-${t.name}
 `;
@@ -404,8 +404,8 @@ export function connectorsDoc({ servers, rest, hooks, triggers, guideDir, target
   const L = ['# Connectors', '',
     'Generated from `integrations` and the option lists in `sdlc.config.json`. Agents use these in the way shown here. Secrets are never stored in a file: each connector names the environment variable that holds its token.', ''];
   L.push('## Change a connector', '',
-    'Edit `sdlc.connectors.json` in the project root: add or change an entry under `integrations`, using a shape from the `$examples-copy-from-here` block. Put only URLs and the NAME of the environment variable that holds each token.', '',
-    '```', `node ${guideDir}/connect.mjs --dry-run   # shows what it would write`, `node ${guideDir}/connect.mjs             # writes it`, '```', '',
+    'Edit `' + guideDir + '/connectors/sdlc.connectors.json`: add or change an entry under `integrations`, using a shape from the `$examples-copy-from-here` block. Put only URLs and the NAME of the environment variable that holds each token.', '',
+    '```', `node ${guideDir}/connectors/connect.mjs --dry-run   # shows what it would write`, `node ${guideDir}/connectors/connect.mjs             # writes it`, '```', '',
     'Then set each environment variable it lists as NOT SET, on your machine, and authorise each server in the tool. Or run `/sdlc-connect` and let the agent walk you through it. This file is rewritten each time, so do not edit it.', '');
   L.push('## MCP servers', '');
   if (servers.length) {
@@ -417,7 +417,7 @@ export function connectorsDoc({ servers, rest, hooks, triggers, guideDir, target
   if (rest.length) {
     for (const c of rest) {
       L.push(`### ${c.name}`, '', `${c.label ? `${c.label}. ` : ''}Base URL \`${c.baseUrl}\`, token in env \`${c.tokenEnv}\`. Run with Bash:`, '',
-        '```', `node ${guideDir}/connectors/${c.name}.mjs <call> [key=value ...]`, '```', '',
+        '```', `node ${guideDir}/connectors/rest/${c.name}.mjs <call> [key=value ...]`, '```', '',
         '| Call | Method and path | About |', '|---|---|---|', ...c.calls.map((x) => `| ${x.name} | ${x.method} ${x.path} | ${x.about ?? ''} |`), '');
     }
   } else L.push('None.', '');
@@ -461,8 +461,8 @@ export function integrationFiles({ optionConns, integrations = {}, target, workf
 
   const rest = restConnectors(integrations);
   for (const c of rest) {
-    files.set(`${dir}/connectors/${c.name}.mjs`, restScript(c));
-    allow.push(`Bash(node ${dir}/connectors/${c.name}.mjs:*)`);
+    files.set(`${dir}/connectors/rest/${c.name}.mjs`, restScript(c));
+    allow.push(`Bash(node ${dir}/connectors/rest/${c.name}.mjs:*)`);
   }
   const hooks = target.hooks ? (integrations.hooks ?? []) : [];
   if (hooks.length) {
@@ -474,7 +474,7 @@ export function integrationFiles({ optionConns, integrations = {}, target, workf
     if (t.workflow && workflowNames && !workflowNames.includes(t.workflow)) throw new Error(`integrations.triggers "${t.name}": workflow "${t.workflow}" is not in scenarios`);
     starter.set(`.github/workflows/sdlc-${t.name}.yml`, triggerWorkflow(t, dir));
   }
-  files.set(`${dir}/CONNECTORS.md`, connectorsDoc({ servers, rest, hooks, triggers, guideDir: dir, target }));
+  files.set(`${dir}/connectors/CONNECTORS.md`, connectorsDoc({ servers, rest, hooks, triggers, guideDir: dir, target }));
   return { files, starter, allow, servers, rest, hooks, triggers };
 }
 

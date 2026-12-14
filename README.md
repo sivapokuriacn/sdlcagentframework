@@ -57,20 +57,20 @@ The `integrations` section of `sdlc.config.json` holds the connectors the option
 |---|---|---|---|---|
 | `mcp` | `name`, `url`, `tokenEnv` (or `command`, `args`, `envVars` for a local server) | The server in `.mcp.json` (Claude) or `.vscode/mcp.json` (Copilot), with `${ENV}` or an input prompt for the token. A server with no values yet stays in the `.example` file with TBD. | yes | yes |
 | `rest` | `name`, `baseUrl`, `tokenEnv`, and the `calls` an agent may make (GET, POST, PUT, PATCH) | A script, `<guideDir>/connectors/<name>.mjs`, that can make only those calls to that one host, plus an allow line in the suggested settings | yes | yes |
-| `rag` | `name`, `via` (`mcp` or `rest`), `url`, `tokenEnv`, and a `tool` or `searchPath` and `indexes` | A search server in the MCP file, or a `search` call script, and an entry in `CONNECTORS.md` | yes | yes |
+| `rag` | `name`, `via` (`mcp` or `rest`), `url`, `tokenEnv`, and a `tool` or `searchPath` and `indexes` | A search server in the MCP file, or a `search` call script, and an entry in `connectors/CONNECTORS.md` | yes | yes |
 | `hooks` | `action` (`block-secrets`, `block-dangerous-git`) or an `event` and a `command` | Hook scripts in `.claude/sdlc/hooks/` and a `hooks` block in `.claude/settings.json` | yes | not yet (warns) |
 | `triggers` | `name`, `on` (`issue-labeled`, `pr-opened`, `schedule`) and `label`, `workflow` or `cron`, `prompt` | A GitHub Actions workflow in `.github/workflows/` that runs the Claude Code action | yes | no (warns) |
 
-`CONNECTORS.md` in the guide folder lists every connector and how agents use it.
+`connectors/CONNECTORS.md` in the guide folder lists every connector and how agents use it.
 
-**One file per project.** The package also ships `sdlc.connectors.json`, copied into the project root only when missing, and `<guideDir>/connect.mjs`. A team member edits `sdlc.connectors.json` (the same `options` and `integrations` format, pre-filled by the maintainer) and runs:
+**One file per project.** Everything connector-specific is in one folder, `<guideDir>/connectors/` (`.claude/sdlc/connectors/` for Claude, `.github/sdlc/connectors/` for Copilot): `sdlc.connectors.json` (the file you edit), `connect.mjs` (applies it), `CONNECTORS.md` (the generated guide), and `rest/` (the generated REST and search scripts). Hooks are in `<guideDir>/hooks/`. `sdlc.connectors.json` is a starter file, so it is copied only when missing and an update never overwrites your edits. A team member edits it (the same `options` and `integrations` format, pre-filled by the maintainer) and runs:
 
 ```
-node .claude/sdlc/connect.mjs --dry-run    # shows what it would write
-node .claude/sdlc/connect.mjs              # writes the MCP file, REST scripts, hooks, workflows and CONNECTORS.md
+node .claude/sdlc/connectors/connect.mjs --dry-run    # shows what it would write
+node .claude/sdlc/connectors/connect.mjs              # writes the MCP file, REST scripts, hooks, workflows and CONNECTORS.md
 ```
 
-(`.github/sdlc/` for Copilot.) `/sdlc-connect` does the same through an agent. The script uses the same generator as the build, so a project and a fresh build give the same files. It merges into an existing `.mcp.json` and `.claude/settings.json` and keeps the project's own servers, hooks and permissions. It never overwrites a workflow file it did not generate, and running it twice changes nothing. It prints the environment variables the connectors read and which are not set on that machine.
+(Use `.github/sdlc/connectors/connect.mjs` for Copilot.) After you unzip a newer package over a project, run the script again: the update replaces the generated scripts and guide with the maintainer's versions, and the script rebuilds them from your file. `/sdlc-connect` does the same through an agent. The script uses the same generator as the build, so a project and a fresh build give the same files. It merges into an existing `.mcp.json` and `.claude/settings.json` and keeps the project's own servers, hooks and permissions. It never overwrites a workflow file it did not generate, and running it twice changes nothing. It prints the environment variables the connectors read and which are not set on that machine.
 
 What this does not do for you: create the token, set the environment variable, or approve the server. A trigger run has nobody present to approve steps, so each one does one bounded step and posts a comment. The Claude Code action name, its inputs and the hook settings format are written from the documentation and have not been run against a real project. The script needs Node 20, which the hooks and REST scripts need as well.
 

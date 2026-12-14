@@ -9,9 +9,11 @@ Package: `sdlc-agents-claude`. Works with Claude Code in a terminal, VS Code or 
 | `.claude/commands/` | `/sdlc-` stage commands | overwritten |
 | `.claude/skills/` | skills the agents read on demand | overwritten |
 | `.claude/sdlc/WORKFLOW.md`, `.claude/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.claude/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.claude/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
+- `.claude/sdlc/connectors/sdlc.connectors.json` the one file that holds your connectors (MCP, REST, search, hooks, triggers)
 - `CLAUDE.md` project instructions with TODOs
 - `.claude/settings.sdlc-suggested.json` suggested permissions (Claude does not load it; merge what you want into `.claude/settings.json`)
 - `.mcp.json.example` an example MCP config with every value TBD. Copy it to `.mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
@@ -25,8 +27,8 @@ Starter files are copied into your project once, then they are yours to edit:
    - Windows (PowerShell or cmd): `robocopy .sdlc-agents\starter . /E /XC /XN /XO`
 3. If `CLAUDE.md` already existed, yours was kept (`node tools/install.mjs` prints a reminder). Open `.sdlc-agents/starter/CLAUDE.md` and merge the sections you are missing.
 4. Fill in the TODOs in `CLAUDE.md`: project name, commands, identity provider, environments.
-5. Connectors: open `sdlc.connectors.json` in the project root, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .claude/sdlc/connect.mjs --dry-run` and `node .claude/sdlc/connect.mjs`. Set each environment variable on your own machine. If `.claude/settings.json` already existed, the script merges the hooks into it and keeps your settings.
-6. Commit `.claude/`, `docs/`, `CLAUDE.md` and `sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
+5. Connectors: open `.claude/sdlc/connectors/sdlc.connectors.json`, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .claude/sdlc/connectors/connect.mjs --dry-run` and `node .claude/sdlc/connectors/connect.mjs`. Set each environment variable on your own machine. If `.claude/settings.json` already existed, the script merges the hooks into it and keeps your settings.
+6. Commit `.claude/`, `docs/`, `CLAUDE.md` and `.claude/sdlc/connectors/sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
 
 ## Use
 Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
@@ -34,7 +36,8 @@ Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 ## Update
 1. Download the newer zip and unzip it over the project. Only the framework files in the table above are overwritten. Starter files stay in `.sdlc-agents/starter/` and your project copies are never touched.
 2. Check `version` in `.sdlc-agents/MANIFEST.json` and the framework release notes. If a new starter file was added, copy it by hand.
-3. Do not edit the framework files in your project. Raise changes against the framework repository.
+3. Run `node .claude/sdlc/connectors/connect.mjs` again. An update replaces the generated connector scripts and guide with the maintainer's versions, and the script rebuilds them from your `.claude/sdlc/connectors/sdlc.connectors.json`, which the update never touches.
+4. Do not edit the framework files in your project. Raise changes against the framework repository.
 
 ## Rules
 - Install only one target per project. Do not also unzip the Copilot package, because Copilot reads `.claude/agents` as well and would show duplicate agents.

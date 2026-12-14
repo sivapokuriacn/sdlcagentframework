@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Applies sdlc.connectors.json to this project: MCP config, REST and search scripts, hooks, event triggers and the
+// Applies connectors/sdlc.connectors.json (next to this script) to the project: MCP config, REST and search scripts, hooks, event triggers and the
 // connectors guide. It is the same generator the framework build uses, so the output matches the build.
 // No network, no dependencies, and no token: it reads only the NAMES of environment variables.
-//   node <guide-dir>/connect.mjs [--file sdlc.connectors.json] [--dry-run]
+//   node <guide-dir>/connectors/connect.mjs [--file <path>] [--dry-run]
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,12 +13,13 @@ const cfg = JSON.parse(readFileSync(join(here, 'connect.config.json'), 'utf8'));
 const args = process.argv.slice(2);
 const dry = args.includes('--dry-run');
 const fi = args.indexOf('--file');
-const file = resolve(fi >= 0 ? args[fi + 1] : 'sdlc.connectors.json');
-const root = dirname(file);
+const file = resolve(fi >= 0 ? args[fi + 1] : join(here, 'sdlc.connectors.json'));
+// The project root is above <guideDir>/connectors, wherever the script is run from.
+const root = resolve(here, ...Array(cfg.target.guideDir.split('/').length + 1).fill('..'));
 const fail = (lines) => { console.error(lines.join('\n')); process.exit(2); };
 
-if (args.includes('--help')) fail(['Usage: node connect.mjs [--file sdlc.connectors.json] [--dry-run]', 'Reads the file, then writes the connector files into this project. --dry-run only lists them.']);
-if (!existsSync(file)) fail([`${file} not found. It is in .sdlc-agents/starter/ if it was not copied into the project.`]);
+if (args.includes('--help')) fail(['Usage: node connect.mjs [--file <path>] [--dry-run]', 'Reads the file, then writes the connector files into this project. --dry-run only lists them.']);
+if (!existsSync(file)) fail([`${file} not found. Copy it from .sdlc-agents/starter/${cfg.target.guideDir}/connectors/sdlc.connectors.json.`]);
 
 let doc;
 try { doc = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { fail([`${file} is not valid JSON: ${e.message}`]); }

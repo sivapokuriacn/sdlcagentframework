@@ -9,9 +9,11 @@ Package: `sdlc-agents-copilot`. Built for Copilot custom agents in VS Code. Inte
 | `.github/prompts/` | `/sdlc-` stage prompts | overwritten |
 | `.github/skills/` | skills the agents read on demand | overwritten |
 | `.github/sdlc/WORKFLOW.md`, `.github/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.github/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.github/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
+- `.github/sdlc/connectors/sdlc.connectors.json` the one file that holds your connectors (MCP, REST, search, hooks, triggers)
 - `.github/copilot-instructions.md` project instructions with TODOs
 - `.vscode/mcp.json.example` an example MCP config with every value TBD. Copy it to `.vscode/mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
 - `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
@@ -24,8 +26,8 @@ Starter files are copied into your project once, then they are yours to edit:
    - Windows (PowerShell or cmd): `robocopy .sdlc-agents\starter . /E /XC /XN /XO`
 3. If `.github/copilot-instructions.md` already existed, yours was kept. Open `.sdlc-agents/starter/.github/copilot-instructions.md` and merge the sections you are missing.
 4. Fill in the TODOs in `.github/copilot-instructions.md`: project name, commands, identity provider, environments.
-5. Connectors: open `sdlc.connectors.json` in the project root, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .github/sdlc/connect.mjs --dry-run` and `node .github/sdlc/connect.mjs`. Copilot reads the MCP file `.vscode/mcp.json`, and VS Code asks for each token when the server starts. Hooks and triggers are not available for Copilot yet.
-6. Commit `.github/`, `docs/`, `.github/copilot-instructions.md` and `sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
+5. Connectors: open `.github/sdlc/connectors/sdlc.connectors.json`, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .github/sdlc/connectors/connect.mjs --dry-run` and `node .github/sdlc/connectors/connect.mjs`. Copilot reads the MCP file `.vscode/mcp.json`, and VS Code asks for each token when the server starts. Hooks and triggers are not available for Copilot yet.
+6. Commit `.github/`, `docs/`, `.github/copilot-instructions.md` and `.github/sdlc/connectors/sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
 
 ## Use
 Read `.github/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
@@ -33,7 +35,8 @@ Read `.github/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 ## Update
 1. Download the newer zip and unzip it over the project. Only the framework files in the table above are overwritten. Starter files stay in `.sdlc-agents/starter/` and your project copies are never touched.
 2. Check `version` in `.sdlc-agents/MANIFEST.json` and the framework release notes. If a new starter file was added, copy it by hand.
-3. Do not edit the framework files in your project. Raise changes against the framework repository.
+3. Run `node .github/sdlc/connectors/connect.mjs` again. An update replaces the generated connector scripts and guide with the maintainer's versions, and the script rebuilds them from your `.github/sdlc/connectors/sdlc.connectors.json`, which the update never touches.
+4. Do not edit the framework files in your project. Raise changes against the framework repository.
 
 ## Rules
 - Install only one target per project. Do not also unzip the Claude package, because Copilot reads `.claude/agents` and would show duplicate agents.

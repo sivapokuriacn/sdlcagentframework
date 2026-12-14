@@ -167,8 +167,9 @@ const connectors = {
 
 // REST and search scripts, hooks, event triggers and the connectors guide, all from config.integrations.
 // Scripts and hook programs are framework files (overwritten on update). The MCP files, settings.json and trigger
-// workflows are starter files, copied only when missing. The package also gets sdlc.connectors.json, the one file a
-// project edits, and connect.mjs, which applies it with the same generator the build uses.
+// workflows are starter files, copied only when missing. The package also gets connectors/sdlc.connectors.json, the one
+// file a project edits (a starter file, so an update never overwrites it), and connectors/connect.mjs, which applies it
+// with the same generator the build uses. Everything connector-specific lives in <guideDir>/connectors/.
 const integrations = {
   name: 'integrations',
   build({ root, target, config, files, STARTER, notes }) {
@@ -189,15 +190,15 @@ const integrations = {
     // The project's one connector file, filled from this build's config, and the script that applies it.
     const project = {
       version: 1,
-      $note: `Edit this file, then run: node ${dir}/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under "integrations" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in "integrations", then replace the example values. Anything in the $ blocks is ignored.`,
+      $note: `Edit this file, then run: node ${dir}/connectors/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under "integrations" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in "integrations", then replace the example values. Anything in the $ blocks is ignored.`,
       options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, config[a] ?? []])),
       integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ...(config.integrations ?? {}) },
       '$examples-copy-from-here': config['$examples-copy-from-here'] ?? {},
     };
-    files.set(posix.join(STARTER, 'sdlc.connectors.json'), Buffer.from(JSON.stringify(project, null, 2) + '\n'));
-    files.set(`${dir}/connect.mjs`, readFileSync(join(root, 'tools', 'connect-cli.mjs')));
-    files.set(`${dir}/lib/integrations.mjs`, readFileSync(join(root, 'tools', 'integrations.mjs')));
-    files.set(`${dir}/connect.config.json`, Buffer.from(JSON.stringify({
+    files.set(posix.join(STARTER, dir, 'connectors/sdlc.connectors.json'), Buffer.from(JSON.stringify(project, null, 2) + '\n'));
+    files.set(`${dir}/connectors/connect.mjs`, readFileSync(join(root, 'tools', 'connect-cli.mjs')));
+    files.set(`${dir}/connectors/lib/integrations.mjs`, readFileSync(join(root, 'tools', 'integrations.mjs')));
+    files.set(`${dir}/connectors/connect.config.json`, Buffer.from(JSON.stringify({
       target: { name: target.name, guideDir: dir, mcpExample: target.mcpExample ?? null, hooks: target.hooks ?? null, triggers: target.triggers ?? null },
       connectors: loadCatalog(root).connectors ?? {},
       options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, loadCatalog(root).options?.[a] ?? []])),
