@@ -50,12 +50,12 @@ test('greenfield and brownfield each end in the architecture context, and brownf
 test('the scenarios key chooses which workflows ship, in WORKFLOW.md and as commands', () => {
   const cfg = { ...base, scenarios: ['bugfix', 'spike'] };
   const files = unzip(buildPackage(root, 'claude', cfg).zip);
-  const wf = files.get('.sdlc-agents/WORKFLOW.md').toString();
+  const wf = files.get('.claude/sdlc/WORKFLOW.md').toString();
   assert.match(wf, /\]\(workflows\/bugfix\.md\)/);
   assert.match(wf, /\]\(workflows\/spike\.md\)/);
   assert.ok(!/\]\(workflows\/(greenfield|brownfield|feature|release)\.md\)/.test(wf));
-  const docs = [...files.keys()].filter((k) => k.startsWith('.sdlc-agents/workflows/')).sort();
-  assert.deepEqual(docs, ['.sdlc-agents/workflows/bugfix.md', '.sdlc-agents/workflows/spike.md']);
+  const docs = [...files.keys()].filter((k) => k.startsWith('.claude/sdlc/workflows/')).sort();
+  assert.deepEqual(docs, ['.claude/sdlc/workflows/bugfix.md', '.claude/sdlc/workflows/spike.md']);
   const cmds = [...files.keys()].filter((k) => /^\.claude\/commands\/sdlc-(greenfield|brownfield|feature|bugfix|hotfix|refactor|spike|release)\.md$/.test(k)).sort();
   assert.deepEqual(cmds, ['.claude/commands/sdlc-bugfix.md', '.claude/commands/sdlc-spike.md']);
   assert.ok(!wf.includes('{{'));
@@ -64,7 +64,7 @@ test('the scenarios key chooses which workflows ship, in WORKFLOW.md and as comm
 test('no scenarios: no workflow commands and no workflow tables, and the build still works', () => {
   const files = unzip(buildPackage(root, 'copilot', { ...base, scenarios: [] }).zip);
   assert.ok(![...files.keys()].some((k) => /prompts\/sdlc-(feature|bugfix)/.test(k)));
-  assert.ok(!files.get('.sdlc-agents/WORKFLOW.md').toString().includes('{{'));
+  assert.ok(!files.get('.github/sdlc/WORKFLOW.md').toString().includes('{{'));
 });
 
 test('the conductor and router carry a summary of the chosen workflows, and nothing else duplicates it', () => {
@@ -100,11 +100,11 @@ test('every docs path a workflow writes is one the roles are allowed to write', 
 test('each workflow gets its own file with the same sections, and no placeholders are left', () => {
   const files = unzip(buildPackage(root, 'claude').zip);
   for (const w of all) {
-    const t = files.get(`.sdlc-agents/workflows/${w.name}.md`).toString();
+    const t = files.get(`.claude/sdlc/workflows/${w.name}.md`).toString();
     for (const h of ['## Use it when', '## Before you start', '## Steps', '## Done when', '## Example']) assert.ok(t.includes(h), `${w.name} lacks ${h}`);
     assert.ok(t.includes(`/sdlc-${w.name} ${w.example}`), w.name);
     assert.ok(!t.includes('{{') && !t.includes('{slug}'), w.name);
     assert.equal((t.match(/^\| \d+ \|/gm) || []).length, w.steps.length, w.name);
-    assert.ok(files.get(`.claude/commands/sdlc-${w.name}.md`).toString().includes(`.sdlc-agents/workflows/${w.name}.md`), w.name);
+    assert.ok(files.get(`.claude/commands/sdlc-${w.name}.md`).toString().includes(`.claude/sdlc/workflows/${w.name}.md`), w.name);
   }
 });

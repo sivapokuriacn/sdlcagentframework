@@ -50,8 +50,8 @@ const put = (from, to, overwrite) => {
 for (const [rel] of walk(pkgDir)) {
   const from = join(pkgDir, rel);
   if (user) {
-    // ~/.claude gets agents, commands and skills only
-    const m = /^\.claude\/((?:agents|commands|skills)\/.+)$/.exec(rel);
+    // ~/.claude gets agents, commands, skills and the sdlc guides only
+    const m = /^\.claude\/((?:agents|commands|skills|sdlc)\/.+)$/.exec(rel);
     if (!m || (allow && m[1].startsWith('agents/') && !allow.has(m[1].slice(7)))) continue;
     put(from, join(dest, m[1]), true); framework++;
     continue;
@@ -74,4 +74,4 @@ if (instructionsKept) {
     console.log(`You already have a ${target.instructionsFile}. Please copy the docs/reference section from .sdlc-agents/starter/${target.instructionsFile} into it.`);
   }
 }
-console.log(user ? 'Start a new Claude Code session and run /agents.' : 'Next: fill in the TODOs in the project instructions file, then read .sdlc-agents/WORKFLOW.md.');
+console.log(user ? 'Start a new Claude Code session and run /agents.' : `Next: fill in the TODOs in the project instructions file, then read ${target.guideDir}/WORKFLOW.md.`);

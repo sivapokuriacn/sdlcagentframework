@@ -3,6 +3,7 @@
   "agentsDir": ".github/agents",
   "agentExt": ".agent.md",
   "skillsDir": ".github/skills",
+  "guideDir": ".github/sdlc",
   "instructionsFile": ".github/copilot-instructions.md",
   "toolsFormat": "array",
   "mcpFormat": "server/tool",

@@ -15,6 +15,7 @@ export const CLAUDE_TARGET = {
   agentsDir: '.claude/agents',
   agentExt: '.md',
   skillsDir: '.claude/skills',
+  guideDir: '.claude/sdlc',
   instructionsFile: 'CLAUDE.md',
   toolsFormat: 'csv',
   mcpExample: { path: '.mcp.json.example', rootKey: 'mcpServers', auth: 'env' },
@@ -109,7 +110,7 @@ const imp = (m) => m.importance ?? 8;
 const byImportanceThenTitle = (a, b) => imp(b) - imp(a) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 const oneLine = (s) => s.trim().replace(/\s*\n\s*/g, ' ');
 const fill = (s, target, vars = {}) => {
-  let out = s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{agent_ext}}', target.agentExt);
+  let out = s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{guide_dir}}', target.guideDir ?? '.sdlc-agents').replaceAll('{{agent_ext}}', target.agentExt);
   for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{{${k}}}`, () => v);
   return out;
 };
@@ -376,7 +377,7 @@ export function workflowIndex(workflows) {
   return ['| Workflow | For | Use it when | Command |', '|---|---|---|---|', ...rows, ''].join('\n');
 }
 
-// One file per workflow, .sdlc-agents/workflows/<name>.md. Agents read only the file for the workflow they run.
+// One file per workflow, <guideDir>/workflows/<name>.md. Agents read only the file for the workflow they run.
 export function workflowDoc(w) {
   const sl = (t) => slugged(t, w);
   const steps = w.steps.map((s, i) => {

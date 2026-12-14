@@ -74,7 +74,7 @@ The build checks that each `agent` is a role, that the agent has a procedure wit
 2. Write `workflows/<name>.json` and add the name to `scenarios` in `modules.json` options, in `sdlc.config.json` and in its `$options`.
 3. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`.
 
-The index in `WORKFLOW.md`, the per-workflow files in `.sdlc-agents/workflows/`, the command `/sdlc-<name>` and the summaries in `sdlc-lead` and `sdlc-router` are all generated. Do not write the sequence anywhere else by hand.
+The index in `WORKFLOW.md`, the per-workflow files in the target's `guideDir` (`.claude/sdlc/workflows/`, `.github/sdlc/workflows/`), the command `/sdlc-<name>` and the summaries in `sdlc-lead` and `sdlc-router` are all generated. Do not write the sequence anywhere else by hand.
 
 ## Kinds of file and commands
 

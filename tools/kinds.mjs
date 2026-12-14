@@ -72,6 +72,8 @@ const commands = {
 
 // One command per workflow chosen in sdlc.config.json: /sdlc-<name>. Claude runs it in the main session, which can
 // start subagents. Copilot hands it to the sdlc-lead agent through the prompt's agent line.
+const guideDir = (target) => target.guideDir ?? '.sdlc-agents';
+
 export function workflowCommand(w, target) {
   const slugged = (s) => s.replaceAll('{slug}', `<${w.slug}>`);
   const start = target.commandFormat === 'copilot' ? 'as a subagent' : 'with the Agent tool';
@@ -92,7 +94,7 @@ export function workflowCommand(w, target) {
     '- After each step read the file the agent wrote. If it is missing or still a placeholder, say so and stop.',
     '- Summarise the result, list the open questions, and stop for my approval before the next step.',
     '- Do not skip, reorder or merge steps unless I say so, and tell me when I do.',
-    `- Read .sdlc-agents/workflows/${w.name}.md first. It says what must exist before you start and when the workflow is done.`,
+    `- Read ${guideDir(target)}/workflows/${w.name}.md first. It says what must exist before you start and when the workflow is done.`,
     '- If I ask you to resume, list the files below for the name and continue from the first missing one.',
     '',
     'Steps:',
@@ -140,7 +142,7 @@ const starter = {
     addTree(join(root, 'shared', 'starter'), STARTER);
     if (target.instructionsFile) {
       const t = text(join(root, 'shared', 'project-instructions.md'));
-      files.set(posix.join(STARTER, target.instructionsFile), Buffer.from(applyModuleBlocks(t, mods.excludeTags, mods.allTags, 'shared/project-instructions.md')));
+      files.set(posix.join(STARTER, target.instructionsFile), Buffer.from(applyModuleBlocks(t, mods.excludeTags, mods.allTags, 'shared/project-instructions.md').replaceAll('{{guide_dir}}', guideDir(target))));
     }
     addTree(join(root, 'targets', targetName, 'starter'), STARTER); // target starter files win over shared ones
   },
@@ -178,14 +180,14 @@ const connectors = {
 
 const workflow = {
   name: 'workflow',
-  build({ root, config, mods, files }) {
+  build({ root, target, config, mods, files }) {
     const p = join(root, 'shared', 'WORKFLOW.md');
     if (!existsSync(p)) return;
     const skillsList = [...mods.enabled].map(([n, d]) => `- \`${n}\`: ${d}`).join('\n');
     const workflows = loadWorkflows(root, config);
     const index = workflowIndex(workflows);
-    files.set('.sdlc-agents/WORKFLOW.md', Buffer.from(text(p).replace('{{workflow_index}}', () => index).replace('{{skills_list}}', () => skillsList)));
-    for (const w of workflows) files.set(`.sdlc-agents/workflows/${w.name}.md`, Buffer.from(workflowDoc(w)));
+    files.set(`${guideDir(target)}/WORKFLOW.md`, Buffer.from(text(p).replace('{{workflow_index}}', () => index).replace('{{skills_list}}', () => skillsList).replaceAll('{{guide_dir}}', guideDir(target))));
+    for (const w of workflows) files.set(`${guideDir(target)}/workflows/${w.name}.md`, Buffer.from(workflowDoc(w)));
   },
 };
 

@@ -53,7 +53,7 @@
       "type": "skill",
       "title": "Workflows",
       "importance": 9,
-      "content": "You run these workflows. {{workflows_summary}} Before you run one, read only its file, .sdlc-agents/workflows/<name>.md. It lists what must exist first, the files each step reads and writes, and when the workflow is done.",
+      "content": "You run these workflows. {{workflows_summary}} Before you run one, read only its file, {{guide_dir}}/workflows/<name>.md. It lists what must exist first, the files each step reads and writes, and when the workflow is done.",
       "tags": []
     },
     {
@@ -74,7 +74,7 @@
       "type": "procedure",
       "title": "Run a workflow",
       "importance": 10,
-      "content": "Ask whether this is a new project or existing code, and which workflow fits. Read .sdlc-agents/workflows/<name>.md and check its 'Before you start' list with the user. Ask for the slug and a two-line goal. Read the project instructions file and the docs/reference files. Run the steps in order. For each step start the step's agent with the slug, the files to read, the file to write and the procedure to run, then read the output file, summarise it, list open questions, and wait for the user. At the end check the 'Done when' list. Next: the step's output file is the next step's input.",
+      "content": "Ask whether this is a new project or existing code, and which workflow fits. Read {{guide_dir}}/workflows/<name>.md and check its 'Before you start' list with the user. Ask for the slug and a two-line goal. Read the project instructions file and the docs/reference files. Run the steps in order. For each step start the step's agent with the slug, the files to read, the file to write and the procedure to run, then read the output file, summarise it, list open questions, and wait for the user. At the end check the 'Done when' list. Next: the step's output file is the next step's input.",
       "tags": []
     },
     {

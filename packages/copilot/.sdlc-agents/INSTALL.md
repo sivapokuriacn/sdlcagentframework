@@ -8,7 +8,7 @@ Package: `sdlc-agents-copilot`. Built for Copilot custom agents in VS Code. Inte
 | `.github/agents/` | 9 role agents plus the `sdlc-lead` conductor and the `sdlc-router` planner | overwritten |
 | `.github/prompts/` | `/sdlc-` stage prompts | overwritten |
 | `.github/skills/` | skills the agents read on demand | overwritten |
-| `.sdlc-agents/WORKFLOW.md`, `workflows/*.md`, `INSTALL.md`, `MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.github/sdlc/WORKFLOW.md`, `.github/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
@@ -27,7 +27,7 @@ Starter files are copied into your project once, then they are yours to edit:
 5. Commit `.github/`, `docs/` and `.github/copilot-instructions.md` so the whole team shares them.
 
 ## Use
-Read `.sdlc-agents/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
+Read `.github/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
 
 ## Update
 1. Download the newer zip and unzip it over the project. Only the framework files in the table above are overwritten. Starter files stay in `.sdlc-agents/starter/` and your project copies are never touched.

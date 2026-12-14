@@ -3,6 +3,7 @@
   "agentsDir": ".claude/agents",
   "agentExt": ".md",
   "skillsDir": ".claude/skills",
+  "guideDir": ".claude/sdlc",
   "instructionsFile": "CLAUDE.md",
   "toolsFormat": "csv",
   "mcpExample": {

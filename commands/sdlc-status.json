@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-status",
+  "description": "Show which handoff files exist for a slug, the next step and its agent. Reads only.",
+  "agent": "sdlc-router"
+}

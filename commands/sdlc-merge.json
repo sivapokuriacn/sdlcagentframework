@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-merge",
+  "description": "Merge a pull request after checks, review and your typed confirmation. Never bypasses branch protection.",
+  "agent": "devops-engineer"
+}

@@ -21,7 +21,7 @@ If your project already has this file, merge the sections you are missing instea
 
 ## SDLC agents
 - Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer. `sdlc-lead` is the conductor that runs them in order. `sdlc-router` lists the agents and the order to use them. Commands such as `/sdlc-spec <feature>` start one stage, and `/sdlc-<workflow>` (for example `/sdlc-bugfix`) runs a whole workflow. Use `greenfield` for a new project and `brownfield` first on existing code.
-- Hand-off files live in `docs/<stage>/<feature>.md`. See `.sdlc-agents/WORKFLOW.md`.
+- Hand-off files live in `docs/<stage>/<feature>.md`. See `.github/sdlc/WORKFLOW.md`.
 - Do not edit the installed agent and skill files. Raise changes against the framework repository: TODO (URL).
 
 ## Rules

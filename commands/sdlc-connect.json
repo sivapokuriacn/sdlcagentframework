@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-connect",
+  "description": "Walk through setting up the MCP connectors for the tracker, knowledge source and host you picked.",
+  "agent": "devops-engineer"
+}

@@ -109,7 +109,7 @@ test('every package ships workflow, instructions, stage folders and reference do
     const target = loadTarget(root, t);
     const files = unzip(buildPackage(root, t).zip);
     const S = '.sdlc-agents/starter/';
-    assert.ok(files.has('.sdlc-agents/WORKFLOW.md'), `${t}: WORKFLOW.md`);
+    assert.ok(files.has(`${t === 'claude' ? '.claude' : '.github'}/sdlc/WORKFLOW.md`), `${t}: WORKFLOW.md`);
     assert.ok(files.has('.sdlc-agents/INSTALL.md'), `${t}: INSTALL.md`);
     assert.ok(files.has(S + target.instructionsFile), `${t}: instructions file`);
     for (const st of STAGES) assert.ok(files.has(`${S}docs/${st}/README.md`), `${t}: docs/${st}`);

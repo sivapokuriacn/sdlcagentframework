@@ -52,7 +52,7 @@ test('no stacks and no domains: the package has no stack or domain skills, point
   for (const s of ['spring-boot-backend', 'react-frontend', 'retail-order-management']) {
     assert.ok(![...m.keys()].some((k) => k.includes(`/skills/${s}/`)), `${s} skill shipped`);
     assert.ok(!agentText(m).includes(s), `${s} still referenced by an agent`);
-    assert.ok(!m.get('.sdlc-agents/WORKFLOW.md').toString().includes(s), `${s} still in WORKFLOW.md`);
+    assert.ok(!m.get('.claude/sdlc/WORKFLOW.md').toString().includes(s), `${s} still in WORKFLOW.md`);
     assert.ok(!m.get('.sdlc-agents/starter/CLAUDE.md').toString().includes(s), `${s} still in the starter CLAUDE.md`);
   }
   assert.ok(m.has('.claude/skills/spec-driven-development/SKILL.md'));

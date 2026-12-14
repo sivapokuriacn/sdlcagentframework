@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-pr-create",
+  "description": "Write the PR description, then commit, push and open the pull request after you approve.",
+  "agent": "devops-engineer"
+}

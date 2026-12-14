@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-pr-review",
+  "description": "Review a pull request against its spec and stories. Posts a verdict comment only after you approve.",
+  "agent": "reviewer"
+}

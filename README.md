@@ -45,7 +45,7 @@ The shipped file has everything selected. An organization deletes the values it 
 | `knowledge` | confluence, sharepoint, google-drive, local-files | connector config only (local-files needs none) |
 | `host` | github, gitlab, bitbucket, azure | connector config only |
 | `identity` | oidc, azure-ad, okta | recorded only, not built yet |
-| `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands, as rows in the `WORKFLOW.md` index and as files in `.sdlc-agents/workflows/` |
+| `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands, as rows in the `WORKFLOW.md` index and as files in `<guideDir>/workflows/` |
 
 Use `[]` for none. Unknown names fail the build with a list of valid ones. A skill that no choice enables is not shipped, is not named in any agent, and is left out of `WORKFLOW.md` and the starter instructions file. To add a stack or domain, see AUTHORING.md. Every option is accepted and checked, and written to `MANIFEST.json`. For `tracker`, `knowledge` and `host`, the package also gets a connector example file (`.mcp.json.example` for Claude, `.vscode/mcp.json.example` for Copilot) with one entry per MCP server the choices need, and matching rows in `docs/reference/mcp-setup.md`. Jira and Confluence share one server, as do the GitHub tracker and host. Every URL and token value stays TBD, and no server is created: a team fills in the file and authorises each server. Choices that do not build anything yet print a warning so nobody expects content that is not there. Each is turned on as its module is built.
 
@@ -85,21 +85,21 @@ Each team needs only one zip. `npm run pack` builds them into `dist/`:
 
 | Package | For | Unzip into your project to get |
 |---|---|---|
-| `sdlc-agents-claude-<version>.zip` | Claude Code (terminal, VS Code, IntelliJ) | `.claude/agents`, `.claude/skills`, `.sdlc-agents/` (guides and starter files) |
-| `sdlc-agents-copilot-<version>.zip` | GitHub Copilot custom agents (VS Code) | `.github/agents/*.agent.md`, `.github/skills`, `.sdlc-agents/` (guides and starter files) |
+| `sdlc-agents-claude-<version>.zip` | Claude Code (terminal, VS Code, IntelliJ) | `.claude/agents`, `.claude/commands`, `.claude/skills`, `.claude/sdlc/` (workflow guides), `.sdlc-agents/` (install notes and starter files) |
+| `sdlc-agents-copilot-<version>.zip` | GitHub Copilot custom agents (VS Code) | `.github/agents/*.agent.md`, `.github/prompts`, `.github/skills`, `.github/sdlc/` (workflow guides), `.sdlc-agents/` (install notes and starter files) |
 
 The same files are also committed as ready-made folders, so you can browse exactly what each team gets:
 
 ```
-packages/claude/    .claude/agents, .claude/skills, .sdlc-agents/
-packages/copilot/   .github/agents, .github/skills, .sdlc-agents/
-                    .sdlc-agents/ = INSTALL.md, WORKFLOW.md (index), workflows/, MANIFEST.json, starter/
+packages/claude/    .claude/agents, commands, skills, sdlc/ ; .sdlc-agents/
+packages/copilot/   .github/agents, prompts, skills, sdlc/ ; .sdlc-agents/
+                    .sdlc-agents/ = INSTALL.md, MANIFEST.json, starter/
 ```
 
 Each is the zip already unzipped. Never hand-edit `packages/`. `npm run pack` regenerates it and `npm run verify` fails if it drifts.
 
 A package has two kinds of file, so an update never destroys a team's work:
-- **Framework files** (agents, skills, `.sdlc-agents/*.md`) are overwritten when a team unzips a newer zip.
+- **Framework files** (agents, commands, skills, `sdlc/` guides, `.sdlc-agents/*.md`) are overwritten when a team unzips a newer zip.
 - **Starter files** live in `.sdlc-agents/starter/` and are copied into the project once, without overwriting: the project instructions (`CLAUDE.md` or `.github/copilot-instructions.md`), `docs/reference/*` (org knowledge placeholders) and a `docs/<stage>/README.md` for each handoff stage. Claude's package also has a suggested permissions file that Claude does not load until the team merges it.
 
 Sources: files common to every tool are in `shared/`. Files that differ per tool are in `targets/<name>/starter/` and `targets/<name>/overlay/`. A target file replaces the shared one at the same path. Reference docs are shared except `mcp-setup.md`, which each tool has its own copy of.
@@ -154,7 +154,7 @@ Neither path has been run on a real install.
 
 ## Workflows
 
-A workflow is an ordered list of steps. Each step names an agent, one of that agent's procedures, the files it reads and the file it writes. They live in `workflows/<name>.json`, and `scenarios` in `sdlc.config.json` chooses which ones ship. One definition produces the index in `WORKFLOW.md`, one file per workflow in `.sdlc-agents/workflows/`, the `/sdlc-<name>` command, and the workflow summaries in `sdlc-lead` and `sdlc-router`, so they cannot disagree.
+A workflow is an ordered list of steps. Each step names an agent, one of that agent's procedures, the files it reads and the file it writes. They live in `workflows/<name>.json`, and `scenarios` in `sdlc.config.json` chooses which ones ship. One definition produces the index in `WORKFLOW.md`, one file per workflow in `<guideDir>/workflows/`, the `/sdlc-<name>` command, and the workflow summaries in `sdlc-lead` and `sdlc-router`, so they cannot disagree.
 
 | Workflow | Mode | Use it to |
 |---|---|---|
@@ -184,6 +184,11 @@ Each stage also has a short command that runs just that agent:
 | `/sdlc-review <feature> <story>` | reviewer | a verdict in the reply |
 | `/sdlc-test <feature>` | qa-engineer | `docs/test-reports/<feature>.md` |
 | `/sdlc-deploy <feature>` | devops-engineer | `docs/deploy/<feature>.md` |
+| `/sdlc-pr-create <slug>` | devops-engineer | `docs/deploy/<slug>-pr.md`, then a commit, a push and a pull request after you approve (GitHub with `gh`, GitLab with `glab`, other hosts get the text to paste) |
+| `/sdlc-pr-review <number>` | reviewer | findings, a verdict and a merge-readiness checklist in the reply; posts a PR comment only after you approve the text |
+| `/sdlc-merge <number>` | devops-engineer | merges after every check, the review and your typed PR number; never bypasses branch protection |
+| `/sdlc-connect [server]` | devops-engineer | walks you through the MCP connectors and records the status in `docs/reference/mcp-setup.md` |
+| `/sdlc-status [slug]` | sdlc-router | a table of done and missing steps and the next command, read-only |
 | `/sdlc-agents <task>` | sdlc-router | a table in the reply |
 
 A command is a saved prompt. It starts the agent, passes the feature name, and tells it to stop for your approval. It cannot stop an agent from doing something. Claude gets the files in `.claude/commands/` and Copilot in `.github/prompts/`. Argument passing (`$ARGUMENTS` for Claude, `${input:...}` for Copilot) and the Copilot `agent:` line come from documentation I could not fully confirm, so run the quick check in each `INSTALL.md`.
