@@ -35,3 +35,4 @@ Instead of starting each agent yourself, start the session as `sdlc-lead` (Claud
 - `retail-order-management`: order lifecycle, rules and events for online and store channels.
 - `spring-boot-backend`: Java 25, Spring Boot, Gradle, PostgreSQL, Kafka modular monolith.
 - `react-frontend`: React and TypeScript conventions.
+- `python-backend`: Python, FastAPI, SQLAlchemy, PostgreSQL, Kafka modular monolith.

@@ -11,6 +11,12 @@ import { integrationFiles, mergeMcp } from './integrations.mjs';
 
 const text = (p) => readFileSync(p, 'utf8');
 
+// A CI entry builds only the stacks the project chose. An entry left with no stack is dropped.
+export function forStacks(integrations, stacks) {
+  const ci = (integrations.ci ?? []).map((c) => ({ ...c, stacks: c.stacks.filter((s) => stacks.includes(s)) })).filter((c) => c.stacks.length);
+  return { ...integrations, ci };
+}
+
 const agents = {
   name: 'agents',
   build({ root, target, config, files }) {
@@ -136,6 +142,45 @@ const skills = {
   },
 };
 
+// ---------- path rules ----------
+// Source: rules/<name>.json (name, description, paths) and rules/<name>.md. A stack names the rules it brings in
+// modules.json (stacks.<name>.rules), so a rule is built only when its stack is chosen. The tool loads the file only
+// when the agent works on a matching path: Claude uses "paths", Copilot uses "applyTo".
+export function loadRules(root, config) {
+  const cat = loadCatalog(root);
+  const names = [...new Set(config.stacks.flatMap((s) => cat.stacks?.[s]?.rules ?? []))];
+  return names.map((name) => {
+    const j = join(root, 'rules', `${name}.json`), m = join(root, 'rules', `${name}.md`);
+    if (!existsSync(j) || !existsSync(m)) throw new Error(`modules.json: rule "${name}" needs rules/${name}.json and rules/${name}.md`);
+    const r = JSON.parse(text(j));
+    const errs = [];
+    if (r.name !== name) errs.push(`name "${r.name}" does not match the file name "${name}"`);
+    if (typeof r.description !== 'string' || !r.description) errs.push('description is required');
+    if (!Array.isArray(r.paths) || !r.paths.length || r.paths.some((p) => typeof p !== 'string' || !p)) errs.push('paths must be a non-empty list of globs');
+    if (errs.length) throw new Error(`rules/${name}.json: invalid\n  ` + errs.join('\n  '));
+    return { ...r, body: text(m) };
+  });
+}
+
+export function compileRule(rule, target) {
+  const head = target.rulesFormat === 'copilot-applyTo'
+    ? ['---', `description: ${JSON.stringify(rule.description)}`, `applyTo: ${JSON.stringify(rule.paths.join(','))}`, '---']
+    : ['---', 'paths:', ...rule.paths.map((p) => `  - ${JSON.stringify(p)}`), '---'];
+  return `${head.join('\n')}\n<!-- Compiled by tools/compile.mjs from rules/${rule.name}. DO NOT EDIT. -->\n\n${rule.body.trim()}\n`;
+}
+
+const rules = {
+  name: 'rules',
+  build({ root, target, config, files, notes }) {
+    const list = loadRules(root, config);
+    if (!target.rulesDir) {
+      if (list.length) notes.push(`${target.name}: no rulesDir in target.json, so ${list.length} path rules were skipped`);
+      return;
+    }
+    for (const r of list) files.set(posix.join(target.rulesDir, `sdlc-${r.name}${target.rulesExt}`), Buffer.from(compileRule(r, target)));
+  },
+};
+
 // Starter files go under .sdlc-agents/starter/ and are copied into a project only when missing,
 // so a team's edits are never overwritten on update.
 const starter = {
@@ -178,7 +223,7 @@ const integrations = {
   build({ root, target, config, files, STARTER, notes }) {
     const dir = guideDir(target);
     const workflowNames = loadWorkflows(root, config).map((w) => w.name);
-    const r = integrationFiles({ optionConns: selectedConnectors(root, config), integrations: config.integrations ?? {}, target, workflowNames, grants: connectorGrants(root, config) });
+    const r = integrationFiles({ optionConns: selectedConnectors(root, config), integrations: forStacks(config.integrations ?? {}, config.stacks), target, workflowNames, grants: connectorGrants(root, config) });
     for (const [rel, c] of r.files) files.set(rel, Buffer.from(c));
     for (const [rel, c] of r.starter) files.set(posix.join(STARTER, rel), Buffer.from(c));
 
@@ -195,7 +240,7 @@ const integrations = {
       version: 1,
       $note: `Edit this file, then run: node ${dir}/connectors/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under "integrations" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in "integrations", then replace the example values. Anything in the $ blocks is ignored.`,
       options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, config[a] ?? []])),
-      integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ci: [], ...(config.integrations ?? {}) },
+      integrations: forStacks({ mcp: [], rest: [], rag: [], hooks: [], triggers: [], ci: [], ...(config.integrations ?? {}) }, config.stacks),
       '$examples-copy-from-here': config['$examples-copy-from-here'] ?? {},
     };
     files.set(`${dir}/connectors/sdlc.connectors.json`, Buffer.from(JSON.stringify(project, null, 2) + '\n'));
@@ -268,4 +313,4 @@ const evals = {
   },
 };
 
-export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, integrations, evals, workflow, overlay, install];
+export const KINDS = [agents, commands, workflowCommands, skills, rules, starter, connectors, integrations, evals, workflow, overlay, install];

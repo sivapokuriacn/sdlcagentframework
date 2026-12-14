@@ -1,0 +1,10 @@
+{
+  "name": "spring-boot",
+  "description": "Spring Boot backend rules, loaded only when Java, Gradle or migration files are in play.",
+  "paths": [
+    "**/src/main/java/**",
+    "**/src/test/java/**",
+    "**/src/main/resources/db/migration/**",
+    "**/*.gradle.kts"
+  ]
+}

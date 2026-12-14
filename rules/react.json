@@ -1,0 +1,9 @@
+{
+  "name": "react",
+  "description": "React and TypeScript frontend rules, loaded only when frontend files are in play.",
+  "paths": [
+    "**/*.tsx",
+    "**/*.ts",
+    "**/src/**/*.css"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "python",
+  "description": "Python backend rules, loaded only when Python files are in play.",
+  "paths": [
+    "**/*.py",
+    "**/pyproject.toml",
+    "**/migrations/**"
+  ]
+}

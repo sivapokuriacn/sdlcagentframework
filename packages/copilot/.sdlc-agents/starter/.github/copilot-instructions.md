@@ -10,11 +10,13 @@ If your project already has this file, merge the sections you are missing instea
 
 ## Stack
 - Backend: Java 25, Spring Boot (latest stable), Gradle, PostgreSQL, Kafka, modular monolith. Details in the `spring-boot-backend` skill.
+- Backend: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Kafka, modular monolith. Details in the `python-backend` skill.
 - Frontend: React and TypeScript. Details in the `react-frontend` skill.
 - Auth: JWT from an external OIDC identity provider. Provider: TODO
 
 ## Commands
 - Backend build and test: `./gradlew build`
+- Backend lint, types and test: `ruff check .`, `mypy .`, `pytest` (add your own if the project differs)
 - Backend run: TODO
 - Frontend install, test, lint: TODO (for example `npm ci`, `npm test`, `npm run lint`)
 - Local services (database, Kafka): TODO

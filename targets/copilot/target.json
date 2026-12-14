@@ -28,5 +28,8 @@
   "commandsDir": ".github/prompts",
   "commandExt": ".prompt.md",
   "commandFormat": "copilot",
-  "commandArgs": "${input:request:feature slug and a two-line goal}"
+  "commandArgs": "${input:request:feature slug and a two-line goal}",
+  "rulesDir": ".github/instructions",
+  "rulesExt": ".instructions.md",
+  "rulesFormat": "copilot-applyTo"
 }

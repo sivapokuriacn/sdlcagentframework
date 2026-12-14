@@ -39,11 +39,12 @@ The shipped file has everything selected. An organization deletes the values it 
 | Key | Options | Builds something today? |
 |---|---|---|
 | `tools` | claude, copilot | yes: which packages and zips are built |
-| `stacks` | spring-boot, react, node, python | spring-boot and react yes; node and python are planned (no content yet) |
+| `stacks` | spring-boot, react, python, node | spring-boot, react and python yes (skill, path rules, agent pointers and a CI job each); node is planned (no content yet) |
 | `domains` | retail-order-management, supply-chain | retail yes; supply-chain is planned |
 | `tracker` | github, jira | connector config only (publishers not built yet) |
-| `knowledge` | confluence, sharepoint, google-drive, local-files | connector config only (local-files needs none) |
-| `host` | github, gitlab, bitbucket, azure | connector config only |
+| `knowledge` | confluence, sharepoint, google-drive, local-files | connector config and MCP tool grants for confluence and google-drive. SharePoint has no confirmed official MCP server, so list its tools yourself under `integrations.mcp[].tools`. local-files needs none |
+| `host` | github, gitlab, bitbucket, azure | connector config and MCP tool grants for github, gitlab and azure (read pull requests and builds, comment, and for gitlab and github create a pull request). Merge, approve and delete tools are never granted. Bitbucket has no confirmed official MCP server, so list its tools yourself |
+| `models` | a role name and a model alias (sonnet, opus, haiku, fable, inherit) | yes for Claude: sets `model:` for that role. Roles not listed keep their default (architect, security-engineer and reviewer use opus, sdlc-router uses haiku, the rest follow your session). Copilot ignores it, because its model names are different and unverified |
 | `identity` | oidc, azure-ad, okta | recorded only, not built yet |
 | `scenarios` | greenfield, brownfield, feature, bugfix, hotfix, refactor, spike, release | yes: which workflows ship, as commands, as rows in the `WORKFLOW.md` index and as files in `<guideDir>/workflows/` |
 
@@ -60,7 +61,7 @@ The `integrations` section of `sdlc.config.json` holds the connectors the option
 | `rag` | `name`, `via` (`mcp` or `rest`), `url`, `tokenEnv`, and a `tool` or `searchPath` and `indexes` | A search server in the MCP file, or a `search` call script, and an entry in `connectors/CONNECTORS.md` | yes | yes |
 | `hooks` | `action` (`block-secrets`, `block-dangerous-git`) or an `event` and a `command` | Hook scripts in `.claude/sdlc/hooks/` and a `hooks` block in `.claude/settings.json` | yes | not yet (warns) |
 | `triggers` | `name`, `on` (`issue-labeled`, `pr-opened`, `schedule`) and `label`, `workflow` or `cron`, `prompt` | A GitHub Actions workflow in `.github/workflows/` that runs the Claude Code action | yes | no (warns) |
-| `ci` | `name`, `stacks` (`spring-boot`, `react`), and optionally `on`, `branch`, `javaVersion`, `nodeVersion`, `backendDir`, `frontendDir`, `evals` | A GitHub Actions workflow, `.github/workflows/sdlc-ci-<name>.yml`, that builds, tests and lints those stacks with a read-only token, no secrets and no deploy, plus an `agent-checks` job (`evals: false` leaves it out). On by default with the stacks in the shipped config. | yes | yes |
+| `ci` | `name`, `stacks` (`spring-boot`, `react`, `python`), and optionally `on`, `branch`, `javaVersion`, `nodeVersion`, `pythonVersion`, `backendDir`, `frontendDir`, `pythonDir`, `evals` | A GitHub Actions workflow, `.github/workflows/sdlc-ci-<name>.yml`, that builds, tests and lints those stacks with a read-only token, no secrets and no deploy, plus an `agent-checks` job (`evals: false` leaves it out). On by default with the stacks in the shipped config. | yes | yes |
 
 `connectors/CONNECTORS.md` in the guide folder lists every connector, how agents use it, and which agent may call which MCP tool.
 
@@ -79,7 +80,7 @@ What this does not do for you: create the token, set the environment variable, o
 
 ### Checks on the framework itself
 
-- **In every project.** The packages ship a GitHub Actions workflow, `.github/workflows/sdlc-ci-build.yml` (a starter file, on by default, built from `integrations.ci` and the stacks you chose), that builds, tests and lints and runs an `agent-checks` job. That job runs `node <guideDir>/evals/run.mjs`, which checks the agents the project installed against the same behavior contracts and scans the agents, connector config and settings for a token. A project can run the check by hand at any time. Only Spring Boot and React have templates, and only GitHub Actions is supported. Trigger workflows that run Claude from an issue label or a new pull request stay opt-in under `integrations.triggers`, because they need an API key secret and have not been run.
+- **In every project.** The packages ship a GitHub Actions workflow, `.github/workflows/sdlc-ci-build.yml` (a starter file, on by default, built from `integrations.ci` and the stacks you chose), that builds, tests and lints and runs an `agent-checks` job. That job runs `node <guideDir>/evals/run.mjs`, which checks the agents the project installed against the same behavior contracts and scans the agents, connector config and settings for a token. A project can run the check by hand at any time. Spring Boot, React and Python have templates, and only GitHub Actions is supported. A workflow builds only the stacks you chose in `stacks`. Trigger workflows that run Claude from an issue label or a new pull request stay opt-in under `integrations.triggers`, because they need an API key secret and have not been run.
 - **CI.** `.github/workflows/ci.yml` runs `npm test`, `npm run verify`, and a rebuild that must leave `packages/` and `dist/` exactly as committed, on every push to `main` and every pull request.
 - **Behavior contracts.** `evals/contracts.json` lists rules about what each built agent may do and must be told (a reviewer cannot edit files, an agent with Bash has a Bash rule, a connector write needs an approval rule, no secret in a shipped file). `npm run eval` runs them, and `npm test` includes them. They read the built files and do not run a model, so they prove an agent is allowed and told to behave a certain way, not that it does. See `evals/README.md`.
 
@@ -254,6 +255,10 @@ A command is a saved prompt. It starts the agent, passes the feature name, and t
 | deploy | devops-engineer | `docs/test-reports/<feature>.md`, `docs/build/<feature>.md` | pipeline and IaC changes, plus `docs/deploy/<feature>.md` (rollout, health checks, rollback) |
 
 Each agent's procedures name these same paths. Change a path in the table and in the procedures together.
+
+## Path rules
+
+Each stack brings a short rules file that the tool loads only when the agent works on matching files, so Java rules are not in context while editing React. Claude gets `.claude/rules/sdlc-<stack>.md` (a `paths:` list). Copilot gets `.github/instructions/sdlc-<stack>.instructions.md` (an `applyTo:` list). The rules are the short form of the stack's skill. They are written from the documentation of each tool and have not been tried in a real project.
 
 ## Skills
 

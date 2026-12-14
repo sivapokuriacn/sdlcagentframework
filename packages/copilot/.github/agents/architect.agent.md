@@ -1,9 +1,9 @@
 ---
 name: architect
 description: "Use for system design. ADR-first: names 2+ alternatives and the principal cost accepted before recommending. Writes docs/design/<feature>.md"
-tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassian/discover', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getConfluenceContent', 'atlassian/listConfluenceContent', 'atlassian/searchConfluence', 'atlassian/updateConfluenceContent']
+tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassian/discover', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getConfluenceContent', 'atlassian/listConfluenceContent', 'atlassian/searchConfluence', 'atlassian/updateConfluenceContent', 'google-drive/create_file', 'google-drive/get_file_metadata', 'google-drive/list_recent_files', 'google-drive/read_file_content', 'google-drive/search_files', 'google-drive/update_file']
 ---
-<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.3.0 | entries 14/14 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.5.0 | entries 15/15 | tokenBudget 40 -->
 
 ## Personality
 
@@ -17,6 +17,7 @@ tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassia
 
 ## Skills
 
+- **Python backend conventions**: For Python backend work, read .github/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules.
 - **Retail order management domain**: For order-management work, read .github/skills/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.
 - **Spring Boot backend conventions**: For backend work, read .github/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.
 - **Boundary definition**: Define component responsibilities, data ownership, and failure behavior at each interface.

@@ -177,3 +177,26 @@ test('tracker choice decides which publish procedure the planner gets; the workf
   for (const t of [['jira'], ['github'], []]) assert.ok(planner({ ...base, tracker: t }).includes('**Publish stories to the tracker**'));
   assert.match(jira, /mcp__atlassian__createJiraIssue/);
 });
+
+test('path rules follow the chosen stacks and use each tool\'s own scoping field', () => {
+  const both = files({ ...base, stacks: ['spring-boot', 'react'] });
+  assert.ok(both.has('.claude/rules/sdlc-spring-boot.md') && both.has('.claude/rules/sdlc-react.md'));
+  assert.match(both.get('.claude/rules/sdlc-react.md').toString(), /^---\npaths:\n  - "\*\*\/\*\.tsx"/);
+  const one = files({ ...base, stacks: ['react'] });
+  assert.ok(one.has('.claude/rules/sdlc-react.md') && ![...one.keys()].some((k) => k.includes('spring-boot') && k.includes('rules')));
+  assert.ok(![...files({ ...base, stacks: [] }).keys()].some((k) => k.startsWith('.claude/rules/')));
+  const co = files({ ...base, stacks: ['spring-boot'] }, 'copilot');
+  assert.match(co.get('.github/instructions/sdlc-spring-boot.instructions.md').toString(), /^---\ndescription: .*\napplyTo: "\*\*\/src\/main\/java\/\*\*,/);
+});
+
+test('models: role defaults go to Claude, the config can override them, Copilot gets no model line', () => {
+  const m = (cfg, role, target = 'claude') => files(cfg, target).get(target === 'claude' ? `.claude/agents/${role}.md` : `.github/agents/${role}.agent.md`).toString();
+  assert.match(m(base, 'architect'), /\nmodel: opus\n/);
+  assert.match(m(base, 'sdlc-router'), /\nmodel: haiku\n/);
+  assert.ok(!/\nmodel:/.test(m(base, 'engineer')));
+  assert.match(m({ ...base, models: { engineer: 'sonnet', architect: 'inherit' } }, 'engineer'), /\nmodel: sonnet\n/);
+  assert.match(m({ ...base, models: { architect: 'inherit' } }, 'architect'), /\nmodel: inherit\n/);
+  assert.ok(![...files(base, 'copilot').entries()].some(([k, v]) => k.includes('/agents/') && /\nmodel:/.test(v.toString())));
+  assert.ok(validateConfig(root, { ...base, models: { nobody: 'opus' } }).some((e) => /unknown role "nobody"/.test(e)));
+  assert.ok(validateConfig(root, { ...base, models: { engineer: 'gpt' } }).length > 0);
+});

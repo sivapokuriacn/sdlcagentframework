@@ -2,8 +2,9 @@
 name: sdlc-router
 description: "Use to see every installed agent and the workflow and order for a task: new project, existing code, feature, bug or hotfix. Plans only."
 tools: Read, Grep, Glob
+model: haiku
 ---
-<!-- Compiled by tools/compile.mjs from roles/sdlc-router. DO NOT EDIT. | v1.2.0 | entries 10/10 | tokenBudget 90 -->
+<!-- Compiled by tools/compile.mjs from roles/sdlc-router. DO NOT EDIT. | v1.3.0 | entries 10/10 | tokenBudget 90 -->
 
 ## Personality
 

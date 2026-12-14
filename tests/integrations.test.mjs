@@ -22,7 +22,7 @@ test('the shipped config has only the two safety hooks, and every example in it 
   assert.deepEqual(Object.keys(config.integrations).sort(), ['ci', 'hooks', 'mcp', 'rag', 'rest', 'triggers']);
   assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }], 'the two safety hooks are on by default');
   assert.ok(['mcp', 'rest', 'rag', 'triggers'].every((k) => config.integrations[k].length === 0));
-  assert.deepEqual(config.integrations.ci, [{ name: 'build', stacks: ['spring-boot', 'react'] }], 'the build and test workflow is on by default');
+  assert.deepEqual(config.integrations.ci, [{ name: 'build', stacks: ['spring-boot', 'python', 'react'] }], 'the build and test workflow is on by default');
   assert.deepEqual(validateIntegrations(examples), []);
   assert.deepEqual(validateConfig(root, full), []);
 });
@@ -495,7 +495,13 @@ test('ci: one stack, other versions and folders, and a bad entry is refused', ()
   const web = ciWorkflow({ name: 'web', stacks: ['react'], frontendDir: 'web', nodeVersion: '22' });
   assert.match(web, /cache-dependency-path: web\/package-lock\.json/);
   const bad = (c, re) => assert.match(validateIntegrations({ ci: [c] }).join('\n'), re);
-  bad({ name: 'x', stacks: ['python'] }, /no CI template for "python"/);
+  bad({ name: 'x', stacks: ['node'] }, /no CI template for "node"/);
+  bad({ name: 'x', stacks: ['python'], pythonVersion: 3.12 }, /pythonVersion: a version in quotes/);
+  bad({ name: 'x', stacks: ['python'], pythonDir: '../x' }, /pythonDir/);
+  const py = ciWorkflow({ name: 'svc', stacks: ['python'], pythonVersion: '3.13', pythonDir: 'svc' });
+  assert.ok(py.includes("python-version: '3.13'") && py.includes('working-directory: svc') && py.includes('svc/pyproject.toml') && py.includes('python -m pytest') && !py.includes('spring-boot:'));
+  assert.ok(!/\|\| true/.test(py), 'a failing lint or test must fail the job');
+  assert.match(py, /if python -m ruff --version[^\n]*; then python -m ruff check \./);
   bad({ name: 'x', stacks: [] }, /list the stacks/);
   bad({ name: 'x', stacks: ['react'], on: ['schedule'] }, /push or pull-request/);
   bad({ name: 'x', stacks: ['react'], branch: 'main; rm -rf /' }, /branch name/);
@@ -514,4 +520,29 @@ test('ci: connect.mjs writes it in a project, never over a hand-written workflow
   const r = connect(dir, '.github/sdlc');
   assert.match(r.stdout, /kept\s+\.github\/workflows\/sdlc-ci-build\.yml/);
   assert.equal(readFileSync(join(dir, '.github/workflows/sdlc-ci-build.yml'), 'utf8'), 'name: mine\n');
+});
+
+test('ci: a stack the project did not choose gets no job', () => {
+  const f = (stacks) => build('claude', { ...config, stacks }).get('.sdlc-agents/starter/.github/workflows/sdlc-ci-build.yml')?.toString();
+  const py = f(['python']);
+  assert.ok(py.includes('  python:') && !py.includes('spring-boot:') && !py.includes('  react:'));
+  assert.equal(f([]), undefined, 'no stack, no build workflow');
+});
+
+test('grants: gitlab, azure-devops and google-drive tools follow the option, and nothing that merges, approves, shares or deletes is granted', () => {
+  const tools = (cfg, role) => (build('claude', cfg).get(`.claude/agents/${role}.md`).toString().match(/^tools: (.*)$/m)[1]);
+  const gl = { ...config, host: ['gitlab'], tracker: [], knowledge: [] };
+  assert.match(tools(gl, 'reviewer'), /mcp__gitlab__get_merge_request/);
+  assert.match(tools(gl, 'devops-engineer'), /mcp__gitlab__save_merge_request/);
+  assert.ok(!/mcp__gitlab__save_merge_request\b/.test(tools(gl, 'reviewer')), 'only devops-engineer creates a merge request');
+  assert.ok(!/mcp__github__/.test(tools(gl, 'reviewer')));
+  const az = { ...config, host: ['azure'], tracker: [], knowledge: [] };
+  assert.match(tools(az, 'reviewer'), /mcp__azure-devops__repo_pull_request_thread_write/);
+  const gd = { ...config, host: [], tracker: [], knowledge: ['google-drive'] };
+  assert.match(tools(gd, 'architect'), /mcp__google-drive__search_files/);
+  assert.match(tools(gd, 'architect'), /mcp__google-drive__update_file/);
+  const all = [gl, az, gd].flatMap((c) => ['reviewer', 'devops-engineer', 'architect', 'spec'].map((r) => tools(c, r))).join(' ');
+  for (const bad of ['accept_merge_request', 'save_merge_request_review', 'apply_suggestion', 'add_commit', 'delete_pipeline', 'repo_pull_request_write', 'repo_file_write', 'pipelines_write', 'share_file', 'trash_file']) assert.ok(!all.includes(bad), `${bad} must not be granted`);
+  const guide = build('claude', gl).get('.claude/sdlc/connectors/CONNECTORS.md').toString();
+  assert.match(guide, /### Notes on each server\n\n- \*\*gitlab\*\*: Remote server at/);
 });

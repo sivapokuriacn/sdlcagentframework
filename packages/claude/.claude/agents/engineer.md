@@ -3,7 +3,7 @@ name: engineer
 description: "Use for implementation, refactoring and debugging. Reads a file before editing it. Implements stories from docs/stories/<feature>.md."
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
-<!-- Compiled by tools/compile.mjs from roles/engineer. DO NOT EDIT. | v1.4.0 | entries 16/17 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/engineer. DO NOT EDIT. | v1.6.0 | entries 17/18 | tokenBudget 40 -->
 
 ## Personality
 
@@ -18,8 +18,9 @@ tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp
 
 ## Skills
 
-- **React frontend conventions**: For frontend work, read .claude/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules.
-- **Spring Boot backend conventions**: For backend work, read .claude/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.
+- **Python backend conventions**: For Python backend work, read .claude/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-python.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **React frontend conventions**: For frontend work, read .claude/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .claude/rules/sdlc-react.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **Spring Boot backend conventions**: For backend work, read .claude/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-spring-boot.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Debugging**: Reproduce, form a hypothesis, narrow it down, fix the root cause, add a regression test.
 - **Refactoring**: Keep behavior identical. Have passing tests first, change structure in small steps, rerun tests after each.
 

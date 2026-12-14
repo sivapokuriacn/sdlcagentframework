@@ -67,6 +67,15 @@
       ]
     },
     {
+      "type": "skill",
+      "title": "Python backend conventions",
+      "importance": 9,
+      "content": "For Python backend work, read {{skills_dir}}/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
+      "tags": [
+        "stack-python"
+      ]
+    },
+    {
       "type": "procedure",
       "title": "Read project reference docs",
       "importance": 9,

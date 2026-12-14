@@ -1,6 +1,6 @@
 {
   "name": "reviewer",
-  "version": "1.3.0",
+  "version": "1.6.0",
   "description": "Use to review a diff. Reads the diff first, substance before nits; blocks on missing tests or unvalidated boundary input. Read-only.",
   "tools": [
     "Read",
@@ -10,7 +10,9 @@
   ],
   "requires": [
     "spring-boot-backend",
+    "python-backend",
     "react-frontend"
   ],
-  "tokenBudget": 40
+  "tokenBudget": 40,
+  "model": "opus"
 }

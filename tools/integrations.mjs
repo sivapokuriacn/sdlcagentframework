@@ -4,7 +4,7 @@
 
 export const INTEGRATION_TYPES = ['mcp', 'rest', 'rag', 'hooks', 'triggers', 'ci'];
 // Stacks that have a CI template. A stack without skills and commands in this framework has none.
-export const CI_STACKS = ['spring-boot', 'react'];
+export const CI_STACKS = ['spring-boot', 'react', 'python'];
 
 const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const ENVVAR = /^[A-Z][A-Z0-9_]*$/;
@@ -112,7 +112,7 @@ export function validateIntegrations(integrations, knownRoles) {
 
   (integrations.ci ?? []).forEach((c, i) => {
     const at = `integrations.ci[${i}]`;
-    allowed(c, ['name', 'stacks', 'on', 'branch', 'javaVersion', 'nodeVersion', 'backendDir', 'frontendDir', 'evals'], at);
+    allowed(c, ['name', 'stacks', 'on', 'branch', 'javaVersion', 'nodeVersion', 'pythonVersion', 'backendDir', 'frontendDir', 'pythonDir', 'evals'], at);
     if (c.evals !== undefined && typeof c.evals !== 'boolean') errs.push(`${at}.evals: true (the default) adds a job that checks the installed agents, false leaves it out`);
     claim('ci', c.name, at);
     if (!Array.isArray(c.stacks) || c.stacks.length === 0) errs.push(`${at}.stacks: list the stacks to build, from ${CI_STACKS.join(', ')}`);
@@ -120,8 +120,9 @@ export function validateIntegrations(integrations, knownRoles) {
     for (const e of c.on ?? []) if (!['push', 'pull-request'].includes(e)) errs.push(`${at}.on: "${e}" must be push or pull-request`);
     if (c.branch !== undefined && !/^[A-Za-z0-9._\/-]+$/.test(c.branch)) errs.push(`${at}.branch: a branch name such as main`);
     if (c.javaVersion !== undefined && !(typeof c.javaVersion === 'string' && /^[0-9]{2}$/.test(c.javaVersion))) errs.push(`${at}.javaVersion: a major version in quotes, such as "25"`);
+    if (c.pythonVersion !== undefined && !(typeof c.pythonVersion === 'string' && /^3\.[0-9]{1,2}$/.test(c.pythonVersion))) errs.push(`${at}.pythonVersion: a version in quotes, such as "3.12"`);
     if (c.nodeVersion !== undefined && !(typeof c.nodeVersion === 'string' && /^[0-9]{2}$/.test(c.nodeVersion))) errs.push(`${at}.nodeVersion: a major version in quotes, such as "20"`);
-    for (const k of ['backendDir', 'frontendDir']) if (c[k] !== undefined && (!/^[A-Za-z0-9._\/-]+$/.test(c[k]) || c[k].split('/').includes('..'))) errs.push(`${at}.${k}: a folder inside the project, such as web or .`);
+    for (const k of ['backendDir', 'frontendDir', 'pythonDir']) if (c[k] !== undefined && (!/^[A-Za-z0-9._\/-]+$/.test(c[k]) || c[k].split('/').includes('..'))) errs.push(`${at}.${k}: a folder inside the project, such as web or .`);
   });
 
   (integrations.triggers ?? []).forEach((t, i) => {
@@ -465,6 +466,38 @@ jobs:
         run: ./gradlew build
 `);
   }
+  if (c.stacks.includes('python')) {
+    jobs.push(`  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${c.pythonDir ?? '.'}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${q(c.pythonVersion ?? '3.12')}
+          cache: pip
+          cache-dependency-path: |
+            ${(c.pythonDir ?? '.') === '.' ? '' : `${c.pythonDir}/`}requirements*.txt
+            ${(c.pythonDir ?? '.') === '.' ? '' : `${c.pythonDir}/`}pyproject.toml
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          if [ -f pyproject.toml ]; then pip install -e ".[dev]" || pip install -e .; fi
+      - name: Lint
+        run: if python -m ruff --version >/dev/null 2>&1; then python -m ruff check . && python -m ruff format --check .; fi
+      - name: Types
+        run: if python -m mypy --version >/dev/null 2>&1; then python -m mypy .; fi
+      - name: Module boundaries
+        run: if command -v lint-imports >/dev/null 2>&1; then lint-imports; fi
+      - name: Test
+        run: python -m pytest
+`);
+  }
   if (c.stacks.includes('react')) {
     jobs.push(`  react:
     runs-on: ubuntu-latest
@@ -525,6 +558,7 @@ export function connectorsDoc({ servers, rest, hooks, triggers, ci = [], guideDi
     L.push('| Agent | Tools (write tools in bold) |', '|---|---|');
     for (const [role, names] of roles) L.push(`| ${role} | ${names.map((n) => (access.get(n) === 'write' ? `**${toolName(n, target)}**` : toolName(n, target))).join(', ')} |`);
     L.push('', 'These names are added to each agent\'s `tools` line when you run `connect.mjs`. Agents must show what they will write and wait for your approval first. To change who gets what, list the tools under `integrations.mcp[].tools` with their `roles`, or set `"access": "read"` on a server to remove its write tools. Tool names are unverified: check them in `/mcp` or the VS Code server list.');
+    if (grants.notes?.size) L.push('', '### Notes on each server', '', ...[...grants.notes].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([server, note]) => `- **${server}**: ${note}`));
   } else L.push('No agent was given an MCP tool. Add the tools a server offers under `integrations.mcp[].tools`, each with the `roles` that may call it.');
   L.push('', '## REST and search APIs', '');
   if (rest.length) {
@@ -661,7 +695,9 @@ export function mcpGrants(catalog = {}, selections = {}, integrations = {}) {
   for (const r of (integrations.rag ?? []).filter((x) => x.via === 'mcp')) add(r.name, { name: r.tool, access: 'read', roles: RAG_ROLES });
   const out = new Map();
   for (const [r, set] of byRole) out.set(r, [...set].sort());
-  return { byRole: out, perServer };
+  const notes = new Map();
+  for (const server of perServer.keys()) if (catalog[server]?.note) notes.set(server, catalog[server].note);
+  return { byRole: out, perServer, notes };
 }
 
 // The server names this framework may add tools for, so a re-run replaces its own grants and keeps any other tool.

@@ -69,16 +69,25 @@
       "type": "skill",
       "title": "Spring Boot backend conventions",
       "importance": 9,
-      "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.",
+      "content": "For backend work, read {{skills_dir}}/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If {{rules_dir}}/sdlc-spring-boot{{rules_ext}} exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.",
       "tags": [
         "stack-spring-boot"
       ]
     },
     {
       "type": "skill",
+      "title": "Python backend conventions",
+      "importance": 9,
+      "content": "For Python backend work, read {{skills_dir}}/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If {{rules_dir}}/sdlc-python{{rules_ext}} exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.",
+      "tags": [
+        "stack-python"
+      ]
+    },
+    {
+      "type": "skill",
       "title": "React frontend conventions",
       "importance": 9,
-      "content": "For frontend work, read {{skills_dir}}/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules.",
+      "content": "For frontend work, read {{skills_dir}}/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If {{rules_dir}}/sdlc-react{{rules_ext}} exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.",
       "tags": [
         "stack-react"
       ]

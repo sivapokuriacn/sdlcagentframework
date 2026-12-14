@@ -18,5 +18,8 @@
   "commandArgs": "$ARGUMENTS",
   "commandIntro": "Use the `{{agent}}` agent for this task.",
   "hooks": "claude-settings",
-  "triggers": "github-actions"
+  "triggers": "github-actions",
+  "rulesDir": ".claude/rules",
+  "rulesExt": ".md",
+  "rulesFormat": "claude-paths"
 }

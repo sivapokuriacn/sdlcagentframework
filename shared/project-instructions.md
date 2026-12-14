@@ -14,6 +14,9 @@ If your project already has this file, merge the sections you are missing instea
 <!-- if:stack-spring-boot -->
 - Backend: Java 25, Spring Boot (latest stable), Gradle, PostgreSQL, Kafka, modular monolith. Details in the `spring-boot-backend` skill.
 <!-- endif -->
+<!-- if:stack-python -->
+- Backend: Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Kafka, modular monolith. Details in the `python-backend` skill.
+<!-- endif -->
 <!-- if:stack-react -->
 - Frontend: React and TypeScript. Details in the `react-frontend` skill.
 <!-- endif -->
@@ -22,6 +25,9 @@ If your project already has this file, merge the sections you are missing instea
 ## Commands
 <!-- if:stack-spring-boot -->
 - Backend build and test: `./gradlew build`
+<!-- endif -->
+<!-- if:stack-python -->
+- Backend lint, types and test: `ruff check .`, `mypy .`, `pytest` (add your own if the project differs)
 <!-- endif -->
 - Backend run: TODO
 <!-- if:stack-react -->

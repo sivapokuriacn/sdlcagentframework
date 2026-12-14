@@ -37,6 +37,7 @@
         "name": "build",
         "stacks": [
           "spring-boot",
+          "python",
           "react"
         ]
       }

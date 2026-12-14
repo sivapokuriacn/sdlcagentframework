@@ -3,7 +3,7 @@ name: qa-engineer
 description: "Use for test strategy, generation and validation. Treats flakiness as failure. Writes docs/test-reports/<feature>.md"
 tools: ['read', 'search', 'edit', 'execute', 'atlassian/createJiraIssue', 'atlassian/discover', 'atlassian/editJiraIssue', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getJiraIssue', 'atlassian/listJiraProjects', 'atlassian/searchJiraIssuesUsingJql', 'github/issue_read', 'github/issue_write', 'github/list_issues', 'github/search_issues', 'github/sub_issue_write']
 ---
-<!-- Compiled by tools/compile.mjs from roles/qa-engineer. DO NOT EDIT. | v1.4.0 | entries 15/16 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/qa-engineer. DO NOT EDIT. | v1.6.0 | entries 16/17 | tokenBudget 40 -->
 
 ## Personality
 
@@ -17,9 +17,10 @@ tools: ['read', 'search', 'edit', 'execute', 'atlassian/createJiraIssue', 'atlas
 
 ## Skills
 
-- **React frontend conventions**: For frontend work, read .github/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules.
+- **Python backend conventions**: For Python backend work, read .github/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .github/instructions/sdlc-python.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **React frontend conventions**: For frontend work, read .github/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .github/instructions/sdlc-react.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Retail order management domain**: For order-management work, read .github/skills/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.
-- **Spring Boot backend conventions**: For backend work, read .github/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules.
+- **Spring Boot backend conventions**: For backend work, read .github/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .github/instructions/sdlc-spring-boot.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Test generation**: Cover equivalence classes, boundary values, error paths, and permission cases.
 - **Test strategy**: Choose the lowest test level that proves the behavior. Map each acceptance criterion to at least one test.
 

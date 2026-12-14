@@ -56,7 +56,7 @@
     }
   },
   "mcpTools": {
-    "_comment": "Tool names each MCP server offers, and which roles may call them. UNVERIFIED against live servers: confirm every name with /mcp (Claude Code) or the VS Code server list before relying on it, and correct it here or in integrations.mcp[].tools. A tool is granted only when its option is selected. Only tools listed here are given to agents: no wildcards.",
+    "_comment": "Tool names each MCP server offers, and which roles may call them. UNVERIFIED against live servers (the gitlab, azure-devops and google-drive names were read from the vendors' docs, github and atlassian partly; none was run): confirm every name with /mcp (Claude Code) or the VS Code server list before relying on it, and correct it here or in integrations.mcp[].tools. A tool is granted only when its option is selected. Only tools listed here are given to agents: no wildcards.",
     "github": {
       "verified": false,
       "tools": [
@@ -485,6 +485,328 @@
             "product-manager",
             "qa-engineer",
             "spec"
+          ]
+        }
+      ]
+    },
+    "gitlab": {
+      "verified": false,
+      "note": "Remote server at https://<your-gitlab-host>/api/v4/mcp (HTTP). Sign in with OAuth (the mcp scope) or a fine-grained personal access token with the MCP Execute permission; an admin or top-level group owner must allow MCP first. Tool names are from the GitLab docs and were not run. Not granted on purpose: accept_merge_request (merges), save_merge_request_review (can approve), apply_suggestion, add_commit, delete_pipeline.",
+      "tools": [
+        {
+          "name": "get_merge_request",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "list_merge_requests",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "get_pipeline",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "list_pipelines",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "get_job",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "save_note",
+          "access": "write",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "save_merge_request",
+          "access": "write",
+          "when": [
+            [
+              "host",
+              "gitlab"
+            ]
+          ],
+          "roles": [
+            "devops-engineer"
+          ]
+        }
+      ]
+    },
+    "azure-devops": {
+      "verified": false,
+      "note": "From the Azure DevOps MCP docs; not run. Remote: https://mcp.dev.azure.com/<organization> (Microsoft Entra sign-in). The Microsoft docs say Claude Code should use the local server instead: npx -y @azure-devops/mcp <organization>. Many tools take an action argument. Not granted on purpose: repo_pull_request_write (its actions include vote and complete, which approve and merge), repo_file_write, repo_create_branch, pipelines_write. So a pull request is created with the az CLI or by hand, not through MCP.",
+      "tools": [
+        {
+          "name": "repo_pull_request",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "repo_pull_request_thread",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "repo_repository",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "pipelines_build",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "pipelines_build_log",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "pipelines_run",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "repo_pull_request_thread_write",
+          "access": "write",
+          "when": [
+            [
+              "host",
+              "azure"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        }
+      ]
+    },
+    "google-drive": {
+      "verified": false,
+      "note": "Google's remote Drive MCP server: https://drivemcp.googleapis.com/mcp/v1 (Google OAuth; enable the MCP service in a Google Cloud project and create an OAuth client for an AI agent). Tool names are from Google's reference pages; not run. Google Docs has a separate server (docsmcp.googleapis.com) that is not wired here. Not granted on purpose: share_file, trash_file, copy_file, add_comment_reply, resolve_comment_thread, upload_file_revision, request_access.",
+      "tools": [
+        {
+          "name": "search_files",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "read_file_content",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "get_file_metadata",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "list_recent_files",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "create_file",
+          "access": "write",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "update_file",
+          "access": "write",
+          "when": [
+            [
+              "knowledge",
+              "google-drive"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
           ]
         }
       ]

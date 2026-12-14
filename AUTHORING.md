@@ -25,7 +25,7 @@
 - `requires` lists skills that must exist at `skills/<name>/SKILL.md`. That folder is the single source for skills. Each target's zip copies them to its own skills folder.
 - `tokenBudget` is advisory: the compiler warns if the output has more non-blank lines than this.
 - `subagents` is optional: roles this one may start, for example `["spec", "planner"]`. Use it only on a role that runs as the main agent (a conductor). It cannot name itself, an unknown role or another role that has its own `subagents`. Do not also list an `Agent` tool; the compiler adds it.
-- `model` is optional: sonnet, opus, haiku, fable, or inherit.
+- `model` is optional: sonnet, opus, haiku, fable, or inherit. It only reaches tools whose `target.json` lists `models` for it (Claude). A project can override it per role in `sdlc.config.json` under `models`.
 - Bump `version` when behavior changes.
 
 ## memories.json
@@ -122,5 +122,7 @@ To add a stack or domain, for example `python`:
 3. In each role that should point at it, add a `skill` memory tagged `stack-python` that says to read `{{skills_dir}}/python-backend/SKILL.md`. Do not tag an anti-trait (the compiler aborts).
 4. In `shared/project-instructions.md`, wrap stack-specific lines in `<!-- if:stack-python -->` and `<!-- endif -->` on their own lines.
 5. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`. Tests fail if a skill folder is not in the catalog or a `stack-*`/`domain-*` tag has no module.
+
+Path rules: write `rules/<name>.json` (`name`, `description`, `paths` globs) and `rules/<name>.md`, then list the name under `stacks.<stack>.rules` in `modules.json`. It is built only when that stack is chosen. `target.json` needs `rulesDir`, `rulesExt` and `rulesFormat` (`claude-paths` or `copilot-applyTo`); a tool without them skips the rules with a note. Keep a rule short and put the reasons in the skill.
 
 Core skills (needed by every project) go under `core` in `modules.json`. Do not require a stack or domain skill from a role that must work without it: list it in `requires` only if disabling that module would not break the role, because disabled skills are skipped by the check.

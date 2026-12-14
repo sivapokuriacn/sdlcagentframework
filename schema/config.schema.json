@@ -131,6 +131,19 @@
     },
     "$examples-copy-from-here": {
       "type": "object"
+    },
+    "models": {
+      "type": "object",
+      "description": "Model per role, for tools that support it (Claude). Overrides the role default. Roles not listed keep their default.",
+      "additionalProperties": {
+        "enum": [
+          "sonnet",
+          "opus",
+          "haiku",
+          "fable",
+          "inherit"
+        ]
+      }
     }
   }
 }

@@ -26,6 +26,9 @@ export const CLAUDE_TARGET = {
   commandFormat: 'claude',
   commandArgs: '$ARGUMENTS',
   commandIntro: 'Use the `{{agent}}` agent for this task.',
+  rulesDir: '.claude/rules',
+  rulesExt: '.md',
+  rulesFormat: 'claude-paths',
   hooks: 'claude-settings',
   triggers: 'github-actions',
 };
@@ -113,7 +116,7 @@ const imp = (m) => m.importance ?? 8;
 const byImportanceThenTitle = (a, b) => imp(b) - imp(a) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 const oneLine = (s) => s.trim().replace(/\s*\n\s*/g, ' ');
 const fill = (s, target, vars = {}) => {
-  let out = s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{guide_dir}}', target.guideDir ?? '.sdlc-agents').replaceAll('{{agent_ext}}', target.agentExt);
+  let out = s.replaceAll('{{skills_dir}}', target.skillsDir).replaceAll('{{agents_dir}}', target.agentsDir).replaceAll('{{guide_dir}}', target.guideDir ?? '.sdlc-agents').replaceAll('{{rules_dir}}', target.rulesDir ?? '').replaceAll('{{rules_ext}}', target.rulesExt ?? '').replaceAll('{{agent_ext}}', target.agentExt);
   for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{{${k}}}`, () => v);
   return out;
 };
@@ -234,6 +237,11 @@ export function validateConfig(root, config) {
   for (const [axis, allowed] of Object.entries(opts)) {
     if (!(axis in config)) continue;
     for (const v of [].concat(config[axis])) if (!allowed.includes(v)) errs.push(`${axis}: unknown option "${v}" (have: ${allowed.join(', ')})`);
+  }
+  const aliases = ['sonnet', 'opus', 'haiku', 'fable', 'inherit'];
+  for (const [r, v] of Object.entries(config.models ?? {})) {
+    if (!listRoles(root).includes(r)) errs.push(`models: unknown role "${r}"`);
+    if (!aliases.includes(v)) errs.push(`models.${r}: "${v}" is not one of ${aliases.join(', ')}`);
   }
   errs.push(...validateIntegrations(config.integrations, listRoles(root)));
   return errs;
@@ -423,6 +431,8 @@ export function loadAndCompile(root, name, opts = {}) {
   const dir = join(root, 'roles', name);
   if (!existsSync(dir)) throw new Error(`unknown role "${name}"`);
   const role = readJson(join(dir, 'role.json'));
+  const modelOverride = config.models?.[name]; // sdlc.config.json "models" beats the role default
+  if (modelOverride) role.model = modelOverride;
   const memories = readJson(join(dir, 'memories.json'));
   const errs = [
     ...validateRole(role, s.role).map((e) => `role.json ${e}`),
