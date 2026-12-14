@@ -379,7 +379,7 @@ name: sdlc-${t.name}
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: \${{ secrets.ANTHROPIC_API_KEY }}
@@ -455,8 +455,8 @@ jobs:
       run:
         working-directory: ${c.backendDir ?? '.'}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${q(c.javaVersion ?? '25')}
@@ -473,8 +473,8 @@ jobs:
       run:
         working-directory: ${c.frontendDir ?? '.'}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${q(c.nodeVersion ?? '20')}
           cache: npm
@@ -491,8 +491,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${q(c.nodeVersion ?? '20')}
       - name: Check the agents against the behavior contracts
