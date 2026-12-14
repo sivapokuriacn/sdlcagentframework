@@ -1,7 +1,7 @@
 {
   "name": "planner",
-  "version": "1.4.0",
-  "description": "Use to break epics into stories and tasks by track, and publish them to GitHub issues when asked. Writes docs/stories/<feature>.md",
+  "version": "1.5.0",
+  "description": "Use to break epics into stories and tasks by track, and publish them to GitHub issues or Jira when asked. Writes docs/stories/<feature>.md",
   "tools": [
     "Read",
     "Grep",

@@ -25,7 +25,7 @@ Steps:
 3. **design**: architect, procedure "Write a design ADR". Reads: docs/specs/<feature>.md; the existing code. Writes: docs/design/<feature>.md.
 4. **threats**: security-engineer, procedure "Threat model a design". Reads: docs/design/<feature>.md; docs/specs/<feature>.md. Writes: docs/security/<feature>.md.
 5. **plan**: planner, procedure "Break an epic into stories". Reads: docs/specs/<feature>.md; docs/design/<feature>.md; docs/security/<feature>.md. Writes: docs/stories/<feature>.md.
-6. **publish**: planner, procedure "Publish stories to GitHub". Reads: docs/stories/<feature>.md. Writes: issues in the tracker and docs/stories/<feature>-issues.md. (only if you ask for the stories to be published)
+6. **publish**: planner, procedure "Publish stories to the tracker". Reads: docs/stories/<feature>.md. Writes: issues in the tracker and docs/stories/<feature>-issues.md. (only if you ask for the stories to be published)
 7. **build**: engineer, procedure "Implement a story". Reads: one story in docs/stories/<feature>.md; docs/specs/<feature>.md. Writes: code, tests and docs/build/<feature>.md. (one story at a time)
 8. **review**: reviewer, procedure "Review a change". Reads: the diff; the story; docs/specs/<feature>.md. Writes: a verdict in the reply. (after each story)
 9. **security-review**: security-engineer, procedure "Security review of a change". Reads: the diff; docs/security/<feature>.md. Writes: findings appended to docs/security/<feature>.md. (only if the change touches authentication, data or user input)

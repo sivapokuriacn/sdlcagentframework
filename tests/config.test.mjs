@@ -165,3 +165,15 @@ test('every connector in the catalog belongs to a real option', () => {
     for (const o of Object.keys(opts)) assert.ok(cat.options[axis].includes(o), `connectors.${axis}.${o} is not an option`);
   }
 });
+
+test('tracker choice decides which publish procedure the planner gets; the workflow step works for each', () => {
+  const planner = (cfg) => files(cfg).get('.claude/agents/planner.md').toString();
+  const both = planner({ ...base, tracker: ['github', 'jira'] });
+  assert.ok(both.includes('**Publish stories to GitHub issues**') && both.includes('**Publish stories to Jira**'));
+  const jira = planner({ ...base, tracker: ['jira'] });
+  assert.ok(jira.includes('**Publish stories to Jira**') && !jira.includes('Publish stories to GitHub issues') && !jira.includes('ask which repository and which project number'));
+  const gh = planner({ ...base, tracker: ['github'] });
+  assert.ok(gh.includes('Publish stories to GitHub issues') && !gh.includes('Publish stories to Jira'));
+  for (const t of [['jira'], ['github'], []]) assert.ok(planner({ ...base, tracker: t }).includes('**Publish stories to the tracker**'));
+  assert.match(jira, /mcp__atlassian__createJiraIssue/);
+});

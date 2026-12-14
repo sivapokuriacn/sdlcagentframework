@@ -318,7 +318,7 @@ test('connect.mjs warns about example.com URLs copied from the examples, and ign
   const dir = install(build('claude', config));
   const f = readJ(dir, PF('.claude/sdlc'));
   assert.ok('$examples-copy-from-here' in f && !('$integrationExamples' in f));
-  f.integrations.mcp.push(examples.mcp[0]);
+  f.integrations.mcp.push({ ...examples.mcp[0], url: 'https://mcp.example.com/atlassian' });
   writeFileSync(join(dir, PF('.claude/sdlc')), JSON.stringify(f));
   const r = connect(dir, '.claude/sdlc');
   assert.equal(r.status, 0);

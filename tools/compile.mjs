@@ -278,7 +278,7 @@ export function connectorGrants(root, config) {
   return mcpGrants(loadCatalog(root).mcpTools, config, config.integrations);
 }
 
-// What the config switches on and off. Memory tags are "stack-<name>" and "domain-<name>".
+// What the config switches on and off. Memory tags are "stack-<name>", "domain-<name>" and "tracker-<name>".
 export function resolveModules(root, config) {
   const cat = loadCatalog(root);
   const enabled = new Map(Object.entries(cat.core?.skills ?? {}));
@@ -294,8 +294,11 @@ export function resolveModules(root, config) {
       }
     }
   }
+  // Tracker procedures are tagged "tracker-<name>". They drop out when the config names a tracker list without that one.
+  const trackers = cat.options?.tracker ?? [];
+  if ((config.tracker ?? []).length) for (const t of trackers) if (!config.tracker.includes(t)) excludeTags.push(`tracker-${t}`);
   const disabled = new Set([...off].filter((s) => !enabled.has(s)));
-  const allTags = [['domains', 'domain'], ['stacks', 'stack']].flatMap(([k, p]) => Object.keys(cat[k] ?? {}).map((n) => `${p}-${n}`));
+  const allTags = [['domains', 'domain'], ['stacks', 'stack']].flatMap(([k, p]) => Object.keys(cat[k] ?? {}).map((n) => `${p}-${n}`)).concat(trackers.map((t) => `tracker-${t}`));
   return { enabled, disabled, excludeTags, allTags };
 }
 

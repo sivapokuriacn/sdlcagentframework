@@ -69,7 +69,7 @@
     {
       "id": "publish",
       "agent": "planner",
-      "procedure": "Publish stories to GitHub",
+      "procedure": "Publish stories to the tracker",
       "reads": [
         "docs/stories/{slug}.md"
       ],

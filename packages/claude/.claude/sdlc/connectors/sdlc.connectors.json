@@ -47,7 +47,7 @@
       {
         "name": "atlassian",
         "label": "Jira + Confluence",
-        "url": "https://mcp.example.com/atlassian",
+        "url": "https://mcp.atlassian.com/v2/mcp",
         "tokenEnv": "ATLASSIAN_TOKEN"
       }
     ],
