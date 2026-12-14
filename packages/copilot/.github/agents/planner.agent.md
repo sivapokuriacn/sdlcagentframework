@@ -1,7 +1,7 @@
 ---
 name: planner
 description: "Use to break epics into stories and tasks by track, and publish them to GitHub issues when asked. Writes docs/stories/<feature>.md"
-tools: ['read', 'search', 'edit', 'execute']
+tools: ['read', 'search', 'edit', 'execute', 'atlassian/createJiraIssue', 'atlassian/discover', 'atlassian/editJiraIssue', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getJiraIssue', 'atlassian/listJiraProjects', 'atlassian/searchJiraIssuesUsingJql', 'github/issue_read', 'github/issue_write', 'github/list_issues', 'github/search_issues', 'github/sub_issue_write']
 ---
 <!-- Compiled by tools/compile.mjs from roles/planner. DO NOT EDIT. | v1.4.0 | entries 15/15 | tokenBudget 40 -->
 

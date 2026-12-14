@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateIntegrations, integrationWarnings, optionConnectors } from './integrations.mjs';
+import { validateIntegrations, integrationWarnings, optionConnectors, mcpGrants, mergeMcp } from './integrations.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_MIN_IMPORTANCE = 7;
@@ -128,8 +128,8 @@ export function mapTool(tool, target) {
   throw new Error(`target "${target.name}" has no mapping for tool "${tool}"`);
 }
 
-const toolsLine = (role, target) => {
-  const mapped = [...new Set(role.tools.map((t) => mapTool(t, target)))];
+const toolsLine = (role, target, extraTools = []) => {
+  const mapped = [...new Set([...role.tools, ...extraTools].map((t) => mapTool(t, target)))];
   if (role.subagents?.length) {
     // The agent may start only the subagents it names. Claude: Agent(a, b). Copilot: the agent tool plus an agents list.
     if (target.subagents === 'agent-tool') mapped.push(`Agent(${role.subagents.join(', ')})`);
@@ -142,7 +142,7 @@ const toolsLine = (role, target) => {
 // Claude aliases only apply to the claude target. Others set target.models to translate, or get no model line.
 const modelFor = (role, target) => (target.models ? target.models[role.model] : role.model);
 
-export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE, target = CLAUDE_TARGET, excludeTags = [], vars = {} } = {}) {
+export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IMPORTANCE, target = CLAUDE_TARGET, excludeTags = [], vars = {}, extraTools = [] } = {}) {
   const all = memoriesFile.memories.filter((m) => {
     const hit = (m.tags ?? []).some((t) => excludeTags.includes(t));
     if (hit && m.type === 'anti-trait') throw new Error(`anti-trait "${m.title}" is tagged for exclusion; aborting`);
@@ -164,7 +164,7 @@ export function compileRole(role, memoriesFile, { minImportance = DEFAULT_MIN_IM
     '---',
     `name: ${role.name}`,
     `description: ${JSON.stringify(role.description)}`,
-    toolsLine(role, target),
+    toolsLine(role, target, extraTools),
     ...(role.subagents?.length && target.subagents === 'agents-property' ? [`agents: [${role.subagents.map((n) => `'${n}'`).join(', ')}]`] : []),
     ...(modelFor(role, target) ? [`model: ${modelFor(role, target)}`] : []),
     '---',
@@ -235,7 +235,7 @@ export function validateConfig(root, config) {
     if (!(axis in config)) continue;
     for (const v of [].concat(config[axis])) if (!allowed.includes(v)) errs.push(`${axis}: unknown option "${v}" (have: ${allowed.join(', ')})`);
   }
-  errs.push(...validateIntegrations(config.integrations));
+  errs.push(...validateIntegrations(config.integrations, listRoles(root)));
   return errs;
 }
 
@@ -251,6 +251,10 @@ export function configWarnings(root, config) {
   const idle = Object.keys(cat.options ?? {}).filter((a) => !wired.includes(a) && !(cat.connectorOnly ?? []).includes(a) && a in config && config[a].length > 0);
   if (connOnly.length) out.push(`connector config only, no agents or docs yet: ${connOnly.join(', ')}`);
   if (idle.length) out.push(`recorded in the manifest but not built yet: ${idle.join(', ')}`);
+  const grants = connectorGrants(root, config);
+  const servers = mergeMcp(selectedConnectors(root, config), config.integrations);
+  const none = servers.filter((s) => !s.command && !grants.perServer.has(s.server)).map((s) => s.server);
+  if (none.length) out.push(`no tools are listed for the MCP server(s) ${none.join(', ')}, so no agent can call them yet: list the tools under integrations.mcp[].tools`);
   out.push(...integrationWarnings(config, listTargets(root).filter((n) => config.tools.includes(n)).map((n) => loadTarget(root, n))));
   return out;
 }
@@ -267,6 +271,11 @@ export function loadConfig(root) {
 // One entry per MCP server the chosen options need, for example jira and confluence share "atlassian".
 export function selectedConnectors(root, config) {
   return optionConnectors(loadCatalog(root).connectors, config);
+}
+
+// The MCP tools each role may call, from the catalog (modules.json mcpTools) and config.integrations.
+export function connectorGrants(root, config) {
+  return mcpGrants(loadCatalog(root).mcpTools, config, config.integrations);
 }
 
 // What the config switches on and off. Memory tags are "stack-<name>" and "domain-<name>".

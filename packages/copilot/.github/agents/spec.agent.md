@@ -1,7 +1,7 @@
 ---
 name: spec
 description: "Use to write and review specs and gap-analyze them against requirements. Produces docs/specs/<feature>.md."
-tools: ['read', 'search', 'edit']
+tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassian/createJiraIssue', 'atlassian/discover', 'atlassian/editJiraIssue', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getConfluenceContent', 'atlassian/getJiraIssue', 'atlassian/listConfluenceContent', 'atlassian/listJiraProjects', 'atlassian/searchConfluence', 'atlassian/searchJiraIssuesUsingJql', 'atlassian/updateConfluenceContent', 'github/issue_read', 'github/issue_write', 'github/list_issues', 'github/search_issues', 'github/sub_issue_write']
 ---
 <!-- Compiled by tools/compile.mjs from roles/spec. DO NOT EDIT. | v1.3.0 | entries 11/11 | tokenBudget 40 -->
 

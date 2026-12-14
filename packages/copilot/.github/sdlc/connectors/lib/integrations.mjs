@@ -19,7 +19,7 @@ export const HOOK_ACTIONS = {
 
 const str = (v) => typeof v === 'string' && v.length > 0;
 
-export function validateIntegrations(integrations) {
+export function validateIntegrations(integrations, knownRoles) {
   const errs = [];
   if (integrations === undefined) return errs;
   const known = new Set(INTEGRATION_TYPES);
@@ -40,8 +40,17 @@ export function validateIntegrations(integrations) {
 
   (integrations.mcp ?? []).forEach((m, i) => {
     const at = `integrations.mcp[${i}]`;
-    allowed(m, ['name', 'label', 'url', 'tokenEnv', 'command', 'args', 'envVars'], at);
+    allowed(m, ['name', 'label', 'url', 'tokenEnv', 'command', 'args', 'envVars', 'access', 'tools'], at);
     claim('mcp', m.name, at);
+    if (m.access !== undefined && !['read', 'readwrite'].includes(m.access)) errs.push(`${at}.access: "read" keeps agents to read-only tools, "readwrite" (the default) also grants write tools`);
+    (m.tools ?? []).forEach((t, j) => {
+      const tat = `${at}.tools[${j}]`;
+      allowed(t, ['name', 'access', 'roles'], tat);
+      if (!str(t.name) || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(t.name)) errs.push(`${tat}.name: the exact tool name the server offers, such as getJiraIssue`);
+      if (!['read', 'write'].includes(t.access)) errs.push(`${tat}.access: "read" or "write"`);
+      if (!Array.isArray(t.roles) || t.roles.length === 0) errs.push(`${tat}.roles: the agents that may call it, for example ["planner"]`);
+      for (const r of t.roles ?? []) if (knownRoles && !knownRoles.includes(r)) errs.push(`${tat}.roles: "${r}" is not a role (have: ${knownRoles.join(', ')})`);
+    });
     if (m.command !== undefined) {
       if (!str(m.command) || /[\s;&|`$<>]/.test(m.command)) errs.push(`${at}.command: a single program name such as npx, with arguments in "args"`);
       if (m.args !== undefined && (!Array.isArray(m.args) || m.args.some((a) => typeof a !== 'string'))) errs.push(`${at}.args: must be a list of strings`);
@@ -400,7 +409,7 @@ ${steps([
 
 // ---------- the guide ----------
 
-export function connectorsDoc({ servers, rest, hooks, triggers, guideDir, target }) {
+export function connectorsDoc({ servers, rest, hooks, triggers, guideDir, target, grants }) {
   const L = ['# Connectors', '',
     'Generated from `integrations` and the option lists in `sdlc.config.json`. Agents use these in the way shown here. Secrets are never stored in a file: each connector names the environment variable that holds its token.', ''];
   L.push('## Change a connector', '',
@@ -413,6 +422,15 @@ export function connectorsDoc({ servers, rest, hooks, triggers, guideDir, target
     for (const s of servers) L.push(`| ${s.server} | ${s.labels.join(' + ') || 'integration'}${s.rag ? ' (search)' : ''} | ${s.command ? `${s.command} ${(s.args ?? []).join(' ')}`.trim() : s.url ?? 'TBD'} | ${s.command ? (s.envVars ?? []).join(', ') || 'none' : s.tokenEnv ? `env ${s.tokenEnv}` : 'TBD'} |`);
     L.push('', `Setup: run \`/sdlc-connect\`. Config file: \`${target.mcpExample?.path ?? 'not generated for this tool'}\`.`);
   } else L.push('None selected.');
+  L.push('', '## Which agents can call which MCP tools', '');
+  const roles = [...(grants?.byRole ?? new Map()).entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (roles.length) {
+    const access = new Map();
+    for (const [server, list] of grants.perServer) for (const t of list) access.set(`mcp__${server}__${t.name}`, t.access);
+    L.push('| Agent | Tools (write tools in bold) |', '|---|---|');
+    for (const [role, names] of roles) L.push(`| ${role} | ${names.map((n) => (access.get(n) === 'write' ? `**${toolName(n, target)}**` : toolName(n, target))).join(', ')} |`);
+    L.push('', 'These names are added to each agent\'s `tools` line when you run `connect.mjs`. Agents must show what they will write and wait for your approval first. To change who gets what, list the tools under `integrations.mcp[].tools` with their `roles`, or set `"access": "read"` on a server to remove its write tools. Tool names are unverified: check them in `/mcp` or the VS Code server list.');
+  } else L.push('No agent was given an MCP tool. Add the tools a server offers under `integrations.mcp[].tools`, each with the `roles` that may call it.');
   L.push('', '## REST and search APIs', '');
   if (rest.length) {
     for (const c of rest) {
@@ -451,7 +469,7 @@ export function optionConnectors(catalog, selections) {
 // Everything the integrations produce. files are framework files (scripts, hook programs, the guide). starter holds
 // files that belong to the project and are copied only when missing: MCP config, settings.json, trigger workflows.
 // Paths in starter are relative to the project root. Pure: the same input gives the same output.
-export function integrationFiles({ optionConns, integrations = {}, target, workflowNames }) {
+export function integrationFiles({ optionConns, integrations = {}, target, workflowNames, grants }) {
   const dir = target.guideDir ?? '.sdlc-agents';
   const files = new Map();
   const starter = new Map();
@@ -474,7 +492,7 @@ export function integrationFiles({ optionConns, integrations = {}, target, workf
     if (t.workflow && workflowNames && !workflowNames.includes(t.workflow)) throw new Error(`integrations.triggers "${t.name}": workflow "${t.workflow}" is not in scenarios`);
     starter.set(`.github/workflows/sdlc-${t.name}.yml`, triggerWorkflow(t, dir));
   }
-  files.set(`${dir}/connectors/CONNECTORS.md`, connectorsDoc({ servers, rest, hooks, triggers, guideDir: dir, target }));
+  files.set(`${dir}/connectors/CONNECTORS.md`, connectorsDoc({ servers, rest, hooks, triggers, guideDir: dir, target, grants }));
   return { files, starter, allow, servers, rest, hooks, triggers };
 }
 
@@ -510,4 +528,81 @@ export function mergeHookSettings(existing, generated, guideDir) {
     }
   }
   return out;
+}
+
+// ---------- which agents may call which MCP tools ----------
+
+export const RAG_ROLES = ['product-manager', 'spec', 'architect', 'engineer'];
+
+// catalog is modules.json "mcpTools": { server: { tools: [{ name, access, when: [[axis, option], ...], roles }] } }.
+// A catalog tool is granted when one of its options is selected. integrations.mcp[].tools and a rag entry via mcp add
+// to it. integrations.mcp[].access = "read" drops every write tool for that server. Returns Claude-style names
+// (mcp__server__tool) per role, sorted, and the tools per server for the guide.
+export function mcpGrants(catalog = {}, selections = {}, integrations = {}) {
+  const byRole = new Map();
+  const perServer = new Map();
+  const readOnly = new Set((integrations.mcp ?? []).filter((m) => m.access === 'read').map((m) => m.name));
+  const add = (server, t) => {
+    if (t.access === 'write' && readOnly.has(server)) return;
+    const list = perServer.get(server) ?? [];
+    if (!list.some((x) => x.name === t.name)) list.push({ name: t.name, access: t.access, roles: [...t.roles] });
+    perServer.set(server, list);
+    for (const r of t.roles) {
+      const set = byRole.get(r) ?? new Set();
+      set.add(`mcp__${server}__${t.name}`);
+      byRole.set(r, set);
+    }
+  };
+  for (const [server, def] of Object.entries(catalog)) {
+    if (server.startsWith('_')) continue;
+    for (const t of def.tools ?? []) if ((t.when ?? []).some(([axis, opt]) => (selections[axis] ?? []).includes(opt))) add(server, t);
+  }
+  for (const m of integrations.mcp ?? []) for (const t of m.tools ?? []) add(m.name, t);
+  for (const r of (integrations.rag ?? []).filter((x) => x.via === 'mcp')) add(r.name, { name: r.tool, access: 'read', roles: RAG_ROLES });
+  const out = new Map();
+  for (const [r, set] of byRole) out.set(r, [...set].sort());
+  return { byRole: out, perServer };
+}
+
+// The server names this framework may add tools for, so a re-run replaces its own grants and keeps any other tool.
+export function managedServers(catalog = {}, integrations = {}, optionConns = []) {
+  const s = new Set(Object.keys(catalog).filter((k) => !k.startsWith('_')));
+  for (const m of integrations.mcp ?? []) s.add(m.name);
+  for (const r of (integrations.rag ?? []).filter((x) => x.via === 'mcp')) s.add(r.name);
+  for (const c of optionConns) s.add(c.server);
+  return s;
+}
+
+// mcp__server__tool for Claude, server/tool where the target says so.
+export function toolName(name, target) {
+  const m = /^mcp__([A-Za-z0-9_-]+?)__([A-Za-z0-9_-]+)$/.exec(name);
+  return m && target.mcpFormat === 'server/tool' ? `${m[1]}/${m[2]}` : name;
+}
+
+const splitTools = (v) => {
+  const out = [];
+  let depth = 0, cur = '';
+  for (const ch of v) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+};
+
+// Set the MCP tools on an agent file's "tools:" line. Tools of managed servers are replaced by grants, every other
+// tool stays. The grants go before Agent(...) or agent, like the build puts them. Returns the new text.
+export function patchToolsLine(text, grants, managed, target) {
+  const m = /^tools: (.*)$/m.exec(text);
+  if (!m) return text;
+  const array = m[1].startsWith('[');
+  const items = array ? [...m[1].matchAll(/'([^']*)'/g)].map((x) => x[1]) : splitTools(m[1]);
+  const isManaged = (i) => [...managed].some((s) => i.startsWith(`mcp__${s}__`) || i.startsWith(`${s}/`));
+  const kept = items.filter((i) => !isManaged(i));
+  const add = grants.map((g) => toolName(g, target));
+  const at = kept.findIndex((i) => i.startsWith('Agent(') || i === 'agent');
+  const next = at < 0 ? [...kept, ...add] : [...kept.slice(0, at), ...add, ...kept.slice(at)];
+  const line = array ? `tools: [${next.map((i) => `'${i}'`).join(', ')}]` : `tools: ${next.join(', ')}`;
+  return text.slice(0, m.index) + line + text.slice(m.index + m[0].length);
 }

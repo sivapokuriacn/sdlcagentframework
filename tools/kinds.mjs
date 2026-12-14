@@ -5,7 +5,7 @@
 // Handlers receive ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes }.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, loadCatalog, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
+import { listRoles, listTargets, loadAndCompile, connectorGrants, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, loadCatalog, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
 import { walk } from './fsutil.mjs';
 import { integrationFiles, mergeMcp } from './integrations.mjs';
 
@@ -14,8 +14,9 @@ const text = (p) => readFileSync(p, 'utf8');
 const agents = {
   name: 'agents',
   build({ root, target, config, files }) {
+    const grants = connectorGrants(root, config).byRole; // MCP tools each role may call, from the config
     for (const role of listRoles(root)) {
-      const r = loadAndCompile(root, role, { target, config });
+      const r = loadAndCompile(root, role, { target, config, extraTools: grants.get(role) ?? [] });
       files.set(posix.join(target.agentsDir, `${role}${target.agentExt}`), Buffer.from(r.content));
     }
   },
@@ -177,7 +178,7 @@ const integrations = {
   build({ root, target, config, files, STARTER, notes }) {
     const dir = guideDir(target);
     const workflowNames = loadWorkflows(root, config).map((w) => w.name);
-    const r = integrationFiles({ optionConns: selectedConnectors(root, config), integrations: config.integrations ?? {}, target, workflowNames });
+    const r = integrationFiles({ optionConns: selectedConnectors(root, config), integrations: config.integrations ?? {}, target, workflowNames, grants: connectorGrants(root, config) });
     for (const [rel, c] of r.files) files.set(rel, Buffer.from(c));
     for (const [rel, c] of r.starter) files.set(posix.join(STARTER, rel), Buffer.from(c));
 
@@ -201,8 +202,11 @@ const integrations = {
     files.set(`${dir}/connectors/connect.mjs`, readFileSync(join(root, 'tools', 'connect-cli.mjs')));
     files.set(`${dir}/connectors/lib/integrations.mjs`, readFileSync(join(root, 'tools', 'integrations.mjs')));
     files.set(`${dir}/connectors/connect.config.json`, Buffer.from(JSON.stringify({
-      target: { name: target.name, guideDir: dir, mcpExample: target.mcpExample ?? null, hooks: target.hooks ?? null, triggers: target.triggers ?? null },
+      target: { name: target.name, guideDir: dir, mcpExample: target.mcpExample ?? null, hooks: target.hooks ?? null, triggers: target.triggers ?? null, mcpFormat: target.mcpFormat ?? null },
       connectors: loadCatalog(root).connectors ?? {},
+      mcpTools: loadCatalog(root).mcpTools ?? {},
+      roles: listRoles(root),
+      agents: { dir: target.agentsDir, ext: target.agentExt, toolsFormat: target.toolsFormat, mcpFormat: target.mcpFormat ?? null },
       options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, loadCatalog(root).options?.[a] ?? []])),
       workflows: workflowNames,
     }, null, 2) + '\n'));

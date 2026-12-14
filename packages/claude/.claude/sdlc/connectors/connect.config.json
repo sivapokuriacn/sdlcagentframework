@@ -8,7 +8,8 @@
       "auth": "env"
     },
     "hooks": "claude-settings",
-    "triggers": "github-actions"
+    "triggers": "github-actions",
+    "mcpFormat": null
   },
   "connectors": {
     "knowledge": {
@@ -53,6 +54,460 @@
         "label": "Azure DevOps"
       }
     }
+  },
+  "mcpTools": {
+    "_comment": "Tool names each MCP server offers, and which roles may call them. UNVERIFIED against live servers: confirm every name with /mcp (Claude Code) or the VS Code server list before relying on it, and correct it here or in integrations.mcp[].tools. A tool is granted only when its option is selected. Only tools listed here are given to agents: no wildcards.",
+    "github": {
+      "verified": false,
+      "tools": [
+        {
+          "name": "issue_read",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "github"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "list_issues",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "github"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "search_issues",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "github"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "issue_write",
+          "access": "write",
+          "when": [
+            [
+              "tracker",
+              "github"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "sub_issue_write",
+          "access": "write",
+          "when": [
+            [
+              "tracker",
+              "github"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "pull_request_read",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "list_pull_requests",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "actions_list",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "actions_get",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "get_job_logs",
+          "access": "read",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "add_issue_comment",
+          "access": "write",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "reviewer",
+            "devops-engineer",
+            "security-engineer"
+          ]
+        },
+        {
+          "name": "create_pull_request",
+          "access": "write",
+          "when": [
+            [
+              "host",
+              "github"
+            ]
+          ],
+          "roles": [
+            "devops-engineer"
+          ]
+        }
+      ]
+    },
+    "atlassian": {
+      "verified": false,
+      "tools": [
+        {
+          "name": "searchConfluence",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "getConfluenceContent",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "listConfluenceContent",
+          "access": "read",
+          "when": [
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "createConfluenceContent",
+          "access": "write",
+          "when": [
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "updateConfluenceContent",
+          "access": "write",
+          "when": [
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "spec",
+            "architect",
+            "devops-engineer"
+          ]
+        },
+        {
+          "name": "searchJiraIssuesUsingJql",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "getJiraIssue",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "listJiraProjects",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "createJiraIssue",
+          "access": "write",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "editJiraIssue",
+          "access": "write",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ]
+          ],
+          "roles": [
+            "product-manager",
+            "planner",
+            "spec",
+            "qa-engineer",
+            "engineer"
+          ]
+        },
+        {
+          "name": "discover",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ],
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "architect",
+            "devops-engineer",
+            "engineer",
+            "planner",
+            "product-manager",
+            "qa-engineer",
+            "spec"
+          ]
+        },
+        {
+          "name": "executeRead",
+          "access": "read",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ],
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "architect",
+            "devops-engineer",
+            "engineer",
+            "planner",
+            "product-manager",
+            "qa-engineer",
+            "spec"
+          ]
+        },
+        {
+          "name": "executeWrite",
+          "access": "write",
+          "when": [
+            [
+              "tracker",
+              "jira"
+            ],
+            [
+              "knowledge",
+              "confluence"
+            ]
+          ],
+          "roles": [
+            "architect",
+            "devops-engineer",
+            "engineer",
+            "planner",
+            "product-manager",
+            "qa-engineer",
+            "spec"
+          ]
+        }
+      ]
+    }
+  },
+  "roles": [
+    "architect",
+    "devops-engineer",
+    "engineer",
+    "planner",
+    "product-manager",
+    "qa-engineer",
+    "reviewer",
+    "sdlc-lead",
+    "sdlc-router",
+    "security-engineer",
+    "spec"
+  ],
+  "agents": {
+    "dir": ".claude/agents",
+    "ext": ".md",
+    "toolsFormat": "csv",
+    "mcpFormat": null
   },
   "options": {
     "knowledge": [

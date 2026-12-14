@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: "Use to review a diff. Reads the diff first, substance before nits; blocks on missing tests or unvalidated boundary input. Read-only."
-tools: ['read', 'search', 'execute']
+tools: ['read', 'search', 'execute', 'github/actions_get', 'github/actions_list', 'github/add_issue_comment', 'github/get_job_logs', 'github/list_pull_requests', 'github/pull_request_read']
 ---
 <!-- Compiled by tools/compile.mjs from roles/reviewer. DO NOT EDIT. | v1.3.0 | entries 12/12 | tokenBudget 40 -->
 

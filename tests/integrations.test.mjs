@@ -344,3 +344,119 @@ test('connect.mjs says where the file comes from when it is missing', () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /ships with the package at \.claude\/sdlc\/connectors\/sdlc\.connectors\.json/);
 });
+
+// ---------- which agents may call which MCP tools ----------
+
+import { connectorGrants } from '../tools/compile.mjs';
+const toolsOf = (files, path) => /^tools: (.*)$/m.exec(files.get(path).toString())[1];
+const claudeTools = (files, role) => toolsOf(files, `.claude/agents/${role}.md`).split(', ');
+const none = { ...config, tracker: [], knowledge: [], host: [] };
+
+test('grants: each agent gets the tools of the connectors that were selected, read and write', () => {
+  const g = connectorGrants(root, config).byRole;
+  const has = (role, t) => assert.ok((g.get(role) ?? []).includes(t), `${role} should have ${t}`);
+  const lacks = (role, t) => assert.ok(!(g.get(role) ?? []).includes(t), `${role} should not have ${t}`);
+  has('planner', 'mcp__github__issue_write'); has('planner', 'mcp__atlassian__createJiraIssue'); has('planner', 'mcp__atlassian__getJiraIssue');
+  has('spec', 'mcp__atlassian__searchConfluence'); has('spec', 'mcp__atlassian__createConfluenceContent'); has('spec', 'mcp__github__issue_read');
+  has('product-manager', 'mcp__atlassian__updateConfluenceContent');
+  has('architect', 'mcp__atlassian__getConfluenceContent'); lacks('architect', 'mcp__atlassian__getJiraIssue');
+  has('qa-engineer', 'mcp__atlassian__getJiraIssue'); lacks('qa-engineer', 'mcp__atlassian__getConfluenceContent');
+  has('reviewer', 'mcp__github__pull_request_read'); has('reviewer', 'mcp__github__add_issue_comment'); lacks('reviewer', 'mcp__github__issue_write');
+  has('devops-engineer', 'mcp__github__create_pull_request'); lacks('reviewer', 'mcp__github__create_pull_request');
+  has('security-engineer', 'mcp__github__pull_request_read');
+  // merging, approving, deleting and pushing files are not granted to anyone
+  for (const [role, list] of g) for (const t of list) assert.ok(!/merge_pull_request|pull_request_review_write|delete_file|push_files|actions_run_trigger|delete/i.test(t), `${role}: ${t}`);
+  // the conductor and the router call no connector
+  assert.ok(!g.has('sdlc-lead') && !g.has('sdlc-router'));
+});
+
+test('grants: the build writes the exact names into each agent, in each tool\'s format', () => {
+  const c = build('claude', config);
+  assert.ok(claudeTools(c, 'planner').includes('mcp__github__issue_write'));
+  assert.deepEqual(claudeTools(c, 'planner').slice(0, 5), ['Read', 'Grep', 'Glob', 'Write', 'Bash']);
+  assert.equal(toolsOf(c, '.claude/agents/sdlc-router.md'), 'Read, Grep, Glob');
+  assert.ok(!/\*/.test(toolsOf(c, '.claude/agents/planner.md')), 'no wildcard');
+  const co = build('copilot', config);
+  assert.match(toolsOf(co, '.github/agents/planner.agent.md'), /'github\/issue_write'/);
+  assert.match(toolsOf(co, '.github/agents/sdlc-lead.agent.md'), /^\['read', 'search', 'agent'\]$/);
+});
+
+test('grants: a connector that is not selected gives no agent its tools', () => {
+  const c = build('claude', none);
+  for (const r of ['planner', 'spec', 'reviewer', 'architect']) assert.ok(!claudeTools(c, r).some((t) => t.startsWith('mcp__')), r);
+  const jiraOnly = connectorGrants(root, { ...none, tracker: ['jira'] }).byRole;
+  assert.ok(jiraOnly.get('planner').every((t) => t.startsWith('mcp__atlassian__')));
+  assert.ok(!jiraOnly.get('spec').some((t) => /Confluence/.test(t)));
+  assert.ok(!jiraOnly.has('reviewer'));
+});
+
+test('grants: access "read" removes the write tools, and integrations.mcp[].tools adds tools for a role', () => {
+  const readOnly = connectorGrants(root, { ...config, integrations: { ...config.integrations, mcp: [{ name: 'github', access: 'read' }] } }).byRole;
+  assert.ok(readOnly.get('planner').includes('mcp__github__issue_read') && !readOnly.get('planner').includes('mcp__github__issue_write'));
+  assert.ok(readOnly.get('planner').includes('mcp__atlassian__createJiraIssue'), 'only the named server is limited');
+  const extra = { ...config, integrations: { ...config.integrations, mcp: [{ name: 'sharepoint', url: 'https://sp.mycompany.com/mcp', tokenEnv: 'SP_TOKEN', tools: [{ name: 'search_files', access: 'read', roles: ['spec'] }, { name: 'upload_file', access: 'write', roles: ['architect'] }] }] } };
+  const g = connectorGrants(root, extra).byRole;
+  assert.ok(g.get('spec').includes('mcp__sharepoint__search_files') && g.get('architect').includes('mcp__sharepoint__upload_file'));
+  assert.ok(!g.get('planner').includes('mcp__sharepoint__search_files'));
+  const bad = validateIntegrations({ mcp: [{ name: 's', tools: [{ name: 'x', access: 'admin', roles: ['wizard'] }] }] }, ['spec']);
+  assert.match(bad.join('\n'), /"read" or "write"/);
+  assert.match(bad.join('\n'), /"wizard" is not a role/);
+  assert.match(validateIntegrations({ mcp: [{ name: 's', access: 'all' }] }).join('\n'), /readwrite/);
+});
+
+test('grants: a rag server over mcp is read-only for the knowledge roles', () => {
+  const g = connectorGrants(root, full).byRole;
+  for (const r of ['product-manager', 'spec', 'architect', 'engineer']) assert.ok(g.get(r).includes('mcp__wiki-search__search'), r);
+  assert.ok(!g.get('reviewer')?.includes('mcp__wiki-search__search'));
+});
+
+test('the guide lists which agent can call which tool, write tools in bold', () => {
+  const guide = build('claude', config).get('.claude/sdlc/connectors/CONNECTORS.md').toString();
+  assert.match(guide, /\| planner \| .*\*\*mcp__github__issue_write\*\*/);
+  assert.match(guide, /\| reviewer \| .*mcp__github__pull_request_read/);
+  assert.ok(!/\| sdlc-router \|/.test(guide));
+  assert.match(build('claude', none).get('.claude/sdlc/connectors/CONNECTORS.md').toString(), /No agent was given an MCP tool/);
+  assert.match(build('copilot', config).get('.github/sdlc/connectors/CONNECTORS.md').toString(), /\*\*github\/issue_write\*\*/);
+});
+
+test('connect.mjs changes the agents in a project: it adds the tools, keeps any other tool, and removes its own when an option is dropped', () => {
+  const dir = install(build('claude', config));
+  const agent = join(dir, '.claude/agents/planner.md');
+  const before = readFileSync(agent, 'utf8');
+  // the project added its own tool to the planner, and one of another server
+  writeFileSync(agent, before.replace(/^tools: (.*)$/m, 'tools: $1, WebFetch, mcp__mine__lookup'));
+  const f = readJ(dir, PF('.claude/sdlc'));
+  f.options = { tracker: ['jira'], knowledge: [], host: [] };
+  writeFileSync(join(dir, PF('.claude/sdlc')), JSON.stringify(f));
+  const r = connect(dir, '.claude/sdlc');
+  assert.equal(r.status, 0, r.stderr);
+  const t = /^tools: (.*)$/m.exec(readFileSync(agent, 'utf8'))[1].split(', ');
+  assert.ok(t.includes('WebFetch') && t.includes('mcp__mine__lookup'), 'the project\'s own tools stay');
+  assert.ok(t.includes('mcp__atlassian__createJiraIssue') && !t.includes('mcp__github__issue_write'), 'github was dropped, jira kept');
+  assert.ok(!t.includes('mcp__atlassian__searchConfluence'), 'confluence tools are not for the planner');
+  assert.match(r.stdout, /updated\s+\.claude\/agents\/planner\.md/);
+  // running again changes nothing, and --dry-run reports without writing
+  const snap = tree(dir);
+  assert.equal(connect(dir, '.claude/sdlc').status, 0);
+  assert.deepEqual(tree(dir), snap);
+  f.options = { tracker: [], knowledge: [], host: [] };
+  writeFileSync(join(dir, PF('.claude/sdlc')), JSON.stringify(f));
+  const dry = connect(dir, '.claude/sdlc', ['--dry-run']);
+  assert.match(dry.stdout, /would update\s+\.claude\/agents\/planner\.md/);
+  assert.equal(readFileSync(agent, 'utf8'), snap['.claude/agents/planner.md']);
+  connect(dir, '.claude/sdlc');
+  const after = /^tools: (.*)$/m.exec(readFileSync(agent, 'utf8'))[1];
+  assert.ok(!/mcp__atlassian|mcp__github/.test(after) && /mcp__mine__lookup/.test(after));
+});
+
+test('connect.mjs patches Copilot agents in their array format', () => {
+  const dir = install(build('copilot', none));
+  const f = readJ(dir, PF('.github/sdlc'));
+  f.options = { tracker: ['github'], knowledge: [], host: [] };
+  writeFileSync(join(dir, PF('.github/sdlc')), JSON.stringify(f));
+  assert.equal(connect(dir, '.github/sdlc').status, 0);
+  const t = /^tools: (.*)$/m.exec(readFileSync(join(dir, '.github/agents/planner.agent.md'), 'utf8'))[1];
+  assert.match(t, /^\['read', 'search', 'edit', 'execute'(, '[^']+')*, 'github\/issue_write'/);
+  const lead = /^tools: (.*)$/m.exec(readFileSync(join(dir, '.github/agents/sdlc-lead.agent.md'), 'utf8'))[1];
+  assert.equal(lead, "['read', 'search', 'agent']");
+});

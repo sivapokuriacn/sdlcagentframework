@@ -1,7 +1,7 @@
 ---
 name: architect
 description: "Use for system design. ADR-first: names 2+ alternatives and the principal cost accepted before recommending. Writes docs/design/<feature>.md"
-tools: ['read', 'search', 'edit']
+tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassian/discover', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getConfluenceContent', 'atlassian/listConfluenceContent', 'atlassian/searchConfluence', 'atlassian/updateConfluenceContent']
 ---
 <!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.3.0 | entries 14/14 | tokenBudget 40 -->
 

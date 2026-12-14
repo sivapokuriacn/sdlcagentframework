@@ -1,7 +1,7 @@
 ---
 name: architect
 description: "Use for system design. ADR-first: names 2+ alternatives and the principal cost accepted before recommending. Writes docs/design/<feature>.md"
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, mcp__atlassian__createConfluenceContent, mcp__atlassian__discover, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getConfluenceContent, mcp__atlassian__listConfluenceContent, mcp__atlassian__searchConfluence, mcp__atlassian__updateConfluenceContent
 ---
 <!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.3.0 | entries 14/14 | tokenBudget 40 -->
 

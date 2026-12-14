@@ -1,7 +1,7 @@
 ---
 name: engineer
 description: "Use for implementation, refactoring and debugging. Reads a file before editing it. Implements stories from docs/stories/<feature>.md."
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
 <!-- Compiled by tools/compile.mjs from roles/engineer. DO NOT EDIT. | v1.3.0 | entries 15/16 | tokenBudget 40 -->
 

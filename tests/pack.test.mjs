@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CLAUDE_TARGET, compileRole, loadTarget, listTargets, mapTool, loadAndCompile } from '../tools/compile.mjs';
+import { CLAUDE_TARGET, compileRole, loadTarget, listTargets, mapTool, loadAndCompile, connectorGrants, loadConfig } from '../tools/compile.mjs';
 import { buildPackage, unzip, zip, crc32, checkTree } from '../tools/pack.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,7 +37,9 @@ test('packages are deterministic', () => {
 test('claude package: all roles, full content, skills and starter files', () => {
   const files = unzip(buildPackage(root, 'claude').zip);
   for (const r of roles) {
-    assert.equal(text(files, `.claude/agents/${r}.md`), loadAndCompile(root, r, { target: CLAUDE_TARGET }).content);
+    // the default config selects every connector, so agents also carry their MCP tools
+    const extraTools = connectorGrants(root, loadConfig(root)).byRole.get(r) ?? [];
+    assert.equal(text(files, `.claude/agents/${r}.md`), loadAndCompile(root, r, { target: CLAUDE_TARGET, extraTools }).content);
   }
   // product-stack entries are kept in the package
   assert.match(text(files, '.claude/agents/engineer.md'), /spring-boot-backend/);
@@ -51,7 +53,7 @@ test('copilot package: native format, own paths, no Claude leftovers', () => {
   for (const r of roles) {
     const body = text(files, `.github/agents/${r}.agent.md`);
     assert.match(body, /^---\nname: /);
-    assert.match(body, /\ntools: \['[a-z]+'(, '[a-z/_-]+')*\]\n/);
+    assert.match(body, /\ntools: \['[a-z]+'(, '[A-Za-z0-9/_-]+')*\]\n/);
     assert.ok(!body.includes('{{'), `${r}: unresolved placeholder`);
     assert.ok(!body.includes('.claude/'), `${r}: Claude path leaked`);
     assert.ok(!/\bmodel:/.test(body), `${r}: Claude model alias leaked`);
@@ -67,8 +69,8 @@ test('copilot read-only roles get no edit tool; tool names are deduplicated', ()
   const files = unzip(buildPackage(root, 'copilot').zip);
   const tools = (r) => /\ntools: \[(.*)\]\n/.exec(text(files, `.github/agents/${r}.agent.md`))[1];
   assert.doesNotMatch(tools('reviewer'), /edit/);
-  assert.equal(tools('reviewer'), "'read', 'search', 'execute'");
-  assert.equal(tools('spec'), "'read', 'search', 'edit'");
+  assert.equal(tools('reviewer').split(', ').filter((t) => !t.includes('/')).join(', '), "'read', 'search', 'execute'");
+  assert.equal(tools('spec').split(', ').filter((t) => !t.includes('/')).join(', '), "'read', 'search', 'edit'");
 });
 
 test('mapTool: unknown tools fail, mcp tools map to server/tool', () => {

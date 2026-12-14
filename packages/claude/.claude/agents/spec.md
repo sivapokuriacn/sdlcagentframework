@@ -1,7 +1,7 @@
 ---
 name: spec
 description: "Use to write and review specs and gap-analyze them against requirements. Produces docs/specs/<feature>.md."
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, mcp__atlassian__createConfluenceContent, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getConfluenceContent, mcp__atlassian__getJiraIssue, mcp__atlassian__listConfluenceContent, mcp__atlassian__listJiraProjects, mcp__atlassian__searchConfluence, mcp__atlassian__searchJiraIssuesUsingJql, mcp__atlassian__updateConfluenceContent, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
 <!-- Compiled by tools/compile.mjs from roles/spec. DO NOT EDIT. | v1.3.0 | entries 11/11 | tokenBudget 40 -->
 

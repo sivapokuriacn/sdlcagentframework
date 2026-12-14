@@ -1,7 +1,7 @@
 ---
 name: planner
 description: "Use to break epics into stories and tasks by track, and publish them to GitHub issues when asked. Writes docs/stories/<feature>.md"
-tools: Read, Grep, Glob, Write, Bash
+tools: Read, Grep, Glob, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
 <!-- Compiled by tools/compile.mjs from roles/planner. DO NOT EDIT. | v1.4.0 | entries 15/15 | tokenBudget 40 -->
 

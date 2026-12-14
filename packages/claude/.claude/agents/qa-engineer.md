@@ -1,7 +1,7 @@
 ---
 name: qa-engineer
 description: "Use for test strategy, generation and validation. Treats flakiness as failure. Writes docs/test-reports/<feature>.md"
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
 <!-- Compiled by tools/compile.mjs from roles/qa-engineer. DO NOT EDIT. | v1.3.0 | entries 14/15 | tokenBudget 40 -->
 

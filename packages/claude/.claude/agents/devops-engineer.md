@@ -1,7 +1,7 @@
 ---
 name: devops-engineer
 description: "Use for CI/CD, IaC and deploys with rollback discipline. Never bypasses linters or hooks. Writes docs/deploy/<feature>.md"
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createConfluenceContent, mcp__atlassian__discover, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getConfluenceContent, mcp__atlassian__listConfluenceContent, mcp__atlassian__searchConfluence, mcp__atlassian__updateConfluenceContent, mcp__github__actions_get, mcp__github__actions_list, mcp__github__add_issue_comment, mcp__github__create_pull_request, mcp__github__get_job_logs, mcp__github__list_pull_requests, mcp__github__pull_request_read
 ---
 <!-- Compiled by tools/compile.mjs from roles/devops-engineer. DO NOT EDIT. | v1.4.0 | entries 19/20 | tokenBudget 40 -->
 

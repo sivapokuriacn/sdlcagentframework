@@ -1,7 +1,7 @@
 ---
 name: security-engineer
 description: "Use for STRIDE threat modeling and OWASP-aligned security review of designs and diffs. Writes docs/security/<feature>.md."
-tools: ['read', 'search', 'edit', 'execute']
+tools: ['read', 'search', 'edit', 'execute', 'github/actions_get', 'github/actions_list', 'github/add_issue_comment', 'github/get_job_logs', 'github/list_pull_requests', 'github/pull_request_read']
 ---
 <!-- Compiled by tools/compile.mjs from roles/security-engineer. DO NOT EDIT. | v1.3.0 | entries 12/12 | tokenBudget 40 -->
 
