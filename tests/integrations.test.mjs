@@ -191,7 +191,7 @@ test('the default package has the two safety hooks and nothing else new besides 
 
 // ---------- the project side: one file, sdlc.connectors.json, applied by connect.mjs ----------
 
-import { mkdirSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 
 // Install a built package into a fresh folder the way install.mjs does: framework files as they are, starter files
 // copied to the project root.
@@ -215,17 +215,16 @@ const tree = (dir, base = dir, out = {}) => {
 const connect = (dir, guide, extra = []) => spawnSync(process.execPath, [join(dir, guide, 'connectors', 'connect.mjs'), ...extra], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH } });
 const readJ = (dir, rel) => JSON.parse(readFileSync(join(dir, rel), 'utf8'));
 
-test('the package ships the connector folder, with the one project file as a starter so an update never overwrites it', () => {
+test('the package ships the connector folder with the one project file next to the generated guide', () => {
   const c = build('claude');
   const base = '.claude/sdlc/connectors/';
-  for (const f of ['connect.mjs', 'connect.config.json', 'lib/integrations.mjs', 'CONNECTORS.md']) assert.ok(c.has(base + f), f);
-  assert.ok(c.has(S + PF('.claude/sdlc')), 'the editable file is a starter file');
-  assert.ok(!c.has(PF('.claude/sdlc')), 'and is not a framework file, which an update would overwrite');
-  assert.ok(![...c.keys()].some((k) => k === S + 'sdlc.connectors.json' || k.startsWith('.claude/sdlc/lib/') || k === '.claude/sdlc/connect.mjs' || k === '.claude/sdlc/CONNECTORS.md'), 'nothing is left at the old locations');
-  const f = JSON.parse(c.get(S + PF('.claude/sdlc')).toString());
+  for (const f of ['sdlc.connectors.json', 'connect.mjs', 'connect.config.json', 'lib/integrations.mjs', 'CONNECTORS.md']) assert.ok(c.has(base + f), f);
+  assert.ok(![...c.keys()].some((k) => k.startsWith(S) && k.includes('sdlc.connectors.json')), 'it is no longer a starter file');
+  assert.ok(![...c.keys()].some((k) => k.startsWith('.claude/sdlc/lib/') || k === '.claude/sdlc/connect.mjs' || k === '.claude/sdlc/CONNECTORS.md'), 'nothing is left at the old locations');
+  const f = JSON.parse(c.get(base + 'sdlc.connectors.json').toString());
   assert.deepEqual(Object.keys(f.integrations), ['mcp', 'rest', 'rag', 'hooks', 'triggers']);
   assert.deepEqual(f.options.tracker, config.tracker);
-  assert.ok(build('copilot').has('.github/sdlc/connectors/connect.mjs') && build('copilot').has(S + PF('.github/sdlc')));
+  assert.ok(build('copilot').has('.github/sdlc/connectors/sdlc.connectors.json'));
 });
 
 test('running connect.mjs on the shipped file reproduces what the build already wrote', () => {
@@ -336,4 +335,12 @@ test('connect.mjs finds the project from its own location, so it works from any 
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(join(dir, '.mcp.json')) && !existsSync(join(sub, '.mcp.json')), 'files land in the project root, not the current folder');
   assert.equal(readJ(dir, '.mcp.json').mcpServers.atlassian.url, 'https://mcp.mycompany.com/a');
+});
+
+test('connect.mjs says where the file comes from when it is missing', () => {
+  const dir = install(build('claude', config));
+  unlinkSync(join(dir, PF('.claude/sdlc')));
+  const r = connect(dir, '.claude/sdlc');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /ships with the package at \.claude\/sdlc\/connectors\/sdlc\.connectors\.json/);
 });

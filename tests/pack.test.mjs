@@ -152,6 +152,20 @@ test('install.mjs keeps existing starter files and refuses an unknown target', (
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('install.mjs keeps an edited connector file but replaces the generated files next to it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-install-conn-'));
+  try {
+    const conn = join(dir, '.claude', 'sdlc', 'connectors');
+    execFileSync('node', [join(root, 'tools', 'install.mjs'), dir], { encoding: 'utf8' });
+    assert.ok(readFileSync(join(conn, 'sdlc.connectors.json'), 'utf8').includes('"integrations"'));
+    writeFileSync(join(conn, 'sdlc.connectors.json'), '{"mine":true}');
+    writeFileSync(join(conn, 'CONNECTORS.md'), 'stale');
+    execFileSync('node', [join(root, 'tools', 'install.mjs'), dir], { encoding: 'utf8' });
+    assert.equal(readFileSync(join(conn, 'sdlc.connectors.json'), 'utf8'), '{"mine":true}');
+    assert.ok(readFileSync(join(conn, 'CONNECTORS.md'), 'utf8').includes('# Connectors'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('example MCP configs ship as starter files, are valid JSON, and hold no real values', () => {
   const cases = { claude: ['.mcp.json.example', 'mcpServers'], copilot: ['.vscode/mcp.json.example', 'servers'] };
   for (const [t, [file, key]] of Object.entries(cases)) {

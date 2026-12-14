@@ -168,8 +168,10 @@ const connectors = {
 // REST and search scripts, hooks, event triggers and the connectors guide, all from config.integrations.
 // Scripts and hook programs are framework files (overwritten on update). The MCP files, settings.json and trigger
 // workflows are starter files, copied only when missing. The package also gets connectors/sdlc.connectors.json, the one
-// file a project edits (a starter file, so an update never overwrites it), and connectors/connect.mjs, which applies it
-// with the same generator the build uses. Everything connector-specific lives in <guideDir>/connectors/.
+// file a project edits, and connectors/connect.mjs, which applies it with the same generator the build uses.
+// Everything connector-specific lives in <guideDir>/connectors/. The project file sits next to the generated files so
+// it is easy to find. Unzipping a newer package over a project replaces it, so install.mjs keeps an existing copy and
+// the INSTALL notes say to commit it first.
 const integrations = {
   name: 'integrations',
   build({ root, target, config, files, STARTER, notes }) {
@@ -195,7 +197,7 @@ const integrations = {
       integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ...(config.integrations ?? {}) },
       '$examples-copy-from-here': config['$examples-copy-from-here'] ?? {},
     };
-    files.set(posix.join(STARTER, dir, 'connectors/sdlc.connectors.json'), Buffer.from(JSON.stringify(project, null, 2) + '\n'));
+    files.set(`${dir}/connectors/sdlc.connectors.json`, Buffer.from(JSON.stringify(project, null, 2) + '\n'));
     files.set(`${dir}/connectors/connect.mjs`, readFileSync(join(root, 'tools', 'connect-cli.mjs')));
     files.set(`${dir}/connectors/lib/integrations.mjs`, readFileSync(join(root, 'tools', 'integrations.mjs')));
     files.set(`${dir}/connectors/connect.config.json`, Buffer.from(JSON.stringify({

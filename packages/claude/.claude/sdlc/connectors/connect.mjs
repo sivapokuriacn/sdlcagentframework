@@ -19,7 +19,7 @@ const root = resolve(here, ...Array(cfg.target.guideDir.split('/').length + 1).f
 const fail = (lines) => { console.error(lines.join('\n')); process.exit(2); };
 
 if (args.includes('--help')) fail(['Usage: node connect.mjs [--file <path>] [--dry-run]', 'Reads the file, then writes the connector files into this project. --dry-run only lists them.']);
-if (!existsSync(file)) fail([`${file} not found. Copy it from .sdlc-agents/starter/${cfg.target.guideDir}/connectors/sdlc.connectors.json.`]);
+if (!existsSync(file)) fail([`${file} not found. It ships with the package at ${cfg.target.guideDir}/connectors/sdlc.connectors.json. Unzip the package again or restore the file from git.`]);
 
 let doc;
 try { doc = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { fail([`${file} is not valid JSON: ${e.message}`]); }

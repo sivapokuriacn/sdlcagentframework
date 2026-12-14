@@ -9,11 +9,10 @@ Package: `sdlc-agents-claude`. Works with Claude Code in a terminal, VS Code or 
 | `.claude/commands/` | `/sdlc-` stage commands | overwritten |
 | `.claude/skills/` | skills the agents read on demand | overwritten |
 | `.claude/sdlc/WORKFLOW.md`, `.claude/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
-| `.claude/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.claude/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update |
+| `.claude/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.claude/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update. **Exception:** `sdlc.connectors.json` (see Update) |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
-- `.claude/sdlc/connectors/sdlc.connectors.json` the one file that holds your connectors (MCP, REST, search, hooks, triggers)
 - `CLAUDE.md` project instructions with TODOs
 - `.claude/settings.sdlc-suggested.json` suggested permissions (Claude does not load it; merge what you want into `.claude/settings.json`)
 - `.mcp.json.example` an example MCP config with every value TBD. Copy it to `.mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
@@ -36,8 +35,9 @@ Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 ## Update
 1. Download the newer zip and unzip it over the project. Only the framework files in the table above are overwritten. Starter files stay in `.sdlc-agents/starter/` and your project copies are never touched.
 2. Check `version` in `.sdlc-agents/MANIFEST.json` and the framework release notes. If a new starter file was added, copy it by hand.
-3. Run `node .claude/sdlc/connectors/connect.mjs` again. An update replaces the generated connector scripts and guide with the maintainer's versions, and the script rebuilds them from your `.claude/sdlc/connectors/sdlc.connectors.json`, which the update never touches.
-4. Do not edit the framework files in your project. Raise changes against the framework repository.
+3. **Your connector file is in the folder an unzip overwrites.** `.claude/sdlc/connectors/sdlc.connectors.json` is shipped with the package, so unzipping a newer zip over the project replaces it with the maintainer's default. Commit it before you update, and restore it afterwards (`git checkout -- .claude/sdlc/connectors/sdlc.connectors.json`, or copy your saved version back). `node tools/install.mjs` keeps an existing copy for you.
+4. Run `node .claude/sdlc/connectors/connect.mjs` again. An update replaces the generated connector scripts and guide with the maintainer's versions, and the script rebuilds them from your file.
+5. Do not edit the framework files in your project. Raise changes against the framework repository.
 
 ## Rules
 - Install only one target per project. Do not also unzip the Copilot package, because Copilot reads `.claude/agents` as well and would show duplicate agents.

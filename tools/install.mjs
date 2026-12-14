@@ -54,7 +54,7 @@ for (const [rel] of walk(pkgDir)) {
     // ~/.claude gets agents, commands, skills and the sdlc guides only
     const m = /^\.claude\/((?:agents|commands|skills|sdlc)\/.+)$/.exec(rel);
     if (!m || (allow && m[1].startsWith('agents/') && !allow.has(m[1].slice(7)))) continue;
-    put(from, join(dest, m[1]), true); framework++;
+    put(from, join(dest, m[1]), !/^sdlc\/connectors\/sdlc\.connectors\.json$/.test(m[1])); framework++;
     continue;
   }
   if (allow && rel.startsWith(`${target.agentsDir}/`) && !allow.has(rel.slice(target.agentsDir.length + 1))) continue;
@@ -66,7 +66,11 @@ for (const [rel] of walk(pkgDir)) {
       if (rel === STARTER + target.instructionsFile) instructionsKept = true;
       else if (/^\.sdlc-agents\/starter\/(\.claude\/settings\.json|\.mcp\.json|\.vscode\/mcp\.json)$/.test(rel) && !readFileSync(from).equals(readFileSync(join(dest, rel.slice(STARTER.length))))) mergeNotes.push(rel.slice(STARTER.length));
     }
-  } else { put(from, join(dest, rel), true); framework++; }
+  } else {
+    // the team's connector file sits among the framework files, so an existing copy is kept
+    if (rel === `${target.guideDir}/connectors/sdlc.connectors.json` && existsSync(join(dest, rel))) { starterKept++; continue; }
+    put(from, join(dest, rel), true); framework++;
+  }
 }
 console.log(`installed ${framework} framework files${user ? '' : `, ${starterNew} new starter files (${starterKept} already existed and were kept)`} into ${dest}`);
 if (instructionsKept) {
