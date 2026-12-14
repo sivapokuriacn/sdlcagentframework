@@ -9,12 +9,14 @@ Package: `sdlc-agents-copilot`. Built for Copilot custom agents in VS Code. Inte
 | `.github/prompts/` | `/sdlc-` stage prompts | overwritten |
 | `.github/skills/` | skills the agents read on demand | overwritten |
 | `.github/sdlc/WORKFLOW.md`, `.github/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.github/sdlc/evals/` (`run.mjs`, `contracts.json`) | the behavior checks for your installed agents | overwritten |
 | `.github/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.github/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update. **Exception:** `sdlc.connectors.json` (see Update) |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
 - `.github/copilot-instructions.md` project instructions with TODOs
 - `.vscode/mcp.json.example` an example MCP config with every value TBD. Copy it to `.vscode/mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
+- `.github/workflows/sdlc-ci-build.yml` a build, test and lint workflow for GitHub Actions, built from the stacks you chose, with a job that checks the agents. It deploys nothing and needs no secrets. Edit `integrations.ci` in `.github/sdlc/connectors/sdlc.connectors.json` and run `connect.mjs` to change it, or delete the file to turn it off.
 - `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
 - `docs/<stage>/README.md` for requirements, specs, design, security, stories, build, test-reports, deploy
 
@@ -59,3 +61,4 @@ Read `.github/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 4. Pick `reviewer` and ask it to edit a file. It should refuse or have no edit tool.
 5. Pick `spec` and give it a two-line requirement. It should read `.github/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md`.
 6. Run `planner` on that spec. It should write `docs/stories/<feature>.md` that cites the spec's requirement IDs.
+7. Run `node .github/sdlc/evals/run.mjs`. It checks the installed agents against the behavior contracts and should end with `0 failed`. Commit `.github/workflows/sdlc-ci-build.yml` and open a pull request to see the same check run as the `agent-checks` job in GitHub Actions.

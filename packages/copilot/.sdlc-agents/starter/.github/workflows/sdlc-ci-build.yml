@@ -1,0 +1,57 @@
+# Generated from the "build" ci entry in .github/sdlc/connectors/sdlc.connectors.json. Edit that file and run: node .github/sdlc/connectors/connect.mjs . Changes made here are overwritten.
+# Builds, tests and lints only, and checks the installed agents. It deploys nothing and needs no secrets.
+name: sdlc-ci-build
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+concurrency:
+  group: sdlc-ci-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  spring-boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, test and verify modules
+        run: ./gradlew build
+  react:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run typecheck --if-present
+      - run: npm test --if-present
+      - run: npm run build --if-present
+  agent-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check the agents against the behavior contracts
+        run: node .github/sdlc/evals/run.mjs

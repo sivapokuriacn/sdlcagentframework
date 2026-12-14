@@ -120,6 +120,12 @@
           "items": {
             "type": "object"
           }
+        },
+        "ci": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       }
     },

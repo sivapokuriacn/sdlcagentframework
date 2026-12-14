@@ -195,7 +195,7 @@ const integrations = {
       version: 1,
       $note: `Edit this file, then run: node ${dir}/connectors/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under "integrations" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in "integrations", then replace the example values. Anything in the $ blocks is ignored.`,
       options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, config[a] ?? []])),
-      integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ...(config.integrations ?? {}) },
+      integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ci: [], ...(config.integrations ?? {}) },
       '$examples-copy-from-here': config['$examples-copy-from-here'] ?? {},
     };
     files.set(`${dir}/connectors/sdlc.connectors.json`, Buffer.from(JSON.stringify(project, null, 2) + '\n'));
@@ -243,4 +243,29 @@ const install = {
   },
 };
 
-export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, integrations, workflow, overlay, install];
+// The behavior contracts and the runner, so a project can check the agents it installed (node <guideDir>/evals/run.mjs)
+// and run the same check in its own CI. Framework files: an update replaces them.
+const evals = {
+  name: 'evals',
+  build({ root, target, files }) {
+    const contracts = join(root, 'evals', 'contracts.json');
+    if (!existsSync(contracts) || !target.agentsDir) return;
+    const dir = `${guideDir(target)}/evals`;
+    files.set(`${dir}/contracts.json`, readFileSync(contracts));
+    files.set(`${dir}/run.mjs`, readFileSync(join(root, 'tools', 'eval-project.mjs')));
+    files.set(`${dir}/lib/eval-core.mjs`, readFileSync(join(root, 'tools', 'eval-core.mjs')));
+    files.set(`${dir}/eval.config.json`, Buffer.from(JSON.stringify({
+      guideDir: guideDir(target),
+      agentsDir: target.agentsDir,
+      agentExt: target.agentExt,
+      instructionsFile: target.instructionsFile,
+      roles: listRoles(root),
+      target: { name: target.name, toolMap: target.toolMap ?? null, mcpFormat: target.mcpFormat ?? null },
+      scan: [target.agentsDir, guideDir(target), '.mcp.json', '.mcp.json.example', '.vscode/mcp.json', '.vscode/mcp.json.example', '.claude/settings.json', '.github/workflows', target.instructionsFile],
+    }, null, 2) + '\n'));
+    const readme = join(root, 'evals', 'README.md');
+    if (existsSync(readme)) files.set(`${dir}/README.md`, readFileSync(readme));
+  },
+};
+
+export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, integrations, evals, workflow, overlay, install];

@@ -1,0 +1,45 @@
+{
+  "guideDir": ".github/sdlc",
+  "agentsDir": ".github/agents",
+  "agentExt": ".agent.md",
+  "instructionsFile": ".github/copilot-instructions.md",
+  "roles": [
+    "architect",
+    "devops-engineer",
+    "engineer",
+    "planner",
+    "product-manager",
+    "qa-engineer",
+    "reviewer",
+    "sdlc-lead",
+    "sdlc-router",
+    "security-engineer",
+    "spec"
+  ],
+  "target": {
+    "name": "copilot",
+    "toolMap": {
+      "Read": "read",
+      "Grep": "search",
+      "Glob": "search",
+      "Edit": "edit",
+      "Write": "edit",
+      "Bash": "execute",
+      "WebFetch": "web",
+      "WebSearch": "web",
+      "NotebookEdit": "edit"
+    },
+    "mcpFormat": "server/tool"
+  },
+  "scan": [
+    ".github/agents",
+    ".github/sdlc",
+    ".mcp.json",
+    ".mcp.json.example",
+    ".vscode/mcp.json",
+    ".vscode/mcp.json.example",
+    ".claude/settings.json",
+    ".github/workflows",
+    ".github/copilot-instructions.md"
+  ]
+}

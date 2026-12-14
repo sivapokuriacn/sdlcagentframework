@@ -9,11 +9,13 @@ Package: `sdlc-agents-claude`. Works with Claude Code in a terminal, VS Code or 
 | `.claude/commands/` | `/sdlc-` stage commands | overwritten |
 | `.claude/skills/` | skills the agents read on demand | overwritten |
 | `.claude/sdlc/WORKFLOW.md`, `.claude/sdlc/workflows/*.md`, `.sdlc-agents/INSTALL.md`, `.sdlc-agents/MANIFEST.json` | guides and a SHA-256 per file | overwritten |
+| `.claude/sdlc/evals/` (`run.mjs`, `contracts.json`) | the behavior checks for your installed agents | overwritten |
 | `.claude/sdlc/connectors/` (`connect.mjs`, `CONNECTORS.md`, `rest/`, `lib/`) and `.claude/sdlc/hooks/` | the connector script, the generated guide, REST and search scripts, hook programs | overwritten, so run `connect.mjs` again after an update. **Exception:** `sdlc.connectors.json` (see Update) |
 | `.sdlc-agents/starter/` | files for you to own (see below) | **never copied over your files** |
 
 Starter files are copied into your project once, then they are yours to edit:
 - `CLAUDE.md` project instructions with TODOs
+- `.github/workflows/sdlc-ci-build.yml` a build, test and lint workflow for GitHub Actions, built from the stacks you chose, with a job that checks the agents. It deploys nothing and needs no secrets. Edit `integrations.ci` in `.claude/sdlc/connectors/sdlc.connectors.json` and run `connect.mjs` to change it, or delete the file to turn it off.
 - `.claude/settings.sdlc-suggested.json` suggested permissions (Claude does not load it; merge what you want into `.claude/settings.json`)
 - `.mcp.json.example` an example MCP config with every value TBD. Copy it to `.mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
 - `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
@@ -49,3 +51,4 @@ Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 2. Type `/sdlc-` in a new session. The stage commands should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. If the feature name does not reach the agent, tell us, because the argument placeholder is unverified.
 3. Run `/sdlc-bugfix BUG-1 test` and check it starts `qa-engineer` first, then stops for your approval. If the agents are not started, check that the Agent tool is allowed in the session.
 4. Ask the spec agent to write a spec for a tiny feature from a two-line requirement. It should read `.claude/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md` with numbered requirements and Given/When/Then criteria.
+5. Run `node .claude/sdlc/evals/run.mjs`. It checks the installed agents against the behavior contracts and should end with `0 failed`. Commit `.github/workflows/sdlc-ci-build.yml` and open a pull request to see the same check run as the `agent-checks` job in GitHub Actions.

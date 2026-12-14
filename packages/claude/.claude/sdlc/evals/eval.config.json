@@ -1,0 +1,35 @@
+{
+  "guideDir": ".claude/sdlc",
+  "agentsDir": ".claude/agents",
+  "agentExt": ".md",
+  "instructionsFile": "CLAUDE.md",
+  "roles": [
+    "architect",
+    "devops-engineer",
+    "engineer",
+    "planner",
+    "product-manager",
+    "qa-engineer",
+    "reviewer",
+    "sdlc-lead",
+    "sdlc-router",
+    "security-engineer",
+    "spec"
+  ],
+  "target": {
+    "name": "claude",
+    "toolMap": null,
+    "mcpFormat": null
+  },
+  "scan": [
+    ".claude/agents",
+    ".claude/sdlc",
+    ".mcp.json",
+    ".mcp.json.example",
+    ".vscode/mcp.json",
+    ".vscode/mcp.json.example",
+    ".claude/settings.json",
+    ".github/workflows",
+    "CLAUDE.md"
+  ]
+}

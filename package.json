@@ -11,6 +11,7 @@
     "compile:all": "npm run pack",
     "pack": "node tools/pack.mjs",
     "verify": "node tools/verify.mjs",
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "eval": "node tools/eval.mjs"
   }
 }

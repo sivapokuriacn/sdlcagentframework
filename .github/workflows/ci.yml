@@ -1,0 +1,26 @@
+# CI for the framework itself. A change must pass the tests, match the lockfile, and leave the generated
+# packages/ and dist/ exactly as they are committed (nobody hand-edits them, and nobody forgets to rebuild).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests and behavior checks
+        run: npm test
+      - name: Packages match the lockfile
+        run: npm run verify
+      - name: Rebuilding changes nothing
+        run: |
+          npm run compile:all
+          git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --short; echo "Rebuild left untracked or changed files. Run npm run compile:all and commit them."; exit 1; }

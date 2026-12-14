@@ -57,9 +57,18 @@
         "action": "block-dangerous-git"
       }
     ],
-    "triggers": []
+    "triggers": [],
+    "ci": [
+      {
+        "name": "build",
+        "stacks": [
+          "spring-boot",
+          "react"
+        ]
+      }
+    ]
   },
-  "$note": "Everything is selected. Delete the values you do not use, then run: npm run compile:all. Values come from $options. Options marked planned in modules.json are accepted but add no content yet. An empty list [] means none. The integrations section adds connectors the option lists cannot express: see $examples-copy-from-here for one of each type, and copy an entry into its list. The two safety hooks are on by default: delete an entry from integrations.hooks to turn it off.",
+  "$note": "Everything is selected. Delete the values you do not use, then run: npm run compile:all. Values come from $options. Options marked planned in modules.json are accepted but add no content yet. An empty list [] means none. The integrations section adds connectors the option lists cannot express: see $examples-copy-from-here for one of each type, and copy an entry into its list. The two safety hooks are on by default: delete an entry from integrations.hooks to turn it off. A build and test workflow with an agent-checks job is on by default (integrations.ci): remove the entry to turn it off, or change its stacks.",
   "$examples-copy-from-here": {
     "mcp": [
       {
@@ -120,6 +129,24 @@
       {
         "name": "review-new-prs",
         "on": "pr-opened"
+      }
+    ],
+    "ci": [
+      {
+        "name": "build",
+        "stacks": [
+          "spring-boot",
+          "react"
+        ],
+        "on": [
+          "push",
+          "pull-request"
+        ],
+        "branch": "main",
+        "javaVersion": "25",
+        "nodeVersion": "20",
+        "backendDir": ".",
+        "frontendDir": "."
       }
     ]
   },

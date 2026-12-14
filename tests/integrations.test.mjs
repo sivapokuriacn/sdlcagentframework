@@ -19,9 +19,10 @@ const S = '.sdlc-agents/starter/';
 const PF = (guide) => `${guide}/connectors/sdlc.connectors.json`;
 
 test('the shipped config has only the two safety hooks, and every example in it is valid', () => {
-  assert.deepEqual(Object.keys(config.integrations).sort(), ['hooks', 'mcp', 'rag', 'rest', 'triggers']);
+  assert.deepEqual(Object.keys(config.integrations).sort(), ['ci', 'hooks', 'mcp', 'rag', 'rest', 'triggers']);
   assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }], 'the two safety hooks are on by default');
   assert.ok(['mcp', 'rest', 'rag', 'triggers'].every((k) => config.integrations[k].length === 0));
+  assert.deepEqual(config.integrations.ci, [{ name: 'build', stacks: ['spring-boot', 'react'] }], 'the build and test workflow is on by default');
   assert.deepEqual(validateIntegrations(examples), []);
   assert.deepEqual(validateConfig(root, full), []);
 });
@@ -169,13 +170,15 @@ test('triggers: workflow files use only numbers from the event, and Copilot skip
   const c = build('claude');
   const label = c.get(S + '.github/workflows/sdlc-label-to-bugfix.yml').toString();
   assert.match(label, /github\.event\.label\.name == 'sdlc:bugfix'/);
-  assert.match(label, /\/sdlc-bugfix for issue number \$\{\{ github\.event\.issue\.number \}\}/);
+  assert.match(label, /commands\/sdlc-bugfix\.md and follow it, with the argument: issue number \$\{\{ github\.event\.issue\.number \}\}/);
   assert.ok(!/github\.event\.issue\.(title|body)/.test(label));
   assert.match(label, /ANTHROPIC_API_KEY/);
+  assert.match(label, /id-token: write/);
+  assert.match(label, /claude_args: --max-turns 25/);
   const pr = c.get(S + '.github/workflows/sdlc-review-new-prs.yml').toString();
-  assert.match(pr, /\/sdlc-pr-review for pull request number/);
+  assert.match(pr, /commands\/sdlc-pr-review\.md and follow it/);
   assert.match(pr, /Never approve, request changes through the CLI, or merge/);
-  assert.ok(![...build('copilot').keys()].some((k) => k.includes('.github/workflows')));
+  assert.ok(![...build('copilot').keys()].some((k) => k.includes('.github/workflows') && !k.includes('sdlc-ci-')), 'no trigger workflow for Copilot (CI templates are not tied to a tool)');
   assert.throws(() => build('claude', { ...full, scenarios: ['feature'] }), /workflow "bugfix" is not in scenarios/);
 });
 
@@ -185,7 +188,8 @@ test('the default package has the two safety hooks and nothing else new besides 
   assert.match(guide, /`block-secrets`/);
   assert.match(guide, /## REST and search APIs\n\nNone\./);
   assert.ok(c.has('.claude/sdlc/hooks/block-secrets.mjs') && c.has(S + '.claude/settings.json'));
-  assert.ok(![...c.keys()].some((k) => k.includes('/connectors/rest/') || k.includes('.github/workflows')));
+  assert.ok(![...c.keys()].some((k) => k.includes('/connectors/rest/') || (k.includes('.github/workflows') && !k.includes('sdlc-ci-'))));
+  assert.deepEqual([...c.keys()].filter((k) => k.includes('.github/workflows')), [S + '.github/workflows/sdlc-ci-build.yml']);
   assert.ok(![...build('copilot', config).keys()].some((k) => k.includes('/hooks/')));
 });
 
@@ -222,7 +226,7 @@ test('the package ships the connector folder with the one project file next to t
   assert.ok(![...c.keys()].some((k) => k.startsWith(S) && k.includes('sdlc.connectors.json')), 'it is no longer a starter file');
   assert.ok(![...c.keys()].some((k) => k.startsWith('.claude/sdlc/lib/') || k === '.claude/sdlc/connect.mjs' || k === '.claude/sdlc/CONNECTORS.md'), 'nothing is left at the old locations');
   const f = JSON.parse(c.get(base + 'sdlc.connectors.json').toString());
-  assert.deepEqual(Object.keys(f.integrations), ['mcp', 'rest', 'rag', 'hooks', 'triggers']);
+  assert.deepEqual(Object.keys(f.integrations), ['mcp', 'rest', 'rag', 'hooks', 'triggers', 'ci']);
   assert.deepEqual(f.options.tracker, config.tracker);
   assert.ok(build('copilot').has('.github/sdlc/connectors/sdlc.connectors.json'));
 });
@@ -307,7 +311,7 @@ test('connect.mjs for Copilot skips hooks and triggers and writes the VS Code MC
   const r = connect(dir, '.github/sdlc');
   assert.equal(r.status, 0, r.stderr);
   assert.equal(readJ(dir, '.vscode/mcp.json').servers.atlassian.headers.Authorization, 'Bearer ${input:ATLASSIAN_TOKEN}');
-  assert.ok(!existsSync(join(dir, '.claude')) && !existsSync(join(dir, '.github/workflows')));
+  assert.ok(!existsSync(join(dir, '.claude')) && !existsSync(join(dir, '.github/workflows/sdlc-review-new-prs.yml')), 'no .claude folder and no trigger workflow for Copilot');
 });
 
 test('connect.mjs warns about example.com URLs copied from the examples, and ignores the examples block', () => {
@@ -459,4 +463,55 @@ test('connect.mjs patches Copilot agents in their array format', () => {
   assert.match(t, /^\['read', 'search', 'edit', 'execute'(, '[^']+')*, 'github\/issue_write'/);
   const lead = /^tools: (.*)$/m.exec(readFileSync(join(dir, '.github/agents/sdlc-lead.agent.md'), 'utf8'))[1];
   assert.equal(lead, "['read', 'search', 'agent']");
+});
+
+// ---------- CI templates (opt-in) ----------
+
+import { ciWorkflow } from '../tools/integrations.mjs';
+
+test('ci: on by default, off with an empty list, and an entry writes a read-only build workflow for each stack', () => {
+  assert.ok([...build('claude', config).keys()].some((k) => k.includes('sdlc-ci-build.yml')), 'on by default');
+  assert.ok(![...build('claude', { ...config, integrations: { ...config.integrations, ci: [] } }).keys()].some((k) => k.includes('sdlc-ci-')), 'an empty list turns it off');
+  const c = build('claude', full);
+  const y = c.get(S + '.github/workflows/sdlc-ci-build.yml').toString();
+  assert.match(y, /^# Generated from the "build" ci entry in \.claude\/sdlc\/connectors\/sdlc\.connectors\.json/);
+  assert.match(y, /name: sdlc-ci-build/);
+  assert.match(y, /push:\n {4}branches: \['main'\]\n {2}pull_request:\n {4}branches: \['main'\]/);
+  assert.match(y, /permissions:\n {2}contents: read/);
+  assert.match(y, /java-version: '25'/);
+  assert.match(y, /run: \.\/gradlew build/);
+  assert.match(y, /node-version: '20'/);
+  assert.match(y, /npm run lint --if-present/);
+  const code = y.split('\n').filter((l) => !l.startsWith('#')).join('\n').replace('contents: read', '');
+  assert.ok(!/secrets\.|deploy|write/i.test(code), 'no secrets, no deploy, no write permission');
+  assert.ok(/\$\{\{ github\.ref \}\}/.test(y), 'the concurrency group keeps its expression');
+  assert.match(c.get('.claude/sdlc/connectors/CONNECTORS.md').toString(), /## CI workflows\n\n- `sdlc-ci-build` builds and tests spring-boot and react/);
+  assert.match(build('claude', { ...config, integrations: { ...config.integrations, ci: [] } }).get('.claude/sdlc/connectors/CONNECTORS.md').toString(), /## CI workflows\n\nNone\./);
+});
+
+test('ci: one stack, other versions and folders, and a bad entry is refused', () => {
+  const only = ciWorkflow({ name: 'api', stacks: ['spring-boot'], on: ['pull-request'], branch: 'develop', javaVersion: '21', backendDir: 'api' });
+  assert.ok(!only.includes('react:') && !only.includes('push:') && only.includes("branches: ['develop']") && only.includes('working-directory: api') && only.includes("java-version: '21'"));
+  const web = ciWorkflow({ name: 'web', stacks: ['react'], frontendDir: 'web', nodeVersion: '22' });
+  assert.match(web, /cache-dependency-path: web\/package-lock\.json/);
+  const bad = (c, re) => assert.match(validateIntegrations({ ci: [c] }).join('\n'), re);
+  bad({ name: 'x', stacks: ['python'] }, /no CI template for "python"/);
+  bad({ name: 'x', stacks: [] }, /list the stacks/);
+  bad({ name: 'x', stacks: ['react'], on: ['schedule'] }, /push or pull-request/);
+  bad({ name: 'x', stacks: ['react'], branch: 'main; rm -rf /' }, /branch name/);
+  bad({ name: 'x', stacks: ['react'], frontendDir: '../outside' }, /folder inside the project/);
+  bad({ name: 'x', stacks: ['react'], javaVersion: 25 }, /in quotes/);
+});
+
+test('ci: connect.mjs writes it in a project, never over a hand-written workflow, and it also works for Copilot', () => {
+  const dir = install(build('copilot', config));
+  const f = readJ(dir, PF('.github/sdlc'));
+  f.integrations.ci = [examples.ci[0]];
+  writeFileSync(join(dir, PF('.github/sdlc')), JSON.stringify(f));
+  assert.equal(connect(dir, '.github/sdlc').status, 0);
+  assert.match(readFileSync(join(dir, '.github/workflows/sdlc-ci-build.yml'), 'utf8'), /gradlew build/);
+  writeFileSync(join(dir, '.github/workflows/sdlc-ci-build.yml'), 'name: mine\n');
+  const r = connect(dir, '.github/sdlc');
+  assert.match(r.stdout, /kept\s+\.github\/workflows\/sdlc-ci-build\.yml/);
+  assert.equal(readFileSync(join(dir, '.github/workflows/sdlc-ci-build.yml'), 'utf8'), 'name: mine\n');
 });

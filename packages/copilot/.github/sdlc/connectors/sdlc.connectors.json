@@ -31,7 +31,16 @@
         "action": "block-dangerous-git"
       }
     ],
-    "triggers": []
+    "triggers": [],
+    "ci": [
+      {
+        "name": "build",
+        "stacks": [
+          "spring-boot",
+          "react"
+        ]
+      }
+    ]
   },
   "$examples-copy-from-here": {
     "mcp": [
@@ -93,6 +102,24 @@
       {
         "name": "review-new-prs",
         "on": "pr-opened"
+      }
+    ],
+    "ci": [
+      {
+        "name": "build",
+        "stacks": [
+          "spring-boot",
+          "react"
+        ],
+        "on": [
+          "push",
+          "pull-request"
+        ],
+        "branch": "main",
+        "javaVersion": "25",
+        "nodeVersion": "20",
+        "backendDir": ".",
+        "frontendDir": "."
       }
     ]
   }

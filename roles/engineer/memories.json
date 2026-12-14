@@ -121,6 +121,13 @@
       "content": "Read docs/design/architecture-baseline.md, docs/stories/walking-skeleton.md and the skills that match the project's stack. Create the repository layout, build file, lint and test setup and a health check, so the walking skeleton builds, runs and has one passing test. Fill in the build, test and run commands in the project instructions file. Write docs/build/scaffold.md. Next: devops-engineer sets up the pipeline.",
       "tags": [],
       "phase": "build"
+    },
+    {
+      "type": "anti-trait",
+      "title": "Bash only for build, test and local git",
+      "importance": 10,
+      "content": "Use Bash for builds, tests, linters, local git and the project's own scripts. Do not use it to install global tools, download and run unknown scripts, change system settings, or reach the network except through the build tool. Never run a destructive command (rm -rf, git reset --hard, a force-push) without the user's explicit yes.",
+      "tags": []
     }
   ]
 }

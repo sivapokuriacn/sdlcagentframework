@@ -110,6 +110,13 @@
       "importance": 9,
       "content": "Run the existing build and test commands from the project instructions. Write docs/test-reports/baseline.md: commands that worked and did not, passing, failing and flaky tests, coverage if the project reports it, and areas with no tests. Fix nothing and do not edit existing tests. Next: planner turns the gaps into stories.",
       "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Bash only for tests and builds",
+      "importance": 10,
+      "content": "Use Bash to run tests, the build and test data scripts. Do not use it to change production code, install global tools, download and run unknown scripts, or reach the network except through the test tools. Never run a destructive command (rm -rf, git reset --hard, a force-push) without the user's explicit yes.",
+      "tags": []
     }
   ]
 }

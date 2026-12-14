@@ -6,6 +6,6 @@ Roles are JSON data in `roles/<name>/`. A compiler turns them into agents for ea
 - Node 20, no dependencies. Do not add any without asking.
 - `compileRole()` in `tools/compile.mjs` must stay pure: no clock, randomness, or environment reads.
 - Tool allowlists are explicit. No wildcards.
-- Run `npm test` and `npm run verify` before finishing.
+- Run `npm test` and `npm run verify` before finishing. `npm test` includes the behavior contracts in `evals/` (also `npm run eval`).
 - Handoff artifacts live under `docs/<stage>/<feature>.md`. See the table in README.md.
 - Authoring rules are in AUTHORING.md.

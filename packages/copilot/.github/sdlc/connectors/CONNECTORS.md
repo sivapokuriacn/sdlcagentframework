@@ -54,3 +54,7 @@ None.
 ## Event triggers
 
 None.
+
+## CI workflows
+
+- `sdlc-ci-build` builds and tests spring-boot and react on push and pull-request to main: `.github/workflows/sdlc-ci-build.yml`. It deploys nothing and needs no secrets.
