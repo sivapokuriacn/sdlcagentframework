@@ -9,12 +9,16 @@ Purpose: a runbook for connecting Confluence and SharePoint to Claude Code, then
 - Confirm the sources and owners in `docs/reference/sources.md`, and record each connection in `docs/reference/integrations.md`.
 
 ## 1. Connect
+**The quick way.** One file, `sdlc.connectors.json` in the project root, holds every connector. You edit it and run one script.
+1. Open `sdlc.connectors.json`. Under `integrations`, add or change an entry in the list for its type: `mcp`, `rest`, `rag`, `hooks` or `triggers`. Copy a shape from the `$examples-copy-from-here` block and replace the example values. Put only a URL and the NAME of the environment variable that holds the token. Never put a token in the file. Use `options` for the tracker, knowledge source and host you picked. Edit only `integrations` and `options`: the `$` blocks are ignored.
+2. Run `node {{guide_dir}}/connect.mjs --dry-run` to see what it would write, then `node {{guide_dir}}/connect.mjs`. It needs Node 20 and is safe to run again. It keeps your own servers, settings and hooks.
+3. Set each environment variable it lists as NOT SET, on your machine, for example `export ATLASSIAN_TOKEN=...`. Never in a file.
+4. Restart Claude Code, run `/mcp`, authorise each server, and confirm it shows as connected.
+5. Fill in the table below and `docs/reference/integrations.md`. Or run `/sdlc-connect` and let the agent walk you through steps 1 to 4. `{{guide_dir}}/CONNECTORS.md` lists what is configured now.
+
 | Connector | Server name | Scope (project or user) | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
 {{connector_rows}}
-
-- Starter file: `.mcp.json.example` in the project root has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.mcp.json`, delete the `_comment` line and fill in the values. Or add with `claude mcp add ...`, either in a project `.mcp.json` (shared with the team) or in user scope (private). Do not commit tokens. Use environment variables or the OAuth flow.
-- In an interactive session run `/mcp`, authorize each server, then confirm it shows as connected.
 
 ## 2. Record the exact tool names
 Run `/mcp`, open each server, and copy the names. They look like `mcp__<server>__<tool>`.
@@ -30,6 +34,7 @@ Run `/mcp`, open each server, and copy the names. They look like `mcp__<server>_
 Only read-only tools go in this table. Do not add create, update or delete tools.
 
 ## 3. Wire the roles
+This section is for whoever maintains the framework's roles. A project that only uses the package skips it.
 For each role in the table above:
 1. Add the exact tool names to `tools` in `roles/<name>/role.json`. No wildcards.
 2. Add to `memories.json`:

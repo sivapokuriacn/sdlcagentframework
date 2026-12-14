@@ -9,18 +9,22 @@ Purpose: a runbook for connecting Confluence and SharePoint to Claude Code, then
 - Confirm the sources and owners in `docs/reference/sources.md`, and record each connection in `docs/reference/integrations.md`.
 
 ## 1. Connect
+**The quick way.** One file, `sdlc.connectors.json` in the project root, holds every connector. You edit it and run one script.
+1. Open `sdlc.connectors.json`. Under `integrations`, add or change an entry in the list for its type: `mcp`, `rest`, `rag`, `hooks` or `triggers`. Copy a shape from the `$examples-copy-from-here` block and replace the example values. Put only a URL and the NAME of the environment variable that holds the token. Never put a token in the file. Use `options` for the tracker, knowledge source and host you picked. Edit only `integrations` and `options`: the `$` blocks are ignored.
+2. Run `node .claude/sdlc/connect.mjs --dry-run` to see what it would write, then `node .claude/sdlc/connect.mjs`. It needs Node 20 and is safe to run again. It keeps your own servers, settings and hooks.
+3. Set each environment variable it lists as NOT SET, on your machine, for example `export ATLASSIAN_TOKEN=...`. Never in a file.
+4. Restart Claude Code, run `/mcp`, authorise each server, and confirm it shows as connected.
+5. Fill in the table below and `docs/reference/integrations.md`. Or run `/sdlc-connect` and let the agent walk you through steps 1 to 4. `.claude/sdlc/CONNECTORS.md` lists what is configured now.
+
 | Connector | Server name | Scope (project or user) | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
-| Confluence + Jira | atlassian | TBD | TBD | TBD | TBD |
-| Azure DevOps | azure-devops | TBD | TBD | TBD | TBD |
-| Bitbucket | bitbucket | TBD | TBD | TBD | TBD |
-| GitHub issues + GitHub | github | TBD | TBD | TBD | TBD |
-| GitLab | gitlab | TBD | TBD | TBD | TBD |
-| Google Drive | google-drive | TBD | TBD | TBD | TBD |
-| SharePoint (Microsoft 365) | sharepoint | TBD | TBD | TBD | TBD |
-
-- Starter file: `.mcp.json.example` in the project root has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.mcp.json`, delete the `_comment` line and fill in the values. Or add with `claude mcp add ...`, either in a project `.mcp.json` (shared with the team) or in user scope (private). Do not commit tokens. Use environment variables or the OAuth flow.
-- In an interactive session run `/mcp`, authorize each server, then confirm it shows as connected.
+| Confluence + Jira | atlassian | project | TBD | TBD | TBD |
+| Azure DevOps | azure-devops | project | TBD | TBD | TBD |
+| Bitbucket | bitbucket | project | TBD | TBD | TBD |
+| GitHub issues + GitHub | github | project | TBD | TBD | TBD |
+| GitLab | gitlab | project | TBD | TBD | TBD |
+| Google Drive | google-drive | project | TBD | TBD | TBD |
+| SharePoint (Microsoft 365) | sharepoint | project | TBD | TBD | TBD |
 
 ## 2. Record the exact tool names
 Run `/mcp`, open each server, and copy the names. They look like `mcp__<server>__<tool>`.
@@ -36,6 +40,7 @@ Run `/mcp`, open each server, and copy the names. They look like `mcp__<server>_
 Only read-only tools go in this table. Do not add create, update or delete tools.
 
 ## 3. Wire the roles
+This section is for whoever maintains the framework's roles. A project that only uses the package skips it.
 For each role in the table above:
 1. Add the exact tool names to `tools` in `roles/<name>/role.json`. No wildcards.
 2. Add to `memories.json`:

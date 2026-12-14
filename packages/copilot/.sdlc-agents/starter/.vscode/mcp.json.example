@@ -1,5 +1,5 @@
 {
-  "_comment": "EXAMPLE, generated from sdlc.config.json for: atlassian (Confluence + Jira), azure-devops (Azure DevOps), bitbucket (Bitbucket), github (GitHub issues + GitHub), gitlab (GitLab), google-drive (Google Drive), sharepoint (SharePoint (Microsoft 365)). Copy to .vscode/mcp.json, delete this _comment line, replace every TBD, then start each server from VS Code. Never put a token in this file: VS Code asks for it through the inputs below. Check the current VS Code MCP docs, because the format changes.",
+  "_comment": "EXAMPLE, generated from sdlc.config.json for: atlassian (Confluence + Jira), azure-devops (Azure DevOps), bitbucket (Bitbucket), github (GitHub issues + GitHub), gitlab (GitLab), google-drive (Google Drive), sharepoint (SharePoint (Microsoft 365)). These servers still have TBD values. Fill them in sdlc.config.json and rebuild, or copy the entries into .vscode/mcp.json, delete this _comment line, replace every TBD, then start each server from VS Code. Never put a token in this file: VS Code asks for it through the inputs below. Check the current VS Code MCP docs, because the format changes.",
   "servers": {
     "atlassian": {
       "type": "http",

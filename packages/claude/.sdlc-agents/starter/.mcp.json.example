@@ -1,5 +1,5 @@
 {
-  "_comment": "EXAMPLE, generated from sdlc.config.json for: atlassian (Confluence + Jira), azure-devops (Azure DevOps), bitbucket (Bitbucket), github (GitHub issues + GitHub), gitlab (GitLab), google-drive (Google Drive), sharepoint (SharePoint (Microsoft 365)). Copy to .mcp.json, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use ${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.",
+  "_comment": "EXAMPLE, generated from sdlc.config.json for: atlassian (Confluence + Jira), azure-devops (Azure DevOps), bitbucket (Bitbucket), github (GitHub issues + GitHub), gitlab (GitLab), google-drive (Google Drive), sharepoint (SharePoint (Microsoft 365)). These servers still have TBD values. Fill them in sdlc.config.json and rebuild, or copy the entries into .mcp.json, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use ${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.",
   "mcpServers": {
     "atlassian": {
       "type": "http",

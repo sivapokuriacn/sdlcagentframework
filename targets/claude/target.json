@@ -16,5 +16,7 @@
   "commandExt": ".md",
   "commandFormat": "claude",
   "commandArgs": "$ARGUMENTS",
-  "commandIntro": "Use the `{{agent}}` agent for this task."
+  "commandIntro": "Use the `{{agent}}` agent for this task.",
+  "hooks": "claude-settings",
+  "triggers": "github-actions"
 }

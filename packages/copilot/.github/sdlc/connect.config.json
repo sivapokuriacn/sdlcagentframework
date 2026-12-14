@@ -1,0 +1,85 @@
+{
+  "target": {
+    "name": "copilot",
+    "guideDir": ".github/sdlc",
+    "mcpExample": {
+      "path": ".vscode/mcp.json.example",
+      "rootKey": "servers",
+      "auth": "input"
+    },
+    "hooks": null,
+    "triggers": null
+  },
+  "connectors": {
+    "knowledge": {
+      "confluence": {
+        "server": "atlassian",
+        "label": "Confluence"
+      },
+      "sharepoint": {
+        "server": "sharepoint",
+        "label": "SharePoint (Microsoft 365)"
+      },
+      "google-drive": {
+        "server": "google-drive",
+        "label": "Google Drive"
+      }
+    },
+    "tracker": {
+      "github": {
+        "server": "github",
+        "label": "GitHub issues"
+      },
+      "jira": {
+        "server": "atlassian",
+        "label": "Jira"
+      }
+    },
+    "host": {
+      "github": {
+        "server": "github",
+        "label": "GitHub"
+      },
+      "gitlab": {
+        "server": "gitlab",
+        "label": "GitLab"
+      },
+      "bitbucket": {
+        "server": "bitbucket",
+        "label": "Bitbucket"
+      },
+      "azure": {
+        "server": "azure-devops",
+        "label": "Azure DevOps"
+      }
+    }
+  },
+  "options": {
+    "knowledge": [
+      "confluence",
+      "sharepoint",
+      "google-drive",
+      "local-files"
+    ],
+    "tracker": [
+      "github",
+      "jira"
+    ],
+    "host": [
+      "github",
+      "gitlab",
+      "bitbucket",
+      "azure"
+    ]
+  },
+  "workflows": [
+    "greenfield",
+    "brownfield",
+    "feature",
+    "bugfix",
+    "hotfix",
+    "refactor",
+    "spike",
+    "release"
+  ]
+}

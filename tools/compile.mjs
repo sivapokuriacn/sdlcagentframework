@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { validateIntegrations, integrationWarnings, optionConnectors } from './integrations.mjs';
 
 const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_MIN_IMPORTANCE = 7;
@@ -25,6 +26,8 @@ export const CLAUDE_TARGET = {
   commandFormat: 'claude',
   commandArgs: '$ARGUMENTS',
   commandIntro: 'Use the `{{agent}}` agent for this task.',
+  hooks: 'claude-settings',
+  triggers: 'github-actions',
 };
 
 // ---------- minimal JSON Schema (draft-07 subset) validator ----------
@@ -232,6 +235,7 @@ export function validateConfig(root, config) {
     if (!(axis in config)) continue;
     for (const v of [].concat(config[axis])) if (!allowed.includes(v)) errs.push(`${axis}: unknown option "${v}" (have: ${allowed.join(', ')})`);
   }
+  errs.push(...validateIntegrations(config.integrations));
   return errs;
 }
 
@@ -247,6 +251,7 @@ export function configWarnings(root, config) {
   const idle = Object.keys(cat.options ?? {}).filter((a) => !wired.includes(a) && !(cat.connectorOnly ?? []).includes(a) && a in config && config[a].length > 0);
   if (connOnly.length) out.push(`connector config only, no agents or docs yet: ${connOnly.join(', ')}`);
   if (idle.length) out.push(`recorded in the manifest but not built yet: ${idle.join(', ')}`);
+  out.push(...integrationWarnings(config, listTargets(root).filter((n) => config.tools.includes(n)).map((n) => loadTarget(root, n))));
   return out;
 }
 
@@ -261,18 +266,7 @@ export function loadConfig(root) {
 
 // One entry per MCP server the chosen options need, for example jira and confluence share "atlassian".
 export function selectedConnectors(root, config) {
-  const cat = loadCatalog(root);
-  const by = new Map();
-  for (const [axis, opts] of Object.entries(cat.connectors ?? {})) {
-    for (const o of config[axis] ?? []) {
-      const c = opts[o];
-      if (!c) continue;
-      const e = by.get(c.server) ?? { server: c.server, labels: [] };
-      if (!e.labels.includes(c.label)) e.labels.push(c.label);
-      by.set(c.server, e);
-    }
-  }
-  return [...by.values()].sort((a, b) => (a.server < b.server ? -1 : 1));
+  return optionConnectors(loadCatalog(root).connectors, config);
 }
 
 // What the config switches on and off. Memory tags are "stack-<name>" and "domain-<name>".

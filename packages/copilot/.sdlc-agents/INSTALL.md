@@ -24,7 +24,8 @@ Starter files are copied into your project once, then they are yours to edit:
    - Windows (PowerShell or cmd): `robocopy .sdlc-agents\starter . /E /XC /XN /XO`
 3. If `.github/copilot-instructions.md` already existed, yours was kept. Open `.sdlc-agents/starter/.github/copilot-instructions.md` and merge the sections you are missing.
 4. Fill in the TODOs in `.github/copilot-instructions.md`: project name, commands, identity provider, environments.
-5. Commit `.github/`, `docs/` and `.github/copilot-instructions.md` so the whole team shares them.
+5. Connectors: open `sdlc.connectors.json` in the project root, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .github/sdlc/connect.mjs --dry-run` and `node .github/sdlc/connect.mjs`. Copilot reads the MCP file `.vscode/mcp.json`, and VS Code asks for each token when the server starts. Hooks and triggers are not available for Copilot yet.
+6. Commit `.github/`, `docs/`, `.github/copilot-instructions.md` and `sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
 
 ## Use
 Read `.github/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.

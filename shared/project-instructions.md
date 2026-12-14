@@ -31,6 +31,7 @@ If your project already has this file, merge the sections you are missing instea
 
 ## SDLC agents
 - Roles: product-manager, spec, architect, planner, engineer, reviewer, qa-engineer, security-engineer, devops-engineer. `sdlc-lead` is the conductor that runs them in order. `sdlc-router` lists the agents and the order to use them. Commands such as `/sdlc-spec <feature>` start one stage, and `/sdlc-<workflow>` (for example `/sdlc-bugfix`) runs a whole workflow. Use `greenfield` for a new project and `brownfield` first on existing code.
+- Connectors (MCP servers, REST and search scripts, hooks, event triggers) are listed in `{{guide_dir}}/CONNECTORS.md`. Use them as described there, and never put a token in a file. To add or change one, edit `sdlc.connectors.json` and run `node {{guide_dir}}/connect.mjs`, or run `/sdlc-connect`.
 - Hand-off files live in `docs/<stage>/<feature>.md`. See `{{guide_dir}}/WORKFLOW.md`.
 - Do not edit the installed agent and skill files. Raise changes against the framework repository: TODO (URL).
 

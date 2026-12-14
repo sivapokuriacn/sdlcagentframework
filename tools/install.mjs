@@ -41,6 +41,7 @@ if (!user && !existsSync(dest)) fail(`project folder not found: ${positional[0]}
 
 let framework = 0, starterNew = 0, starterKept = 0;
 let instructionsKept = false;
+const mergeNotes = []; // starter files that already existed and differ from the new one: the team merges them by hand
 const put = (from, to, overwrite) => {
   if (!overwrite && existsSync(to)) return false;
   mkdirSync(dirname(to), { recursive: true });
@@ -63,6 +64,7 @@ for (const [rel] of walk(pkgDir)) {
     else {
       starterKept++;
       if (rel === STARTER + target.instructionsFile) instructionsKept = true;
+      else if (/^\.sdlc-agents\/starter\/(\.claude\/settings\.json|\.mcp\.json|\.vscode\/mcp\.json)$/.test(rel) && !readFileSync(from).equals(readFileSync(join(dest, rel.slice(STARTER.length))))) mergeNotes.push(rel.slice(STARTER.length));
     }
   } else { put(from, join(dest, rel), true); framework++; }
 }
@@ -74,4 +76,5 @@ if (instructionsKept) {
     console.log(`You already have a ${target.instructionsFile}. Please copy the docs/reference section from .sdlc-agents/starter/${target.instructionsFile} into it.`);
   }
 }
-console.log(user ? 'Start a new Claude Code session and run /agents.' : `Next: fill in the TODOs in the project instructions file, then read ${target.guideDir}/WORKFLOW.md.`);
+for (const f of mergeNotes) console.log(`You already have ${f}, so it was kept. Please merge the entries from .sdlc-agents/starter/${f} into it (hooks, MCP servers).`);
+console.log(user ? 'Start a new Claude Code session and run /list-agents.' : `Next: fill in the TODOs in the project instructions file, then read ${target.guideDir}/WORKFLOW.md.`);

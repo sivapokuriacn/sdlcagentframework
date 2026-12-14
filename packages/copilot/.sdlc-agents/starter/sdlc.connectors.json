@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "$note": "Edit this file, then run: node .github/sdlc/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under \"integrations\" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in \"integrations\", then replace the example values. Anything in the $ blocks is ignored.",
+  "options": {
+    "knowledge": [
+      "confluence",
+      "sharepoint",
+      "google-drive",
+      "local-files"
+    ],
+    "tracker": [
+      "github",
+      "jira"
+    ],
+    "host": [
+      "github",
+      "gitlab",
+      "bitbucket",
+      "azure"
+    ]
+  },
+  "integrations": {
+    "mcp": [],
+    "rest": [],
+    "rag": [],
+    "hooks": [
+      {
+        "action": "block-secrets"
+      },
+      {
+        "action": "block-dangerous-git"
+      }
+    ],
+    "triggers": []
+  },
+  "$examples-copy-from-here": {
+    "mcp": [
+      {
+        "name": "atlassian",
+        "label": "Jira + Confluence",
+        "url": "https://mcp.example.com/atlassian",
+        "tokenEnv": "ATLASSIAN_TOKEN"
+      }
+    ],
+    "rest": [
+      {
+        "name": "orders-api",
+        "label": "Orders service",
+        "baseUrl": "https://orders.example.com/api",
+        "tokenEnv": "ORDERS_API_TOKEN",
+        "calls": [
+          {
+            "name": "getOrder",
+            "method": "GET",
+            "path": "/orders/{id}",
+            "about": "fetch one order"
+          }
+        ]
+      }
+    ],
+    "rag": [
+      {
+        "name": "wiki-search",
+        "via": "mcp",
+        "url": "https://search.example.com/mcp",
+        "tokenEnv": "WIKI_SEARCH_TOKEN",
+        "tool": "search",
+        "indexes": [
+          "engineering-wiki"
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "action": "block-secrets"
+      },
+      {
+        "action": "block-dangerous-git"
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit|Write",
+        "command": "npm run lint --silent"
+      }
+    ],
+    "triggers": [
+      {
+        "name": "label-to-bugfix",
+        "on": "issue-labeled",
+        "label": "sdlc:bugfix",
+        "workflow": "bugfix"
+      },
+      {
+        "name": "review-new-prs",
+        "on": "pr-opened"
+      }
+    ]
+  }
+}

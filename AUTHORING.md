@@ -65,6 +65,11 @@ Every role needs at least one personality, one anti-trait, and one procedure (ai
 - Never hard-code a skills path. Write `{{skills_dir}}/<skill>/SKILL.md`. Tag it `stack-<name>` or `domain-<name>` if it only applies when that module is chosen in `sdlc.config.json`. The compiler fills in each target's folder (`.claude/skills`, `.github/skills`). `{{agents_dir}}` and `{{agent_ext}}` work the same way for the agents folder and file extension.
 - Tool names in `role.json` are Claude names. Each target maps them in `targets/<target>/target.json`. A tool with no mapping fails the build.
 
+## Integrations
+
+`tools/integrations.mjs` turns `config.integrations` into files. It is pure and never reads the environment or a token. To add a hook action, add it to `HOOK_ACTIONS` and a branch in `hookScript`, then test it in `tests/integrations.test.mjs` by running the script. A new connector type needs a list in `schema/config.schema.json`, a check in `validateIntegrations`, a builder, and a branch in the `integrations` kind in `tools/kinds.mjs`. A tool supports hooks or triggers only when its `target.json` has `hooks` or `triggers`; without them the build warns and skips.
+
+
 ## Workflows
 
 A workflow is `workflows/<name>.json`: `name` (same as the file), `mode` (`greenfield`, `brownfield` or `both`), `description` (max 140 characters), `slug` (what the files are named after, such as `feature` or `bug-id`), `useWhen` (one sentence), `before` (what must exist before you start), `doneWhen` (how you know it is finished), `example` (arguments for the command, such as `BUG-142 Login fails after a password reset`) and `steps`. A step has `id`, `agent`, `procedure`, `reads` (a list), `writes`, and optionally `when` (a condition the conductor asks the user about) and `repeat`. Use `{slug}` in a path where the slug goes.

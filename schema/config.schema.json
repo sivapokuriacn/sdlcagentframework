@@ -86,6 +86,45 @@
     },
     "$options": {
       "type": "object"
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mcp": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "rest": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "rag": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "$examples-copy-from-here": {
+      "type": "object"
     }
   }
 }

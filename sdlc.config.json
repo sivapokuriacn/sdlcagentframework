@@ -45,7 +45,84 @@
     "spike",
     "release"
   ],
-  "$note": "Everything is selected. Delete the values you do not use, then run: npm run compile:all. Values come from $options. Options marked planned in modules.json are accepted but add no content yet. An empty list [] means none.",
+  "integrations": {
+    "mcp": [],
+    "rest": [],
+    "rag": [],
+    "hooks": [
+      {
+        "action": "block-secrets"
+      },
+      {
+        "action": "block-dangerous-git"
+      }
+    ],
+    "triggers": []
+  },
+  "$note": "Everything is selected. Delete the values you do not use, then run: npm run compile:all. Values come from $options. Options marked planned in modules.json are accepted but add no content yet. An empty list [] means none. The integrations section adds connectors the option lists cannot express: see $examples-copy-from-here for one of each type, and copy an entry into its list. The two safety hooks are on by default: delete an entry from integrations.hooks to turn it off.",
+  "$examples-copy-from-here": {
+    "mcp": [
+      {
+        "name": "atlassian",
+        "label": "Jira + Confluence",
+        "url": "https://mcp.example.com/atlassian",
+        "tokenEnv": "ATLASSIAN_TOKEN"
+      }
+    ],
+    "rest": [
+      {
+        "name": "orders-api",
+        "label": "Orders service",
+        "baseUrl": "https://orders.example.com/api",
+        "tokenEnv": "ORDERS_API_TOKEN",
+        "calls": [
+          {
+            "name": "getOrder",
+            "method": "GET",
+            "path": "/orders/{id}",
+            "about": "fetch one order"
+          }
+        ]
+      }
+    ],
+    "rag": [
+      {
+        "name": "wiki-search",
+        "via": "mcp",
+        "url": "https://search.example.com/mcp",
+        "tokenEnv": "WIKI_SEARCH_TOKEN",
+        "tool": "search",
+        "indexes": [
+          "engineering-wiki"
+        ]
+      }
+    ],
+    "hooks": [
+      {
+        "action": "block-secrets"
+      },
+      {
+        "action": "block-dangerous-git"
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit|Write",
+        "command": "npm run lint --silent"
+      }
+    ],
+    "triggers": [
+      {
+        "name": "label-to-bugfix",
+        "on": "issue-labeled",
+        "label": "sdlc:bugfix",
+        "workflow": "bugfix"
+      },
+      {
+        "name": "review-new-prs",
+        "on": "pr-opened"
+      }
+    ]
+  },
   "$options": {
     "tools": [
       "claude",

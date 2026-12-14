@@ -10,12 +10,16 @@ Purpose: connect Confluence and SharePoint to Copilot in VS Code, then wire role
 - Check whether your organisation allows MCP servers in Copilot (an admin policy may control this).
 
 ## 1. Connect
+**The quick way.** One file, `sdlc.connectors.json` in the project root, holds every connector. You edit it and run one script.
+1. Open `sdlc.connectors.json`. Under `integrations`, add or change an entry in the list for its type: `mcp`, `rest`, `rag`, `hooks` or `triggers`. Copy a shape from the `$examples-copy-from-here` block and replace the example values. Put only a URL and the NAME of the environment variable that holds the token. Never put a token in the file. Use `options` for the tracker, knowledge source and host you picked. Edit only `integrations` and `options`: the `$` blocks are ignored.
+2. Run `node {{guide_dir}}/connect.mjs --dry-run` to see what it would write, then `node {{guide_dir}}/connect.mjs`. It needs Node 20 and is safe to run again. It keeps your own servers, settings and hooks.
+3. Set each environment variable it lists as NOT SET, on your machine, for example `export ATLASSIAN_TOKEN=...`. Never in a file.
+4. Reload VS Code, start each server from the MCP server list, enter the token when it asks, and confirm it shows as running and lists its tools.
+5. Fill in the table below and `docs/reference/integrations.md`. Or run `/sdlc-connect` and let the agent walk you through steps 1 to 4. `{{guide_dir}}/CONNECTORS.md` lists what is configured now.
+
 | Connector | Server name | Config location | Auth method | Approved by | Date |
 |---|---|---|---|---|---|
 {{connector_rows}}
-
-- Starter file: `.vscode/mcp.json.example` has one entry per connector listed above, generated from the options chosen in the framework's `sdlc.config.json`, with every value TBD. Copy it to `.vscode/mcp.json`, delete the `_comment` line and fill in the values. Or use your user configuration. Then start each server. Do not commit tokens. Use input prompts, environment variables or the OAuth flow.
-- Confirm the server shows as running and lists its tools.
 
 ## 2. Record the tool names
 Copilot agents reference MCP tools as `<server name>/<tool>`, or `<server name>/*` for every tool on a server. The docs do not state whether a single tool can be named, so test it.

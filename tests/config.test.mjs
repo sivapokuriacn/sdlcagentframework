@@ -117,8 +117,9 @@ test('every option in the catalog validates, and choices that build nothing yet 
   assert.match(w, /connector config only, no agents or docs yet: tracker, knowledge, host/);
   assert.match(w, /not built yet: identity$/m);
   assert.ok(!/scenarios/.test(w), 'scenarios now build workflows');
-  assert.equal(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: ['github'], identity: [] }).join(), 'connector config only, no agents or docs yet: host');
-  assert.deepEqual(configWarnings(root, { ...base, stacks: [], domains: [], tracker: [], knowledge: [], host: [], identity: [] }), []);
+  assert.equal(configWarnings(root, { ...base, tools: ['claude'], stacks: [], domains: [], tracker: [], knowledge: [], host: ['github'], identity: [] }).join(), 'connector config only, no agents or docs yet: host');
+  assert.deepEqual(configWarnings(root, { ...base, tools: ['claude'], stacks: [], domains: [], tracker: [], knowledge: [], host: [], identity: [] }), []);
+  assert.match(configWarnings(root, base).join('\n'), /copilot: hooks are not supported for this tool yet, so 2 hook\(s\) were skipped/);
 });
 
 test('sdlc.config.json lists every accepted option, kept in step with the catalog', () => {
@@ -146,7 +147,7 @@ test('the example connector files and the setup guide are generated from the con
   const inputs = JSON.parse(g.get('.sdlc-agents/starter/.vscode/mcp.json.example').toString()).inputs.map((i) => i.id);
   assert.deepEqual(inputs, ['TBD_ATLASSIAN_TOKEN', 'TBD_SHAREPOINT_TOKEN']);
   const guide = c.get('.sdlc-agents/starter/docs/reference/mcp-setup.md').toString();
-  assert.match(guide, /\| Confluence \+ Jira \| atlassian \| TBD/);
+  assert.match(guide, /\| Confluence \+ Jira \| atlassian \| project \| TBD/);
   assert.match(guide, /\| SharePoint \(Microsoft 365\) \| sharepoint \|/);
   assert.ok(!guide.includes('{{connector_rows}}'));
   assert.ok(!/google-drive|gitlab|azure-devops/.test(c.get('.sdlc-agents/starter/.mcp.json.example').toString()));

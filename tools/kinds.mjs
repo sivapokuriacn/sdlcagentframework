@@ -5,8 +5,9 @@
 // Handlers receive ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes }.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
+import { listRoles, listTargets, loadAndCompile, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, loadCatalog, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
 import { walk } from './fsutil.mjs';
+import { integrationFiles, mergeMcp } from './integrations.mjs';
 
 const text = (p) => readFileSync(p, 'utf8');
 
@@ -148,33 +149,60 @@ const starter = {
   },
 };
 
-// Connector example file: one placeholder entry per MCP server the chosen options need. Every value stays TBD.
+// The MCP setup guide: one row per server the chosen options and integrations.mcp / integrations.rag need.
+// The MCP config files themselves come from the integrations kind below. Tokens are only ever ${ENV_VAR} names.
 const connectors = {
   name: 'connectors',
   build({ root, target, config, files, STARTER }) {
-    const conns = selectedConnectors(root, config);
-    const ex = target.mcpExample;
-    if (ex && conns.length) {
-      const envName = (s) => s.toUpperCase().replace(/-/g, '_');
-      const entries = Object.fromEntries(conns.map((c) => [c.server, {
-        type: 'http',
-        url: 'TBD',
-        headers: { Authorization: ex.auth === 'input' ? `Bearer \${input:TBD_${envName(c.server)}_TOKEN}` : `Bearer \${TBD_${envName(c.server)}_TOKEN_ENV_VAR}` },
-      }]));
-      const comment = ex.auth === 'input'
-        ? `EXAMPLE, generated from sdlc.config.json for: ${conns.map((c) => `${c.server} (${c.labels.join(' + ')})`).join(', ')}. Copy to ${ex.path.replace('.example', '')}, delete this _comment line, replace every TBD, then start each server from VS Code. Never put a token in this file: VS Code asks for it through the inputs below. Check the current VS Code MCP docs, because the format changes.`
-        : `EXAMPLE, generated from sdlc.config.json for: ${conns.map((c) => `${c.server} (${c.labels.join(' + ')})`).join(', ')}. Copy to ${ex.path.replace('.example', '')}, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use \${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.`;
-      const doc = { _comment: comment, [ex.rootKey]: entries };
-      if (ex.auth === 'input') doc.inputs = conns.map((c) => ({ type: 'promptString', id: `TBD_${envName(c.server)}_TOKEN`, description: 'TBD', password: true }));
-      files.set(posix.join(STARTER, ex.path), Buffer.from(JSON.stringify(doc, null, 2) + '\n'));
-    }
+    const servers = mergeMcp(selectedConnectors(root, config), config.integrations);
     const setup = posix.join(STARTER, 'docs/reference/mcp-setup.md');
     if (files.has(setup)) {
-      const rows = conns.length
-        ? conns.map((c) => `| ${c.labels.join(' + ')} | ${c.server} | TBD | TBD | TBD | TBD |`).join('\n')
+      const rows = servers.length
+        ? servers.map((c) => `| ${c.labels.join(' + ') || 'integration'} | ${c.server} | project | ${c.command ? `runs ${c.command}${(c.envVars ?? []).length ? `, env ${c.envVars.join(', ')}` : ''}` : c.tokenEnv ? `token in env ${c.tokenEnv}` : 'TBD'} | TBD | TBD |`).join('\n')
         : '| (no connector selected in sdlc.config.json) | | | | | |';
-      files.set(setup, Buffer.from(files.get(setup).toString('utf8').replace('{{connector_rows}}', rows)));
+      files.set(setup, Buffer.from(files.get(setup).toString('utf8').replaceAll('{{guide_dir}}', guideDir(target)).replace('{{connector_rows}}', rows)));
     }
+  },
+};
+
+// REST and search scripts, hooks, event triggers and the connectors guide, all from config.integrations.
+// Scripts and hook programs are framework files (overwritten on update). The MCP files, settings.json and trigger
+// workflows are starter files, copied only when missing. The package also gets sdlc.connectors.json, the one file a
+// project edits, and connect.mjs, which applies it with the same generator the build uses.
+const integrations = {
+  name: 'integrations',
+  build({ root, target, config, files, STARTER, notes }) {
+    const dir = guideDir(target);
+    const workflowNames = loadWorkflows(root, config).map((w) => w.name);
+    const r = integrationFiles({ optionConns: selectedConnectors(root, config), integrations: config.integrations ?? {}, target, workflowNames });
+    for (const [rel, c] of r.files) files.set(rel, Buffer.from(c));
+    for (const [rel, c] of r.starter) files.set(posix.join(STARTER, rel), Buffer.from(c));
+
+    // Let the agents run the REST scripts without a prompt each time, as a suggestion the team merges.
+    const sug = posix.join(STARTER, '.claude/settings.sdlc-suggested.json');
+    if (files.has(sug) && r.allow.length) {
+      const j = JSON.parse(files.get(sug).toString('utf8'));
+      j.permissions.allow.push(...r.allow);
+      files.set(sug, Buffer.from(JSON.stringify(j, null, 2) + '\n'));
+    }
+
+    // The project's one connector file, filled from this build's config, and the script that applies it.
+    const project = {
+      version: 1,
+      $note: `Edit this file, then run: node ${dir}/connect.mjs . It writes the connector files for this project. Put only URLs and the NAME of the environment variable that holds each token here, never a token. Add or change connectors under "integrations" only. The block named $examples-copy-from-here is reference: copy an entry from it into the matching list in "integrations", then replace the example values. Anything in the $ blocks is ignored.`,
+      options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, config[a] ?? []])),
+      integrations: { mcp: [], rest: [], rag: [], hooks: [], triggers: [], ...(config.integrations ?? {}) },
+      '$examples-copy-from-here': config['$examples-copy-from-here'] ?? {},
+    };
+    files.set(posix.join(STARTER, 'sdlc.connectors.json'), Buffer.from(JSON.stringify(project, null, 2) + '\n'));
+    files.set(`${dir}/connect.mjs`, readFileSync(join(root, 'tools', 'connect-cli.mjs')));
+    files.set(`${dir}/lib/integrations.mjs`, readFileSync(join(root, 'tools', 'integrations.mjs')));
+    files.set(`${dir}/connect.config.json`, Buffer.from(JSON.stringify({
+      target: { name: target.name, guideDir: dir, mcpExample: target.mcpExample ?? null, hooks: target.hooks ?? null, triggers: target.triggers ?? null },
+      connectors: loadCatalog(root).connectors ?? {},
+      options: Object.fromEntries(Object.keys(loadCatalog(root).connectors ?? {}).map((a) => [a, loadCatalog(root).options?.[a] ?? []])),
+      workflows: workflowNames,
+    }, null, 2) + '\n'));
   },
 };
 
@@ -208,4 +236,4 @@ const install = {
   },
 };
 
-export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, workflow, overlay, install];
+export const KINDS = [agents, commands, workflowCommands, skills, starter, connectors, integrations, workflow, overlay, install];

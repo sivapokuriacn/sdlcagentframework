@@ -25,7 +25,8 @@ Starter files are copied into your project once, then they are yours to edit:
    - Windows (PowerShell or cmd): `robocopy .sdlc-agents\starter . /E /XC /XN /XO`
 3. If `CLAUDE.md` already existed, yours was kept (`node tools/install.mjs` prints a reminder). Open `.sdlc-agents/starter/CLAUDE.md` and merge the sections you are missing.
 4. Fill in the TODOs in `CLAUDE.md`: project name, commands, identity provider, environments.
-5. Commit `.claude/`, `docs/` and `CLAUDE.md` so the whole team shares them.
+5. Connectors: open `sdlc.connectors.json` in the project root, fill in any entry you need (URLs and the NAME of each token's environment variable, never a token), then run `node .claude/sdlc/connect.mjs --dry-run` and `node .claude/sdlc/connect.mjs`. Set each environment variable on your own machine. If `.claude/settings.json` already existed, the script merges the hooks into it and keeps your settings.
+6. Commit `.claude/`, `docs/`, `CLAUDE.md` and `sdlc.connectors.json` so the whole team shares them. Do not commit tokens.
 
 ## Use
 Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what it reads and writes, and a starter prompt. Run the stages in order for each feature.
@@ -41,7 +42,7 @@ Read `.claude/sdlc/WORKFLOW.md`. It lists each stage, which agent to use, what i
 - Agents that have Write may write only their own `docs/` file. That is an instruction, not enforcement. Use permissions or hooks for a hard guarantee.
 
 ## Quick check
-1. In a new Claude Code session run `/agents`. All 9 role agents `sdlc-lead` and `sdlc-router` should be listed.
+1. In a new Claude Code session run `/list-agents`. All 11 agents, including `sdlc-lead` and `sdlc-router`, should be listed.
 2. Type `/sdlc-` in a new session. The stage commands should appear. Run `/sdlc-agents bug fix` and check it lists the installed agents and an order. If the feature name does not reach the agent, tell us, because the argument placeholder is unverified.
 3. Run `/sdlc-bugfix BUG-1 test` and check it starts `qa-engineer` first, then stops for your approval. If the agents are not started, check that the Agent tool is allowed in the session.
 4. Ask the spec agent to write a spec for a tiny feature from a two-line requirement. It should read `.claude/skills/spec-driven-development/SKILL.md` and write `docs/specs/<feature>.md` with numbered requirements and Given/When/Then criteria.

@@ -1,0 +1,321 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { spawn, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadConfig, validateConfig } from '../tools/compile.mjs';
+import { buildPackage, unzip } from '../tools/pack.mjs';
+import { validateIntegrations, hookScript, restScript, restConnectors } from '../tools/integrations.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const config = loadConfig(root);
+const examples = config['$examples-copy-from-here'];
+const full = { ...config, integrations: examples };
+const build = (t, c = full) => unzip(buildPackage(root, t, c).zip);
+const S = '.sdlc-agents/starter/';
+
+test('the shipped config has only the two safety hooks, and every example in it is valid', () => {
+  assert.deepEqual(Object.keys(config.integrations).sort(), ['hooks', 'mcp', 'rag', 'rest', 'triggers']);
+  assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }], 'the two safety hooks are on by default');
+  assert.ok(['mcp', 'rest', 'rag', 'triggers'].every((k) => config.integrations[k].length === 0));
+  assert.deepEqual(validateIntegrations(examples), []);
+  assert.deepEqual(validateConfig(root, full), []);
+});
+
+test('validation rejects tokens in place of names, bad URLs, unknown actions and path tricks', () => {
+  const bad = (i, re) => assert.match(validateIntegrations(i).join('\n'), re);
+  bad({ mcp: [{ name: 'x', url: 'https://a.example', tokenEnv: 'ghp_realtoken123' }] }, /environment variable NAME/);
+  bad({ mcp: [{ name: 'x', url: 'http://evil.example', tokenEnv: 'X_TOKEN' }] }, /https/);
+  bad({ rest: [{ name: 'r', baseUrl: 'https://a.example', tokenEnv: 'R_TOKEN', calls: [{ name: 'del', method: 'DELETE', path: '/x' }] }] }, /DELETE/);
+  bad({ rest: [{ name: 'r', baseUrl: 'https://a.example', tokenEnv: 'R_TOKEN', calls: [{ name: 'a', method: 'GET', path: '/../etc' }] }] }, /path/);
+  bad({ hooks: [{ action: 'nuke' }] }, /unknown "nuke"/);
+  bad({ hooks: [{ command: 'npm test' }] }, /event/);
+  bad({ triggers: [{ name: 't', on: 'issue-labeled', label: "x'; rm", workflow: 'bugfix' }] }, /label/);
+  bad({ rag: [{ name: 'w', via: 'mcp', url: 'https://a.example', tokenEnv: 'W_TOKEN' }] }, /tool/);
+  bad({ mcp: [{ name: 'dup', command: 'npx' }], triggers: [] , webhooks: [] }, /unknown type/);
+  bad({ rest: [{ name: 'same', baseUrl: 'https://a.example', tokenEnv: 'A_TOKEN', calls: [{ name: 'a', method: 'GET', path: '/a' }] }], rag: [{ name: 'same', via: 'rest', url: 'https://b.example', tokenEnv: 'B_TOKEN' }] }, /already used/);
+});
+
+test('mcp: servers with values go to the live file, the rest to the example; tokens are only ${ENV} names', () => {
+  const c = build('claude');
+  const live = JSON.parse(c.get(S + '.mcp.json').toString());
+  assert.deepEqual(Object.keys(live.mcpServers), ['atlassian', 'wiki-search']);
+  assert.equal(live.mcpServers['wiki-search'].url, 'https://search.example.com/mcp');
+  assert.equal(live.mcpServers['wiki-search'].headers.Authorization, 'Bearer ${WIKI_SEARCH_TOKEN}');
+  assert.equal(live.mcpServers.atlassian.headers.Authorization, 'Bearer ${ATLASSIAN_TOKEN}');
+  assert.ok(!('_comment' in live));
+  // the options with no values yet (github, gitlab, sharepoint ...) stay in the example, with TBD
+  const ex = JSON.parse(c.get(S + '.mcp.json.example').toString());
+  assert.ok('github' in ex.mcpServers && 'gitlab' in ex.mcpServers && !('atlassian' in ex.mcpServers));
+  assert.match(JSON.stringify(ex), /TBD/);
+  // everything configured: no example file at all
+  const all = build('claude', { ...full, tracker: [], knowledge: [], host: [] });
+  assert.ok(all.has(S + '.mcp.json') && !all.has(S + '.mcp.json.example'));
+  // nothing configured: example only, as before
+  const none = build('claude', config);
+  assert.ok(none.has(S + '.mcp.json.example') && !none.has(S + '.mcp.json'));
+  const co = build('copilot', { ...full, tracker: [], knowledge: [], host: [], integrations: { ...examples, rest: [], mcp: [examples.mcp[0]] } });
+  const v = JSON.parse(co.get(S + '.vscode/mcp.json').toString());
+  assert.equal(v.servers.atlassian.headers.Authorization, 'Bearer ${input:ATLASSIAN_TOKEN}');
+  assert.ok(v.inputs.some((x) => x.id === 'ATLASSIAN_TOKEN' && x.password === true));
+});
+
+test('rest: one script per connector, listed in the guide, and allowed in the suggested settings', () => {
+  const c = build('claude');
+  const script = c.get('.claude/sdlc/connectors/orders-api.mjs').toString();
+  assert.match(script, /ORDERS_API_TOKEN/);
+  assert.ok(!/[Bb]earer [A-Za-z0-9]{20,}/.test(script));
+  assert.ok(c.has('.claude/sdlc/connectors/wiki-search.mjs') === false, 'a rag via mcp has no script');
+  const guide = c.get('.claude/sdlc/CONNECTORS.md').toString();
+  assert.match(guide, /node \.claude\/sdlc\/connectors\/orders-api\.mjs <call>/);
+  assert.match(guide, /\| getOrder \| GET \/orders\/\{id\} \|/);
+  const sug = JSON.parse(c.get(S + '.claude/settings.sdlc-suggested.json').toString());
+  assert.ok(sug.permissions.allow.includes('Bash(node .claude/sdlc/connectors/orders-api.mjs:*)'));
+  assert.ok(build('copilot').has('.github/sdlc/connectors/orders-api.mjs'));
+});
+
+test('rest script: calls only what is listed, sends the token from the environment, never prints it', async () => {
+  const seen = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (d) => (body += d));
+    req.on('end', () => { seen.push({ method: req.method, url: req.url, auth: req.headers.authorization, body }); res.setHeader('content-type', 'application/json'); res.end('{"ok":true}'); });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-rest-'));
+  const [orders] = restConnectors({ rest: [{ name: 'orders-api', baseUrl: base, tokenEnv: 'ORDERS_API_TOKEN', calls: [{ name: 'getOrder', method: 'GET', path: '/orders/{id}' }, { name: 'addNote', method: 'POST', path: '/orders/{id}/notes' }] }] });
+  const file = join(dir, 'orders-api.mjs');
+  writeFileSync(file, restScript(orders));
+  const run = (args, env = { ORDERS_API_TOKEN: 'SECRET-VALUE-1' }) => new Promise((resolve) => {
+    const p = spawn(process.execPath, [file, ...args], { env: { PATH: process.env.PATH, ...env } });
+    let out = '', err = '';
+    p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+    p.on('close', (code) => resolve({ code, out, err }));
+  });
+  try {
+    const ok = await run(['getOrder', 'id=A/1', 'expand=items']);
+    assert.equal(ok.code, 0);
+    assert.match(ok.out, /HTTP 200/);
+    assert.ok(!ok.out.includes('SECRET-VALUE-1'));
+    assert.deepEqual([seen[0].method, seen[0].url, seen[0].auth], ['GET', '/api/orders/A%2F1?expand=items', 'Bearer SECRET-VALUE-1']);
+    await run(['addNote', 'id=7', 'text=hello']);
+    assert.deepEqual(JSON.parse(seen[1].body), { text: 'hello' });
+    assert.equal(seen[1].url, '/api/orders/7/notes');
+    const unknown = await run(['deleteOrder', 'id=1']);
+    assert.equal(unknown.code, 2);
+    assert.match(unknown.err, /Calls: getOrder, addNote/);
+    const noToken = await run(['getOrder', 'id=1'], {});
+    assert.equal(noToken.code, 2);
+    assert.match(noToken.err, /ORDERS_API_TOKEN/);
+    assert.equal(seen.length, 2, 'blocked calls never reached the server');
+  } finally { server.close(); }
+});
+
+test('rag via rest becomes a search call with the indexes as defaults; via mcp becomes an MCP server', () => {
+  const [r] = restConnectors({ rag: [{ name: 'kb', via: 'rest', url: 'https://kb.example.com', tokenEnv: 'KB_TOKEN', indexes: ['wiki', 'runbooks'] }] });
+  assert.equal(r.calls[0].name, 'search');
+  assert.deepEqual(r.bodyDefaults, { indexes: ['wiki', 'runbooks'] });
+  assert.match(restScript(r), /BODY_DEFAULTS = \{\s*"indexes"/);
+  const guide = build('claude').get('.claude/sdlc/CONNECTORS.md').toString();
+  assert.match(guide, /\| wiki-search \| .*\(search\)/);
+});
+
+test('hooks: scripts block secrets and dangerous git, and allow normal work', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-hook-'));
+  const run = (action, tool, args) => {
+    const f = join(dir, `${action}.mjs`);
+    writeFileSync(f, hookScript(action));
+    return spawnSync(process.execPath, [f], { input: JSON.stringify({ tool_name: tool, tool_input: args }), encoding: 'utf8' });
+  };
+  const blocked = (action, tool, args) => { const r = run(action, tool, args); assert.equal(r.status, 2, JSON.stringify(args)); assert.match(r.stderr, /Blocked/); };
+  const allowed = (action, tool, args) => assert.equal(run(action, tool, args).status, 0, JSON.stringify(args));
+  const pad = 'x'.repeat(36);
+  blocked('block-secrets', 'Write', { file_path: '/p/.env', content: 'A=1' });
+  blocked('block-secrets', 'Write', { file_path: '/p/key.pem', content: 'x' });
+  blocked('block-secrets', 'Edit', { file_path: '/p/a.js', new_string: `const t = "ghp_${pad}"` });
+  blocked('block-secrets', 'Bash', { command: 'echo -----BEGIN RSA PRIVATE KEY----- > k' });
+  blocked('block-secrets', 'Bash', { command: 'cat .env' });
+  allowed('block-secrets', 'Write', { file_path: '/p/.env.example', content: 'A=' });
+  allowed('block-secrets', 'Write', { file_path: '/p/README.md', content: 'use the ORDERS_API_TOKEN variable' });
+  allowed('block-secrets', 'Bash', { command: 'cat .env.example' });
+  blocked('block-dangerous-git', 'Bash', { command: 'git push --force origin feature' });
+  blocked('block-dangerous-git', 'Bash', { command: 'git push origin main' });
+  blocked('block-dangerous-git', 'Bash', { command: 'git commit -m x --no-verify' });
+  blocked('block-dangerous-git', 'Bash', { command: 'git reset --hard HEAD~3' });
+  allowed('block-dangerous-git', 'Bash', { command: 'git push -u origin feature/order-history' });
+  allowed('block-dangerous-git', 'Bash', { command: 'git status' });
+  allowed('block-dangerous-git', 'Read', { file_path: '/p/a' });
+});
+
+test('hooks: Claude gets a settings.json starter with grouped hooks and the scripts; Copilot skips them with a warning', () => {
+  const c = build('claude');
+  const s = JSON.parse(c.get(S + '.claude/settings.json').toString());
+  const pre = s.hooks.PreToolUse;
+  assert.deepEqual(pre.map((g) => g.matcher), ['Bash', 'Write|Edit|MultiEdit|Bash']);
+  assert.match(pre[1].hooks[0].command, /^node "\$CLAUDE_PROJECT_DIR\/\.claude\/sdlc\/hooks\/block-secrets\.mjs"$/);
+  assert.equal(s.hooks.PostToolUse[0].hooks[0].command, 'npm run lint --silent');
+  assert.ok(c.has('.claude/sdlc/hooks/block-secrets.mjs') && c.has('.claude/sdlc/hooks/block-dangerous-git.mjs'));
+  const co = build('copilot');
+  assert.ok(![...co.keys()].some((k) => k.includes('/hooks/') || k.endsWith('settings.json')));
+  assert.ok(!build('claude', { ...config, integrations: { ...config.integrations, hooks: [] } }).has(S + '.claude/settings.json'));
+});
+
+test('triggers: workflow files use only numbers from the event, and Copilot skips them', () => {
+  const c = build('claude');
+  const label = c.get(S + '.github/workflows/sdlc-label-to-bugfix.yml').toString();
+  assert.match(label, /github\.event\.label\.name == 'sdlc:bugfix'/);
+  assert.match(label, /\/sdlc-bugfix for issue number \$\{\{ github\.event\.issue\.number \}\}/);
+  assert.ok(!/github\.event\.issue\.(title|body)/.test(label));
+  assert.match(label, /ANTHROPIC_API_KEY/);
+  const pr = c.get(S + '.github/workflows/sdlc-review-new-prs.yml').toString();
+  assert.match(pr, /\/sdlc-pr-review for pull request number/);
+  assert.match(pr, /Never approve, request changes through the CLI, or merge/);
+  assert.ok(![...build('copilot').keys()].some((k) => k.includes('.github/workflows')));
+  assert.throws(() => build('claude', { ...full, scenarios: ['feature'] }), /workflow "bugfix" is not in scenarios/);
+});
+
+test('the default package has the two safety hooks and nothing else new besides the guide', () => {
+  const c = build('claude', config);
+  const guide = c.get('.claude/sdlc/CONNECTORS.md').toString();
+  assert.match(guide, /`block-secrets`/);
+  assert.match(guide, /## REST and search APIs\n\nNone\./);
+  assert.ok(c.has('.claude/sdlc/hooks/block-secrets.mjs') && c.has(S + '.claude/settings.json'));
+  assert.ok(![...c.keys()].some((k) => k.includes('/connectors/') || k.includes('.github/workflows')));
+  assert.ok(![...build('copilot', config).keys()].some((k) => k.includes('/hooks/')));
+});
+
+// ---------- the project side: one file, sdlc.connectors.json, applied by connect.mjs ----------
+
+import { mkdirSync, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+
+// Install a built package into a fresh folder the way install.mjs does: framework files as they are, starter files
+// copied to the project root.
+function install(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'sdlc-proj-'));
+  for (const [rel, data] of files) {
+    const to = rel.startsWith(S) ? rel.slice(S.length) : rel;
+    mkdirSync(dirname(join(dir, to)), { recursive: true });
+    writeFileSync(join(dir, to), data);
+  }
+  return dir;
+}
+const tree = (dir, base = dir, out = {}) => {
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) tree(p, base, out);
+    else out[p.slice(base.length + 1)] = readFileSync(p, 'utf8');
+  }
+  return out;
+};
+const connect = (dir, guide, extra = []) => spawnSync(process.execPath, [join(dir, guide, 'connect.mjs'), ...extra], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH } });
+const readJ = (dir, rel) => JSON.parse(readFileSync(join(dir, rel), 'utf8'));
+
+test('the package ships one project file and the script that applies it', () => {
+  const c = build('claude');
+  assert.ok(c.has(S + 'sdlc.connectors.json') && c.has('.claude/sdlc/connect.mjs') && c.has('.claude/sdlc/lib/integrations.mjs') && c.has('.claude/sdlc/connect.config.json'));
+  const f = JSON.parse(c.get(S + 'sdlc.connectors.json').toString());
+  assert.deepEqual(Object.keys(f.integrations), ['mcp', 'rest', 'rag', 'hooks', 'triggers']);
+  assert.deepEqual(f.options.tracker, config.tracker);
+  assert.ok(build('copilot').has('.github/sdlc/connect.mjs'));
+});
+
+test('running connect.mjs on the shipped file reproduces what the build already wrote', () => {
+  for (const [t, guide] of [['claude', '.claude/sdlc'], ['copilot', '.github/sdlc']]) {
+    const files = build(t, full);
+    const dir = install(files);
+    const before = tree(dir);
+    const r = connect(dir, guide);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(tree(dir), before, `${t}: the second pass changed a file`);
+    assert.match(r.stdout, /ORDERS_API_TOKEN\s+NOT SET/);
+  }
+});
+
+test('editing the one file and running the script adds connectors and keeps what the project already had', () => {
+  const dir = install(build('claude', config));
+  // the project already has its own server and its own settings
+  writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { mine: { type: 'http', url: 'https://mine.example.com' } } }));
+  writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify({ permissions: { allow: ['Bash(npm test:*)'] }, hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'echo mine' }] }] } }));
+  const f = readJ(dir, 'sdlc.connectors.json');
+  f.options = { tracker: ['jira'], knowledge: [], host: [] };
+  f.integrations.mcp.push(examples.mcp[0]);
+  f.integrations.rest.push(examples.rest[0]);
+  f.integrations.hooks.push({ event: 'PostToolUse', matcher: 'Edit|Write', command: 'npm run lint --silent' });
+  f.integrations.triggers.push(examples.triggers[1]);
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  const r = connect(dir, '.claude/sdlc');
+  assert.equal(r.status, 0, r.stderr);
+  const mcp = readJ(dir, '.mcp.json');
+  assert.deepEqual(Object.keys(mcp.mcpServers).sort(), ['atlassian', 'mine']);
+  assert.equal(mcp.mcpServers.atlassian.headers.Authorization, 'Bearer ${ATLASSIAN_TOKEN}');
+  assert.ok(!existsSync(join(dir, '.mcp.json.example')), 'no server is left with TBD, so the stale example is removed');
+  assert.ok(existsSync(join(dir, '.claude/sdlc/connectors/orders-api.mjs')));
+  const s = readJ(dir, '.claude/settings.json');
+  assert.deepEqual(s.permissions.allow, ['Bash(npm test:*)']);
+  const pre = s.hooks.PreToolUse.find((g) => g.matcher === 'Bash').hooks.map((h) => h.command);
+  assert.ok(pre.includes('echo mine') && pre.some((c) => c.includes('block-dangerous-git')));
+  assert.equal(s.hooks.PostToolUse[0].hooks[0].command, 'npm run lint --silent');
+  assert.match(readFileSync(join(dir, '.github/workflows/sdlc-review-new-prs.yml'), 'utf8'), /sdlc-pr-review/);
+  const again = tree(dir);
+  assert.equal(connect(dir, '.claude/sdlc').status, 0);
+  assert.deepEqual(tree(dir), again, 'running it twice changes nothing');
+});
+
+test('connect.mjs refuses a bad file, writes nothing on --dry-run, and leaves a hand-written workflow alone', () => {
+  const dir = install(build('claude', config));
+  const before = tree(dir);
+  const f = readJ(dir, 'sdlc.connectors.json');
+  f.integrations.mcp.push({ name: 'x', url: 'https://x.example.com', tokenEnv: 'sk-ant-real-token-value' });
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  const bad = connect(dir, '.claude/sdlc');
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /environment variable NAME/);
+  assert.ok(!bad.stderr.includes('sk-ant-real-token-value') && !bad.stdout.includes('sk-ant-real-token-value'), 'a pasted token is never echoed');
+  f.integrations.mcp.pop();
+  f.integrations.mcp.push(examples.mcp[0]);
+  f.integrations.triggers.push(examples.triggers[1]);
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  const snap = tree(dir);
+  const dry = connect(dir, '.claude/sdlc', ['--dry-run']);
+  assert.equal(dry.status, 0);
+  assert.match(dry.stdout, /would write\s+\.mcp\.json/);
+  assert.deepEqual(tree(dir), snap, '--dry-run writes nothing');
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  writeFileSync(join(dir, '.github/workflows/sdlc-review-new-prs.yml'), 'name: mine\n');
+  const kept = connect(dir, '.claude/sdlc');
+  assert.match(kept.stdout, /kept\s+\.github\/workflows\/sdlc-review-new-prs\.yml/);
+  assert.equal(readFileSync(join(dir, '.github/workflows/sdlc-review-new-prs.yml'), 'utf8'), 'name: mine\n');
+  assert.notDeepEqual(tree(dir), before);
+});
+
+test('connect.mjs for Copilot skips hooks and triggers and writes the VS Code MCP file with input prompts', () => {
+  const dir = install(build('copilot', config));
+  const f = readJ(dir, 'sdlc.connectors.json');
+  f.options = { tracker: [], knowledge: [], host: [] };
+  f.integrations.mcp.push(examples.mcp[0]);
+  f.integrations.hooks = [{ action: 'block-secrets' }];
+  f.integrations.triggers.push(examples.triggers[1]);
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  const r = connect(dir, '.github/sdlc');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readJ(dir, '.vscode/mcp.json').servers.atlassian.headers.Authorization, 'Bearer ${input:ATLASSIAN_TOKEN}');
+  assert.ok(!existsSync(join(dir, '.claude')) && !existsSync(join(dir, '.github/workflows')));
+});
+
+test('connect.mjs warns about example.com URLs copied from the examples, and ignores the examples block', () => {
+  const dir = install(build('claude', config));
+  const f = readJ(dir, 'sdlc.connectors.json');
+  assert.ok('$examples-copy-from-here' in f && !('$integrationExamples' in f));
+  f.integrations.mcp.push(examples.mcp[0]);
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  const r = connect(dir, '.claude/sdlc');
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Warning: mcp "atlassian" still uses an example URL \(https:\/\/mcp\.example\.com\/atlassian\)/);
+  f.integrations.mcp[0].url = 'https://mcp.mycompany.com/atlassian';
+  writeFileSync(join(dir, 'sdlc.connectors.json'), JSON.stringify(f));
+  assert.ok(!connect(dir, '.claude/sdlc').stdout.includes('Warning'));
+});

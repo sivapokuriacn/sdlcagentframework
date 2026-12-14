@@ -1,5 +1,5 @@
 Help me set up the connectors for this project.
 
-Server (optional): {{args}}
+Connector (optional): {{args}}
 
-If the server above is empty, go through each server in the example connector file, one at a time. The agent never asks me to paste a secret into this chat and never writes the live config file. It writes the setup status into docs/reference/mcp-setup.md. After each server, stop and ask me whether it connected.
+The one file to edit is sdlc.connectors.json in the project root. If the connector above is empty, go through each entry in that file, one at a time, and fill in what is missing. The agent writes only URLs and the NAME of the environment variable that holds each token, never a token. It then runs node connect.mjs from the guide folder, first as a dry run, to write the MCP config, REST and search scripts, hooks and workflows. It never asks me to paste a secret into this chat and never writes .mcp.json itself. After each server, stop and ask me whether it connected.
