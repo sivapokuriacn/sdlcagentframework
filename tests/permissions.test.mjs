@@ -76,3 +76,16 @@ test('update.sh --yes applies the permissions, and --no-permissions leaves setti
   assert.match(run(a).stdout, /already applied/);
   rmSync(a, { recursive: true });
 });
+
+test('the agents that run commands are told to edit with the editing tools, and the build commands they use are allowed', () => {
+  for (const r of ['engineer', 'qa-engineer', 'devops-engineer']) {
+    for (const f of [`packages/claude/.claude/agents/${r}.md`, `packages/copilot/.github/agents/${r}.agent.md`]) {
+      assert.match(readFileSync(join(root, f), 'utf8'), /Change files with the Edit and Write tools/, f);
+    }
+  }
+  const d = installed();
+  const allow = JSON.parse(readFileSync(join(d, '.sdlc-agents/starter/.claude/settings.sdlc-suggested.json'), 'utf8')).permissions.allow;
+  for (const l of ['Bash(export:*)', 'Bash(./gradlew test:*)', 'Bash(./gradlew check:*)', 'Bash(npm ci:*)', 'Bash(grep:*)']) assert.ok(allow.includes(l), l);
+  assert.ok(!allow.some((l) => /^Bash\((python3?|sh|bash|cat|node|perl|sed):\*\)$/.test(l)), 'no interpreter or cat that can write a file is allowed');
+  rmSync(d, { recursive: true });
+});

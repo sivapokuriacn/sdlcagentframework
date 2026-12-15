@@ -1,6 +1,6 @@
 {
   "name": "engineer",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Use for implementation, refactoring and debugging. Reads a file before editing it. Implements stories from docs/stories/<feature>.md.",
   "tools": [
     "Read",

@@ -137,6 +137,13 @@
       "importance": 10,
       "content": "Use Bash for builds, tests, linters, local git and the project's own scripts. Do not use it to install global tools, download and run unknown scripts, change system settings, or reach the network except through the build tool. Never run a destructive command (rm -rf, git reset --hard, a force-push) without the user's explicit yes.",
       "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Edit with the editing tools, not the shell",
+      "importance": 9,
+      "content": "Change files with the Edit and Write tools, and read files and test results with Read and Grep. Do not edit files or parse results with a Bash heredoc, python, sed or perl one-liner: a shell edit cannot be reviewed, bypasses the project's edit permissions and prompts for approval every time.",
+      "tags": []
     }
   ]
 }

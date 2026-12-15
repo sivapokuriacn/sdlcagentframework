@@ -17,7 +17,18 @@
       "Bash(docker --version:*)",
       "Bash(mkdir:*)",
       "Bash(ls:*)",
-      "Bash(date:*)"
+      "Bash(date:*)",
+      "Bash(export:*)",
+      "Bash(cd:*)",
+      "Bash(pwd:*)",
+      "Bash(grep:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(diff:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(git stash:*)"
     ],
     "deny": [
       "Read(./.env)",
