@@ -63,7 +63,8 @@
         "docs/test-reports/{slug}.md",
         "docs/deploy/{slug}-notes.md"
       ],
-      "writes": "docs/deploy/{slug}.md"
+      "writes": "docs/deploy/{slug}.md",
+      "pause": true
     }
   ]
 }

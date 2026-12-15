@@ -65,8 +65,9 @@
         "the diff",
         "docs/test-reports/{slug}.md"
       ],
-      "writes": "a verdict in the reply",
-      "repeat": "after each step"
+      "writes": "docs/reviews/{slug}.md",
+      "repeat": "after each step",
+      "onFail": "refactor"
     },
     {
       "id": "verify",
@@ -76,7 +77,8 @@
         "docs/test-reports/{slug}.md",
         "docs/build/{slug}.md"
       ],
-      "writes": "docs/test-reports/{slug}.md (final result added)"
+      "writes": "docs/test-reports/{slug}.md (final result added)",
+      "onFail": "refactor"
     }
   ]
 }

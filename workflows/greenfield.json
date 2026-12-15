@@ -1,7 +1,7 @@
 {
   "name": "greenfield",
   "mode": "greenfield",
-  "description": "Start a new project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once, before the first feature.",
+  "description": "Start a new project: brief, architecture baseline, threat model, spec, walking skeleton, review, tests, pipeline. Run once.",
   "slug": "project",
   "useWhen": "You are starting a product with no code yet and want a brief, an architecture baseline and a working skeleton before the first feature.",
   "before": [
@@ -10,10 +10,12 @@
     "A name for the project."
   ],
   "doneWhen": [
-    "docs/requirements/product-brief.md and docs/design/architecture-baseline.md exist and you approved them.",
+    "docs/requirements/product-brief.md and docs/design/architecture-baseline.md exist and you approved them (recorded in docs/approvals/<project>.md).",
     "docs/reference/architecture-context.md is filled in from the baseline, with TBD where nothing is decided.",
+    "docs/specs/walking-skeleton.md exists and the story and the review check against it.",
     "The walking skeleton builds, runs and has one passing test, shown with real output.",
-    "docs/deploy/pipeline.md describes the pipeline and where secrets come from."
+    "docs/reviews/<project>.md starts with \"Verdict: APPROVE\" and the test report has no open blocking defect.",
+    "docs/deploy/pipeline.md describes the pipeline and where secrets come from. It was written after the code built and was reviewed."
   ],
   "example": "orders-platform A retail order management system for online and store channels",
   "steps": [
@@ -55,10 +57,21 @@
       "writes": "docs/reference/architecture-context.md"
     },
     {
+      "id": "specify",
+      "agent": "spec",
+      "procedure": "Write a spec",
+      "reads": [
+        "docs/requirements/product-brief.md",
+        "docs/design/architecture-baseline.md"
+      ],
+      "writes": "docs/specs/walking-skeleton.md"
+    },
+    {
       "id": "plan",
       "agent": "planner",
       "procedure": "Break an epic into stories",
       "reads": [
+        "docs/specs/walking-skeleton.md",
         "docs/design/architecture-baseline.md",
         "docs/security/baseline.md"
       ],
@@ -75,24 +88,16 @@
       "writes": "code and docs/build/scaffold.md"
     },
     {
-      "id": "pipeline",
-      "agent": "devops-engineer",
-      "procedure": "Set up a pipeline",
-      "reads": [
-        "docs/build/scaffold.md",
-        "docs/design/architecture-baseline.md"
-      ],
-      "writes": "docs/deploy/pipeline.md"
-    },
-    {
       "id": "review",
       "agent": "reviewer",
       "procedure": "Review a change",
       "reads": [
         "the scaffold diff",
-        "docs/stories/walking-skeleton.md"
+        "docs/stories/walking-skeleton.md",
+        "docs/specs/walking-skeleton.md"
       ],
-      "writes": "a verdict in the reply"
+      "writes": "docs/reviews/{slug}.md",
+      "onFail": "scaffold"
     },
     {
       "id": "test",
@@ -102,7 +107,19 @@
         "docs/stories/walking-skeleton.md",
         "docs/build/scaffold.md"
       ],
-      "writes": "docs/test-reports/walking-skeleton.md"
+      "writes": "docs/test-reports/walking-skeleton.md",
+      "onFail": "scaffold"
+    },
+    {
+      "id": "pipeline",
+      "agent": "devops-engineer",
+      "procedure": "Set up a pipeline",
+      "reads": [
+        "docs/build/scaffold.md",
+        "docs/test-reports/walking-skeleton.md",
+        "docs/design/architecture-baseline.md"
+      ],
+      "writes": "docs/deploy/pipeline.md"
     }
   ]
 }

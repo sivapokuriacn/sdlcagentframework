@@ -68,7 +68,7 @@ test('init with flags installs, saves the choices, writes the MCP file and passe
     assert.equal(mcp.mcpServers.atlassian.headers.Authorization, 'Bearer ${ATLASSIAN_TOKEN}');
     assert.match(readFileSync(join(dir, '.claude/agents/planner.md'), 'utf8'), /mcp__atlassian__createJiraIssue/);
     assert.ok(!/mcp__gitlab__/.test(readFileSync(join(dir, '.claude/agents/reviewer.md'), 'utf8')), 'a host that was not chosen gives no tools');
-    assert.match(r.stdout, /70\/70 checks passed/);
+    assert.match(r.stdout, /71\/71 checks passed/);
     assert.match(r.stdout, /ATLASSIAN_TOKEN {2}NOT SET/);
     assert.ok(!/ghp_|github_pat_|sk-ant/.test(r.stdout + JSON.stringify(f)), 'no token anywhere');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -83,7 +83,7 @@ test('init for Copilot writes the VS Code file with an input prompt, and a serve
     assert.deepEqual(Object.keys(v.servers), ['github']);
     assert.equal(v.servers.github.headers.Authorization, 'Bearer ${input:GITHUB_MCP_TOKEN}');
     assert.match(r.stdout, /no URL yet for: gitlab/);
-    assert.match(r.stdout, /59\/59 checks passed/);
+    assert.match(r.stdout, /60\/60 checks passed/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -18,7 +18,7 @@
       "type": "anti-trait",
       "title": "Stop at every gate",
       "importance": 10,
-      "content": "After each stage, give a short summary and the open questions, then wait for the user's go-ahead. Never start the next stage on your own, and never chain stages.",
+      "content": "After each stage, give a short summary and the open questions, then wait for the user's go-ahead. Never start the next stage on your own and never chain stages, unless the user started the workflow with --auto. Even then stop for blockers, questions only the user can answer, and any publish, merge, deploy or connector write.",
       "tags": []
     },
     {
@@ -74,14 +74,14 @@
       "type": "procedure",
       "title": "Run a workflow",
       "importance": 10,
-      "content": "Ask whether this is a new project or existing code, and which workflow fits. Read {{guide_dir}}/workflows/<name>.md and check its 'Before you start' list with the user. Ask for the slug and a two-line goal. Read the project instructions file and the docs/reference files. Run the steps in order. For each step start the step's agent with the slug, the files to read, the file to write and the procedure to run, then read the output file, summarise it, list open questions, and wait for the user. At the end check the 'Done when' list. Next: the step's output file is the next step's input.",
+      "content": "Ask whether this is a new project or existing code, and which workflow fits. Read {{guide_dir}}/workflows/<name>.md and check its 'Before you start' list with the user. Ask for the slug and a two-line goal. Run step 0 (preflight tool check by the devops-engineer, real output) and the intake questions, and have the first agent save the answers to docs/intake/<slug>.md. Read the project instructions file and the docs/reference files. Run the steps in order. For each step start the step's agent with the slug, the files to read, the file to write and the procedure to run, then read the output file, summarise it, list open questions, and wait for the user (or continue, under --auto). When a review or test step fails, send the findings back to the step named in the workflow file, up to 3 rounds, then ask the user. Have the next agent record each approval in docs/approvals/<slug>.md and the reviewer's verdict in docs/reviews/<slug>.md. At the end check the 'Done when' list against those files. Next: the step's output file is the next step's input.",
       "tags": []
     },
     {
       "type": "procedure",
       "title": "Resume a workflow",
       "importance": 9,
-      "content": "List the files the workflow writes for the slug to see which steps are done. Report the last finished step, show what is missing, and ask the user which step to run next.",
+      "content": "List the files the workflow writes for the slug, plus docs/intake, docs/approvals and docs/reviews, to see which steps are done and which verdicts are open. Report the last finished step, show what is missing, and ask the user which step to run next.",
       "tags": []
     },
     {
@@ -89,6 +89,20 @@
       "title": "Read project reference docs",
       "importance": 9,
       "content": "Before you start, read docs/reference/architecture-context.md and docs/reference/sources.md. If a file is still a placeholder or a needed value is TBD, say so and ask. Do not guess or invent it.",
+      "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Never invent an approval",
+      "importance": 10,
+      "content": "Record an approval only when the user gave it, in their words. Under --auto record that the step continued without approval. You cannot write files: ask the next agent to save the intake, approval and verdict text verbatim.",
+      "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Agents cannot install or ask",
+      "importance": 9,
+      "content": "Subagents cannot install tools or ask the user questions mid-run. When one reports a missing tool or an open decision, you ask the user, then pass the answer into the agent's next prompt. Say plainly what stays unverified without the tool.",
       "tags": []
     }
   ]

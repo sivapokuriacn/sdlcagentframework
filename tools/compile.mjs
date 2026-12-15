@@ -332,7 +332,7 @@ export function applyModuleBlocks(text, excludeTags, knownTags, where = 'text') 
 }
 
 // ---------- workflows: workflows/<name>.json, chosen by "scenarios" in sdlc.config.json ----------
-const DOC_FOLDERS = ['requirements', 'specs', 'design', 'security', 'stories', 'build', 'test-reports', 'deploy', 'reference'];
+const DOC_FOLDERS = ['requirements', 'specs', 'design', 'security', 'stories', 'build', 'test-reports', 'deploy', 'reference', 'intake', 'approvals', 'reviews'];
 export const MODE_LABEL = { greenfield: 'a new project', brownfield: 'existing code', both: 'new or existing code' };
 
 // roleProcs: { roleName: [procedure titles] }. Returns a list of problems.
@@ -342,6 +342,7 @@ export function checkWorkflow(w, schema, roleProcs) {
   const ids = new Set();
   for (const s of w.steps) {
     if (ids.has(s.id)) errs.push(`step "${s.id}" appears twice`);
+    if (s.onFail && !ids.has(s.onFail)) errs.push(`step "${s.id}": onFail "${s.onFail}" must name an earlier step`);
     ids.add(s.id);
     if (!roleProcs[s.agent]) errs.push(`step "${s.id}": agent "${s.agent}" is not a role`);
     else if (!roleProcs[s.agent].includes(s.procedure)) errs.push(`step "${s.id}": ${s.agent} has no procedure "${s.procedure}"`);
@@ -368,6 +369,28 @@ export function loadWorkflows(root, config) {
 
 const slugged = (text, w) => text.replaceAll('{slug}', `<${w.slug}>`);
 
+export const MAX_ROUNDS = 3;
+
+// Notes shown beside a step: its condition, repetition, the step it returns to on failure, and an always-stop mark.
+export function stepNotes(s) {
+  return [s.when && `only if ${s.when}`, s.repeat, s.onFail && `if it fails, send the findings back to "${s.onFail}", up to ${MAX_ROUNDS} rounds`, s.pause && 'always stop for my approval, even with --auto'].filter(Boolean);
+}
+
+// Rules every workflow shares, written once so all eight behave the same. The conductor cannot write files (it is
+// read-only on purpose), so the intake, approval and verdict files are saved by the agent it starts next.
+export function sharedRules(w) {
+  const slug = `<${w.slug}>`;
+  return {
+    before: [
+      `Step 0, preflight (before step 1): read the project instructions file to see the stack. Start the devops-engineer agent to check, with real command output, that the tools the stack needs are installed (for example java -version, node --version, python3 --version, docker --version, git rev-parse --is-inside-work-tree). Agents cannot install tools or ask me anything mid-run, so you ask me: say plainly what is missing and what cannot be verified without it, and ask me to install it or approve an install. If there is no git repository, ask me before running git init.`,
+      `Intake (before step 1): ask me once, in one batch, for the decisions later steps depend on: the backend stack if the project instructions list more than one, the identity provider, the CI system, hosting, and the rules for personal data. Ask only what applies to this workflow. Each answer is a decision or "deferred, owner: <name>". Do not guess. Start the first step's agent and tell it to save my answers verbatim to docs/intake/${slug}.md before anything else. Every later agent reads that file. If it already exists, show it and ask whether it is still right.`,
+    ],
+    auto: `If the request contains --auto, remove it from the goal and run hands-off: do not stop after each step, and give a one-line progress report instead. Still stop and ask me when: a question only I can answer comes up, an output file is missing or a placeholder, the preflight found a missing tool, the round limit below is reached, a step is marked "always stop", or a step would publish, merge, deploy or write through a connector (show it first and wait). Without --auto, stop after every step as above.`,
+    loop: `Fix loop: when a step marked "if it fails" ends with REQUEST CHANGES, no-go or failing tests, start the named step's agent with the findings file and tell it to fix only those findings, then run the failed step again. Say the round number each time. After ${MAX_ROUNDS} rounds, or when a fix needs a decision only I can make, stop and ask me.`,
+    records: `Records: you cannot write files. To record each approval, start the next step's agent and tell it to append this line verbatim to docs/approvals/${slug}.md before anything else: "<step id>: approved by the user on <date>: <their words>". With --auto write "<step id>: continued under --auto, not approved by the user". After the last step ask the last agent to append the final line. Never record an approval I did not give. Tell each reviewer to begin its reply with "Verdict: APPROVE" or "Verdict: REQUEST CHANGES", and have the next agent save that reply verbatim to docs/reviews/${slug}.md.`,
+  };
+}
+
 // One compact paragraph for the conductor and the router. The files each step reads and writes are in WORKFLOW.md.
 export function workflowSummary(workflows) {
   return workflows.map((w) => `${w.name} (${MODE_LABEL[w.mode]}, slug <${w.slug}>): ${w.steps.map((s, i) => `${i + 1}. ${s.agent} "${s.procedure}"${s.when ? ` if ${s.when}` : ''}${s.repeat ? ` (${s.repeat})` : ''}`).join('; ')}`).join('. ') + '.';
@@ -377,7 +400,7 @@ export function workflowSummary(workflows) {
 export function workflowTables(workflows) {
   return workflows.map((w) => {
     const rows = w.steps.map((s, i) => {
-      const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+      const notes = stepNotes(s).join('; ');
       return `| ${i + 1} | ${s.agent} | ${s.procedure} | ${s.reads.map((r) => slugged(r, w)).join('; ')} | ${slugged(s.writes, w)} | ${notes} |`;
     });
     return [`### ${w.name}`, '', `${w.description} For ${MODE_LABEL[w.mode]}. File names use the slug \`<${w.slug}>\`.`, '', '| # | Agent | Procedure | Reads | Writes | Notes |', '|---|---|---|---|---|---|', ...rows, ''].join('\n');
@@ -395,18 +418,21 @@ export function workflowIndex(workflows) {
 export function workflowDoc(w) {
   const sl = (t) => slugged(t, w);
   const steps = w.steps.map((s, i) => {
-    const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+    const notes = stepNotes(s).join('; ');
     return `| ${i + 1} | ${s.agent} | ${s.procedure} | ${s.reads.map(sl).join('; ')} | ${sl(s.writes)} | ${notes} |`;
   });
+  const sr = sharedRules(w);
   return [
     `# ${w.name}`, '',
     w.description, '',
     `For: ${MODE_LABEL[w.mode]}. Slug: \`<${w.slug}>\`, used in every file name. Command: \`/sdlc-${w.name} <${w.slug}> <goal>\`.`, '',
     '## Use it when', '', sl(w.useWhen), '',
     '## Before you start', '', ...w.before.map((b) => `- ${sl(b)}`), '',
+    '## Before step 1', '', ...sr.before.map((b) => `- ${b}`), '',
     '## Steps', '',
-    'Each step stops for your approval. The agent for the next step reads the file the previous one wrote.', '',
+    'Each step stops for your approval unless you start with --auto. The agent for the next step reads the file the previous one wrote.', '',
     '| # | Agent | Procedure | Reads | Writes | Notes |', '|---|---|---|---|---|---|', ...steps, '',
+    '## Hands-off, fix loops and records', '', `- ${sr.auto}`, `- ${sr.loop}`, `- ${sr.records}`, '',
     '## Done when', '', ...w.doneWhen.map((d) => `- ${sl(d)}`), '',
     '## Example', '', `\`/sdlc-${w.name} ${w.example}\``, '',
   ].join('\n');

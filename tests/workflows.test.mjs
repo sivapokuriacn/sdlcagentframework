@@ -108,3 +108,36 @@ test('each workflow gets its own file with the same sections, and no placeholder
     assert.ok(files.get(`.claude/commands/sdlc-${w.name}.md`).toString().includes(`.claude/sdlc/workflows/${w.name}.md`), w.name);
   }
 });
+
+test('every review step writes a verdict file and every failing step returns to an earlier step', () => {
+  for (const w of all) for (const s of w.steps) {
+    if (s.procedure === 'Review a change') assert.equal(s.writes, 'docs/reviews/{slug}.md', `${w.name}/${s.id}`);
+    if (s.onFail) assert.ok(w.steps.findIndex((x) => x.id === s.onFail) < w.steps.findIndex((x) => x.id === s.id), `${w.name}/${s.id}`);
+  }
+  const loops = (n) => all.find((w) => w.name === n).steps.filter((s) => s.onFail).map((s) => `${s.id}>${s.onFail}`);
+  assert.deepEqual(loops('greenfield'), ['review>scaffold', 'test>scaffold']);
+  assert.deepEqual(loops('bugfix'), ['review>fix', 'regression>fix']);
+});
+
+test('checkWorkflow rejects an onFail that does not name an earlier step', () => {
+  const w = JSON.parse(JSON.stringify(feature));
+  w.steps[0].onFail = 'build';
+  assert.ok(checkWorkflow(w, schema, roleProcs).some((e) => /onFail "build" must name an earlier step/.test(e)));
+});
+
+test('greenfield writes a spec before the plan and sets up the pipeline after review and test', () => {
+  const ids = all.find((w) => w.name === 'greenfield').steps.map((s) => s.id);
+  assert.ok(ids.indexOf('specify') < ids.indexOf('plan'));
+  assert.ok(ids.indexOf('pipeline') > ids.indexOf('test') && ids.indexOf('test') > ids.indexOf('review'));
+});
+
+test('every workflow command and file carries step 0, intake, --auto, the fix loop and the records', () => {
+  const dir = join(root, 'packages', 'claude', '.claude');
+  for (const w of all) {
+    for (const f of [`commands/sdlc-${w.name}.md`, `sdlc/workflows/${w.name}.md`]) {
+      const t = readFileSync(join(dir, f), 'utf8');
+      for (const re of [/Step 0, preflight/, /Intake/, /--auto/, /Fix loop/, /docs\/approvals\//, /docs\/reviews\//]) assert.match(t, re, `${f} ${re}`);
+    }
+  }
+  assert.match(readFileSync(join(dir, 'commands', 'sdlc-feature.md'), 'utf8'), /\*\*deploy\*\*.*always stop for my approval, even with --auto/);
+});

@@ -42,7 +42,7 @@ It then prints a **Plan** and asks `Install and apply this? [Y/n]`. Nothing is w
 2. **Installs the agents** into your project. Files you already have (`CLAUDE.md`, `docs/`, settings) are kept.
 3. **Saves your choices** in `<guide>/connectors/sdlc.connectors.json` (`.claude/sdlc/...` for Claude, `.github/sdlc/...` for Copilot). Only URLs and the NAMES of token variables go in the file, never a token.
 4. **Shows what the connectors would change**, asks, then applies them: the MCP file (`.mcp.json` or `.vscode/mcp.json`), each agent's tool list, and the CI workflow.
-5. **Runs the agent checks.** You should see `70/70 checks passed` for Claude or `59/59` for Copilot.
+5. **Runs the agent checks.** You should see `71/71 checks passed` for Claude or `60/60` for Copilot.
 6. **Prints what is left for you.**
 
 ## 5. What is left for you
@@ -116,6 +116,10 @@ It never stores or prints a token, never edits files outside the project folder 
 ## Notes and limits
 
 - The suggested URLs come from the vendors' documentation and have not been tested here. Check them before relying on them.
-- `init.cmd` and the Windows install commands (`winget`) have not been run on Windows. `init.sh` and the wizard have been run on macOS only.
+- `init.cmd`, `update.cmd` and the Windows install commands (`winget`) have not been run on Windows. `init.sh`, `update.sh` and the scripts behind them have been run on macOS only.
 - The agents, MCP names, hooks and trigger workflows are still untested in a real project (see the limits in README.md).
 - Python and a `.py` launcher are not needed: Node 20 is the only requirement, and the wizard is the same code on every system.
+
+## Updating a project later
+
+`update.sh` (or `update.cmd` on Windows) brings a project that already uses the framework up to the latest version. Run it from the framework folder: `./update.sh ~/work/my-project`. It pulls the framework, commits your uncommitted work first (it asks), installs the new files, rebuilds the connector files and runs the agent checks. `--dry-run` shows what would change and writes nothing. It never pushes and never overwrites your `docs/`, code, project instructions file, settings or connector file. Details and the by-hand steps are in the main [README](README.md#updating-later).

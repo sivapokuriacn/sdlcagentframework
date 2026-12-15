@@ -14,9 +14,14 @@ You are adding a new capability and want it specified, designed, built and teste
 - docs/reference/architecture-context.md and sources.md filled in, or be ready to answer questions about them. If the project has neither, run greenfield or brownfield first.
 - A short name for the feature, used in every file name.
 
+## Before step 1
+
+- Step 0, preflight (before step 1): read the project instructions file to see the stack. Start the devops-engineer agent to check, with real command output, that the tools the stack needs are installed (for example java -version, node --version, python3 --version, docker --version, git rev-parse --is-inside-work-tree). Agents cannot install tools or ask me anything mid-run, so you ask me: say plainly what is missing and what cannot be verified without it, and ask me to install it or approve an install. If there is no git repository, ask me before running git init.
+- Intake (before step 1): ask me once, in one batch, for the decisions later steps depend on: the backend stack if the project instructions list more than one, the identity provider, the CI system, hosting, and the rules for personal data. Ask only what applies to this workflow. Each answer is a decision or "deferred, owner: <name>". Do not guess. Start the first step's agent and tell it to save my answers verbatim to docs/intake/<feature>.md before anything else. Every later agent reads that file. If it already exists, show it and ask whether it is still right.
+
 ## Steps
 
-Each step stops for your approval. The agent for the next step reads the file the previous one wrote.
+Each step stops for your approval unless you start with --auto. The agent for the next step reads the file the previous one wrote.
 
 | # | Agent | Procedure | Reads | Writes | Notes |
 |---|---|---|---|---|---|
@@ -25,12 +30,18 @@ Each step stops for your approval. The agent for the next step reads the file th
 | 3 | architect | Write a design ADR | docs/specs/<feature>.md; the existing code | docs/design/<feature>.md |  |
 | 4 | security-engineer | Threat model a design | docs/design/<feature>.md; docs/specs/<feature>.md | docs/security/<feature>.md |  |
 | 5 | planner | Break an epic into stories | docs/specs/<feature>.md; docs/design/<feature>.md; docs/security/<feature>.md | docs/stories/<feature>.md |  |
-| 6 | planner | Publish stories to the tracker | docs/stories/<feature>.md | issues in the tracker and docs/stories/<feature>-issues.md | only if you ask for the stories to be published |
+| 6 | planner | Publish stories to the tracker | docs/stories/<feature>.md | issues in the tracker and docs/stories/<feature>-issues.md | only if you ask for the stories to be published; always stop for my approval, even with --auto |
 | 7 | engineer | Implement a story | one story in docs/stories/<feature>.md; docs/specs/<feature>.md | code, tests and docs/build/<feature>.md | one story at a time |
-| 8 | reviewer | Review a change | the diff; the story; docs/specs/<feature>.md | a verdict in the reply | after each story |
-| 9 | security-engineer | Security review of a change | the diff; docs/security/<feature>.md | findings appended to docs/security/<feature>.md | only if the change touches authentication, data or user input |
-| 10 | qa-engineer | Validate a feature | docs/specs/<feature>.md; docs/stories/<feature>.md; docs/build/<feature>.md | docs/test-reports/<feature>.md |  |
-| 11 | devops-engineer | Prepare a deployment | docs/test-reports/<feature>.md; docs/build/<feature>.md | docs/deploy/<feature>.md |  |
+| 8 | reviewer | Review a change | the diff; the story; docs/specs/<feature>.md | docs/reviews/<feature>.md | after each story; if it fails, send the findings back to "build", up to 3 rounds |
+| 9 | security-engineer | Security review of a change | the diff; docs/security/<feature>.md | findings appended to docs/security/<feature>.md | only if the change touches authentication, data or user input; if it fails, send the findings back to "build", up to 3 rounds |
+| 10 | qa-engineer | Validate a feature | docs/specs/<feature>.md; docs/stories/<feature>.md; docs/build/<feature>.md | docs/test-reports/<feature>.md | if it fails, send the findings back to "build", up to 3 rounds |
+| 11 | devops-engineer | Prepare a deployment | docs/test-reports/<feature>.md; docs/build/<feature>.md | docs/deploy/<feature>.md | always stop for my approval, even with --auto |
+
+## Hands-off, fix loops and records
+
+- If the request contains --auto, remove it from the goal and run hands-off: do not stop after each step, and give a one-line progress report instead. Still stop and ask me when: a question only I can answer comes up, an output file is missing or a placeholder, the preflight found a missing tool, the round limit below is reached, a step is marked "always stop", or a step would publish, merge, deploy or write through a connector (show it first and wait). Without --auto, stop after every step as above.
+- Fix loop: when a step marked "if it fails" ends with REQUEST CHANGES, no-go or failing tests, start the named step's agent with the findings file and tell it to fix only those findings, then run the failed step again. Say the round number each time. After 3 rounds, or when a fix needs a decision only I can make, stop and ask me.
+- Records: you cannot write files. To record each approval, start the next step's agent and tell it to append this line verbatim to docs/approvals/<feature>.md before anything else: "<step id>: approved by the user on <date>: <their words>". With --auto write "<step id>: continued under --auto, not approved by the user". After the last step ask the last agent to append the final line. Never record an approval I did not give. Tell each reviewer to begin its reply with "Verdict: APPROVE" or "Verdict: REQUEST CHANGES", and have the next agent save that reply verbatim to docs/reviews/<feature>.md.
 
 ## Done when
 

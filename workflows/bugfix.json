@@ -52,7 +52,8 @@
         "the diff",
         "docs/test-reports/{slug}.md"
       ],
-      "writes": "a verdict in the reply"
+      "writes": "docs/reviews/{slug}.md",
+      "onFail": "fix"
     },
     {
       "id": "regression",
@@ -62,7 +63,8 @@
         "docs/test-reports/{slug}.md",
         "docs/build/{slug}.md"
       ],
-      "writes": "docs/test-reports/{slug}.md (regression result added)"
+      "writes": "docs/test-reports/{slug}.md (regression result added)",
+      "onFail": "fix"
     }
   ]
 }

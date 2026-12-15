@@ -1,6 +1,6 @@
 # greenfield
 
-Start a new project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once, before the first feature.
+Start a new project: brief, architecture baseline, threat model, spec, walking skeleton, review, tests, pipeline. Run once.
 
 For: a new project. Slug: `<project>`, used in every file name. Command: `/sdlc-greenfield <project> <goal>`.
 
@@ -14,9 +14,14 @@ You are starting a product with no code yet and want a brief, an architecture ba
 - A stack in mind. The stack skills installed with the agents show what the scaffold can follow.
 - A name for the project.
 
+## Before step 1
+
+- Step 0, preflight (before step 1): read the project instructions file to see the stack. Start the devops-engineer agent to check, with real command output, that the tools the stack needs are installed (for example java -version, node --version, python3 --version, docker --version, git rev-parse --is-inside-work-tree). Agents cannot install tools or ask me anything mid-run, so you ask me: say plainly what is missing and what cannot be verified without it, and ask me to install it or approve an install. If there is no git repository, ask me before running git init.
+- Intake (before step 1): ask me once, in one batch, for the decisions later steps depend on: the backend stack if the project instructions list more than one, the identity provider, the CI system, hosting, and the rules for personal data. Ask only what applies to this workflow. Each answer is a decision or "deferred, owner: <name>". Do not guess. Start the first step's agent and tell it to save my answers verbatim to docs/intake/<project>.md before anything else. Every later agent reads that file. If it already exists, show it and ask whether it is still right.
+
 ## Steps
 
-Each step stops for your approval. The agent for the next step reads the file the previous one wrote.
+Each step stops for your approval unless you start with --auto. The agent for the next step reads the file the previous one wrote.
 
 | # | Agent | Procedure | Reads | Writes | Notes |
 |---|---|---|---|---|---|
@@ -24,18 +29,27 @@ Each step stops for your approval. The agent for the next step reads the file th
 | 2 | architect | Write a design ADR | docs/requirements/product-brief.md | docs/design/architecture-baseline.md |  |
 | 3 | security-engineer | Threat model a design | docs/design/architecture-baseline.md; docs/requirements/product-brief.md | docs/security/baseline.md |  |
 | 4 | architect | Fill in the architecture context | docs/design/architecture-baseline.md | docs/reference/architecture-context.md |  |
-| 5 | planner | Break an epic into stories | docs/design/architecture-baseline.md; docs/security/baseline.md | docs/stories/walking-skeleton.md |  |
-| 6 | engineer | Scaffold a project | docs/stories/walking-skeleton.md; docs/design/architecture-baseline.md | code and docs/build/scaffold.md |  |
-| 7 | devops-engineer | Set up a pipeline | docs/build/scaffold.md; docs/design/architecture-baseline.md | docs/deploy/pipeline.md |  |
-| 8 | reviewer | Review a change | the scaffold diff; docs/stories/walking-skeleton.md | a verdict in the reply |  |
-| 9 | qa-engineer | Validate a feature | docs/stories/walking-skeleton.md; docs/build/scaffold.md | docs/test-reports/walking-skeleton.md |  |
+| 5 | spec | Write a spec | docs/requirements/product-brief.md; docs/design/architecture-baseline.md | docs/specs/walking-skeleton.md |  |
+| 6 | planner | Break an epic into stories | docs/specs/walking-skeleton.md; docs/design/architecture-baseline.md; docs/security/baseline.md | docs/stories/walking-skeleton.md |  |
+| 7 | engineer | Scaffold a project | docs/stories/walking-skeleton.md; docs/design/architecture-baseline.md | code and docs/build/scaffold.md |  |
+| 8 | reviewer | Review a change | the scaffold diff; docs/stories/walking-skeleton.md; docs/specs/walking-skeleton.md | docs/reviews/<project>.md | if it fails, send the findings back to "scaffold", up to 3 rounds |
+| 9 | qa-engineer | Validate a feature | docs/stories/walking-skeleton.md; docs/build/scaffold.md | docs/test-reports/walking-skeleton.md | if it fails, send the findings back to "scaffold", up to 3 rounds |
+| 10 | devops-engineer | Set up a pipeline | docs/build/scaffold.md; docs/test-reports/walking-skeleton.md; docs/design/architecture-baseline.md | docs/deploy/pipeline.md |  |
+
+## Hands-off, fix loops and records
+
+- If the request contains --auto, remove it from the goal and run hands-off: do not stop after each step, and give a one-line progress report instead. Still stop and ask me when: a question only I can answer comes up, an output file is missing or a placeholder, the preflight found a missing tool, the round limit below is reached, a step is marked "always stop", or a step would publish, merge, deploy or write through a connector (show it first and wait). Without --auto, stop after every step as above.
+- Fix loop: when a step marked "if it fails" ends with REQUEST CHANGES, no-go or failing tests, start the named step's agent with the findings file and tell it to fix only those findings, then run the failed step again. Say the round number each time. After 3 rounds, or when a fix needs a decision only I can make, stop and ask me.
+- Records: you cannot write files. To record each approval, start the next step's agent and tell it to append this line verbatim to docs/approvals/<project>.md before anything else: "<step id>: approved by the user on <date>: <their words>". With --auto write "<step id>: continued under --auto, not approved by the user". After the last step ask the last agent to append the final line. Never record an approval I did not give. Tell each reviewer to begin its reply with "Verdict: APPROVE" or "Verdict: REQUEST CHANGES", and have the next agent save that reply verbatim to docs/reviews/<project>.md.
 
 ## Done when
 
-- docs/requirements/product-brief.md and docs/design/architecture-baseline.md exist and you approved them.
+- docs/requirements/product-brief.md and docs/design/architecture-baseline.md exist and you approved them (recorded in docs/approvals/<project>.md).
 - docs/reference/architecture-context.md is filled in from the baseline, with TBD where nothing is decided.
+- docs/specs/walking-skeleton.md exists and the story and the review check against it.
 - The walking skeleton builds, runs and has one passing test, shown with real output.
-- docs/deploy/pipeline.md describes the pipeline and where secrets come from.
+- docs/reviews/<project>.md starts with "Verdict: APPROVE" and the test report has no open blocking defect.
+- docs/deploy/pipeline.md describes the pipeline and where secrets come from. It was written after the code built and was reviewed.
 
 ## Example
 

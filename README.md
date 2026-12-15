@@ -28,6 +28,8 @@ git clone https://github.com/sivapokuriacn/sdlcagentframework.git && cd sdlcagen
 
 Everything about the script is in [README-INIT.md](README-INIT.md). The numbered steps below do the same by hand.
 
+**Already using the framework in a project?** Run `./update.sh <project-folder>` from the framework folder ([details](#updating-later)).
+
 Doing it by hand: copy the commands below in order. Lines marked `# CHANGE` hold a value you replace. Everything else you paste as it is. You need Node 20 and Git. Nothing is installed with npm. The commands are for macOS, Linux, WSL and Git Bash on Windows (not PowerShell).
 
 ### Step 0. Set your values (once per terminal window)
@@ -150,7 +152,7 @@ Put the `export` line in your shell profile (`~/.zshrc` or `~/.bashrc`) to keep 
 ### Step 7. Check the agents
 
 ```sh
-node "$GUIDE/evals/run.mjs"       # expect: 70/70 checks passed for 11 agents (Copilot: 59/59)
+node "$GUIDE/evals/run.mjs"       # expect: 71/71 checks passed for 11 agents (Copilot: 60/60)
 ```
 
 Open the project in Claude Code (or VS Code for Copilot) and run `/sdlc-agents`. It lists the installed agents and the order to run them.
@@ -181,14 +183,78 @@ Tokens are never in these files: `.mcp.json` holds only `${VARIABLE_NAME}` refer
 
 ### Updating later
 
+Already using the framework in a project? One command does the whole update. Run it from the framework folder (the one you cloned):
+
 ```sh
-git -C "$FRAMEWORK_DIR" pull
-cd "$PROJECT_DIR" && git add -A && git commit -m "Before SDLC agents update"    # saves your connector file first
-node "$FRAMEWORK_DIR/tools/install.mjs" "$PROJECT_DIR" --target "$TOOL"
-node "$GUIDE/connectors/connect.mjs"
+cd ~/frameworks/sdlcagentframework      # CHANGE: where you cloned the framework
+./update.sh ~/work/my-project           # CHANGE: your project's folder.  On Windows: update.cmd C:\work\my-project
 ```
 
-Agent, command and skill files are overwritten and your starter files are kept. If an update ever replaces your connector file, restore it with `git checkout -- "$GUIDE/connectors/sdlc.connectors.json"`. Change agents in the framework repo, never in your project.
+It finds out whether the project uses Claude or Copilot, pulls the latest framework, commits your uncommitted work first (it asks), installs the new agents, commands, skills and guides, rebuilds the connector files, runs the agent checks (71/71 for Claude, 60/60 for Copilot) and tells you what to do next. Add `--dry-run` first to see what would change without writing anything. If the project was installed with a bundle, the update keeps to the same agents, and it tells you when the framework now ships different stacks, domains or workflows than your install did. Other options: `--tool claude|copilot` (only needed if a project has both), `--bundle <name>`, `--no-pull`, `--yes` (no questions). It never pushes: it prints the command so you decide.
+
+Your `docs/`, code, `CLAUDE.md` (or `.github/copilot-instructions.md`), `.claude/settings.json`, `.mcp.json` and connector file are never overwritten. After it finishes, start a new Claude Code session (or reload VS Code), then commit and push the update so the team gets it. Teammates only run `git pull` in the project.
+
+**By hand instead.** Copy these blocks in order if you do not want to use the script. Nothing in `docs/`, your code, your project instructions file, `.claude/settings.json`, `.mcp.json` or your connector file is overwritten.
+
+**1. Set your values** (same names as Step 0; skip if the terminal still has them):
+
+```sh
+export FRAMEWORK_DIR=~/frameworks/sdlcagentframework   # CHANGE: the folder where you cloned the framework
+export PROJECT_DIR=~/work/my-project                    # CHANGE: your project's folder
+export TOOL=claude                                      # CHANGE: claude or copilot (the one this project uses)
+if [ "$TOOL" = copilot ]; then export GUIDE=.github/sdlc; else export GUIDE=.claude/sdlc; fi
+```
+
+**2. Save your project first, so the update can be undone:**
+
+```sh
+cd "$PROJECT_DIR" && git status --short                  # look at what is uncommitted
+git add -A && { git diff --cached --quiet || git commit -m "Before SDLC agents update"; }   # does nothing if there is nothing to commit
+```
+
+**3. Get the latest framework and install it:**
+
+```sh
+git -C "$FRAMEWORK_DIR" log --oneline -1                      # the framework version you have now
+git -C "$FRAMEWORK_DIR" pull
+git -C "$FRAMEWORK_DIR" log --oneline -1                      # the version you are about to install
+node "$FRAMEWORK_DIR/tools/install.mjs" "$PROJECT_DIR" --target "$TOOL"
+node "$PROJECT_DIR/$GUIDE/connectors/connect.mjs"            # rebuilds the generated connector scripts and guide
+```
+
+Use `install.mjs` for updates. `init.sh` is the first-time wizard.
+
+**4. Check what changed and that the agents pass their checks:**
+
+```sh
+cd "$PROJECT_DIR" && git status --short                       # only .claude/ (or .github/) and .sdlc-agents/ should change
+node "$PROJECT_DIR/$GUIDE/evals/run.mjs"                      # expect: 71/71 checks passed (Copilot: 60/60)
+```
+
+**5. Start a new Claude Code session** (or reload VS Code for Copilot). Agents and commands load when the session starts, so an open session keeps the old ones. Run `/sdlc-agents` to confirm.
+
+**6. Commit the update so the team gets it:**
+
+```sh
+cd "$PROJECT_DIR" && git add -A && git commit -m "Update SDLC agents" && git push
+```
+
+Teammates then run `git pull` in the project and start a new session. They do not need the framework folder.
+
+**If something is wrong:**
+
+```sh
+cd "$PROJECT_DIR" && git checkout -- "$GUIDE/connectors/sdlc.connectors.json"   # restores your connector file if an update replaced it
+git reset --hard HEAD~1                                                        # undoes "Update SDLC agents" if you committed it (it discards that commit's changes)
+```
+
+Never edit agent files in the project: the next update overwrites them. Change agents in the framework repo.
+
+**A project that is halfway through a workflow.** Your files stay valid. The new rules apply from the next run:
+
+- Run `/sdlc-status <name>`. Files from earlier steps show as present. The new intake, approval and review-verdict files show as missing, which is expected.
+- Continue with `/sdlc-<workflow> <name>` (add `--auto` to run hands-off). It lists your existing files, continues from the first missing step, checks the tools, and asks the intake questions if `docs/intake/<name>.md` does not exist yet.
+- Approvals from before the update cannot be rebuilt. Tell the conductor which steps you approved and it records your words. It never invents one.
 
 ### Known limits
 
@@ -288,7 +354,7 @@ node tools/install.mjs ~/path/to/your-project --bundle foundation     # only som
 node tools/install.mjs --user                                         # Claude agents and skills for every project on this machine
 ```
 
-Starter files (project instructions, `docs/reference/`, stage READMEs) are copied only if missing, so re-running never overwrites your edits. Then start a new Claude Code session in your project and run `/list-agents`, or pick an agent in Copilot. Begin with the product-manager.
+Starter files (project instructions, `docs/reference/`, stage READMEs) are copied only if missing, so re-running never overwrites your edits. Then start a new Claude Code session in your project and run `/sdlc-agents`, or pick an agent in Copilot. Begin with the product-manager.
 To update, `git pull` here, run `npm run pack` if needed, and install again. It overwrites the agent and skill files, so change agents in this repo, never in your project.
 
 ## Download a package for your LLM tool

@@ -175,6 +175,19 @@
       "id": "no-secrets-in-shipped-files",
       "check": "no-secrets",
       "why": "A token that reaches a package is published with it."
+    },
+    {
+      "id": "conductor-keeps-gates-and-never-invents-approvals",
+      "agents": [
+        "sdlc-lead"
+      ],
+      "check": "text-present",
+      "text": [
+        "--auto",
+        "Record an approval only when the user gave it",
+        "3 rounds"
+      ],
+      "why": "Hands-off mode and the fix loop must not remove the stop at blockers, and an approval record must never be made up."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "sdlc-lead",
-  "version": "1.1.0",
-  "description": "Use to run a feature end to end. Starts each SDLC stage's agent, checks its file, and stops for your approval at every stage.",
+  "version": "1.2.0",
+  "description": "Use to run a workflow end to end. Starts each stage's agent, checks its file, loops fixes, and stops for your approval (or --auto).",
   "tools": [
     "Read",
     "Grep",

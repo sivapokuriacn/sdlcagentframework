@@ -4,7 +4,7 @@
 //   node tools/install.mjs <project-dir> [--target claude|copilot] [--bundle <name>]
 //   node tools/install.mjs --user                  Claude agents, commands and skills into ~/.claude (all projects)
 // Run `npm run pack` first if packages/ is out of date. Node 20, no dependencies.
-import { readFileSync, readdirSync, copyFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, copyFileSync, mkdirSync, existsSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -72,6 +72,12 @@ for (const [rel] of walk(pkgDir)) {
     put(from, join(dest, rel), true); framework++;
   }
 }
+// Remember a bundle so update.mjs installs the same set of agents next time. A plain install clears it.
+if (!user) {
+  const rec = join(dest, '.sdlc-agents', 'install.json');
+  if (bundle) { mkdirSync(dirname(rec), { recursive: true }); writeFileSync(rec, JSON.stringify({ bundle }, null, 2) + '\n'); }
+  else if (existsSync(rec)) rmSync(rec);
+}
 console.log(`installed ${framework} framework files${user ? '' : `, ${starterNew} new starter files (${starterKept} already existed and were kept)`} into ${dest}`);
 if (instructionsKept) {
   // Stay quiet once the project file already has the docs/reference section.
@@ -81,4 +87,4 @@ if (instructionsKept) {
   }
 }
 for (const f of mergeNotes) console.log(`You already have ${f}, so it was kept. Please merge the entries from .sdlc-agents/starter/${f} into it (hooks, MCP servers).`);
-console.log(user ? 'Start a new Claude Code session and run /list-agents.' : `Next: fill in the TODOs in the project instructions file, then read ${target.guideDir}/WORKFLOW.md.`);
+console.log(user ? 'Start a new Claude Code session and run /sdlc-agents.' : `Next: fill in the TODOs in the project instructions file, then read ${target.guideDir}/WORKFLOW.md.`);

@@ -5,7 +5,7 @@
 // Handlers receive ctx = { root, target, targetName, config, mods, files, STARTER, addTree, notes }.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { listRoles, listTargets, loadAndCompile, connectorGrants, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, loadCatalog, workflowIndex, workflowDoc, MODE_LABEL } from './compile.mjs';
+import { listRoles, listTargets, loadAndCompile, connectorGrants, applyModuleBlocks, selectedConnectors, validateSchema, loadWorkflows, loadCatalog, workflowIndex, workflowDoc, MODE_LABEL, stepNotes, sharedRules } from './compile.mjs';
 import { walk } from './fsutil.mjs';
 import { integrationFiles, mergeMcp } from './integrations.mjs';
 
@@ -86,9 +86,10 @@ export function workflowCommand(w, target) {
   const slugged = (s) => s.replaceAll('{slug}', `<${w.slug}>`);
   const start = target.commandFormat === 'copilot' ? 'as a subagent' : 'with the Agent tool';
   const steps = w.steps.map((s, i) => {
-    const notes = [s.when && `only if ${s.when}`, s.repeat].filter(Boolean).join('; ');
+    const notes = stepNotes(s).join('; ');
     return `${i + 1}. **${s.id}**: ${s.agent}, procedure "${s.procedure}". Reads: ${s.reads.map(slugged).join('; ')}. Writes: ${slugged(s.writes)}.${notes ? ` (${notes})` : ''}`;
   }).join('\n');
+  const sr = sharedRules(w);
   const body = [
     `Run the ${w.name} workflow: ${w.description} It is for ${MODE_LABEL[w.mode]}.`,
     '',
@@ -100,7 +101,11 @@ export function workflowCommand(w, target) {
     `- Start each step's agent ${start}. Give it the ${w.slug} name, the files to read, the file to write and my answers so far. It cannot see this chat.`,
     '- Do not do a step yourself.',
     '- After each step read the file the agent wrote. If it is missing or still a placeholder, say so and stop.',
+    ...sr.before.map((b) => `- ${b}`),
     '- Summarise the result, list the open questions, and stop for my approval before the next step.',
+    `- ${sr.auto}`,
+    `- ${sr.loop}`,
+    `- ${sr.records}`,
     '- Do not skip, reorder or merge steps unless I say so, and tell me when I do.',
     `- Read ${guideDir(target)}/workflows/${w.name}.md first. It says what must exist before you start and when the workflow is done.`,
     '- If I ask you to resume, list the files below for the name and continue from the first missing one.',

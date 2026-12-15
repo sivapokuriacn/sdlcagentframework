@@ -85,6 +85,13 @@
           "repeat": {
             "type": "string",
             "minLength": 1
+          },
+          "onFail": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "pause": {
+            "type": "boolean"
           }
         }
       }

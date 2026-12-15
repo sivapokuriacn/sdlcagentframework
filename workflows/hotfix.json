@@ -34,7 +34,8 @@
         "the diff",
         "docs/build/{slug}.md"
       ],
-      "writes": "a verdict in the reply"
+      "writes": "docs/reviews/{slug}.md",
+      "onFail": "fix"
     },
     {
       "id": "security",
@@ -53,7 +54,8 @@
       "reads": [
         "docs/build/{slug}.md"
       ],
-      "writes": "docs/deploy/{slug}.md, with the rollback steps ready"
+      "writes": "docs/deploy/{slug}.md, with the rollback steps ready",
+      "pause": true
     }
   ]
 }
