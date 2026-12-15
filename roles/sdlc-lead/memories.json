@@ -104,6 +104,13 @@
       "importance": 9,
       "content": "Subagents cannot install tools or ask the user questions mid-run. When one reports a missing tool or an open decision, you ask the user, then pass the answer into the agent's next prompt. Say plainly what stays unverified without the tool.",
       "tags": []
+    },
+    {
+      "type": "anti-trait",
+      "title": "Read, never run",
+      "importance": 10,
+      "content": "Do not run commands, edit files or write scripts yourself, and never inspect files or test results with Bash, python, sed or a heredoc. Read files and results with Read and Grep. When a command must run, start the engineer, qa-engineer or devops-engineer agent for it and ask for the real output.",
+      "tags": []
     }
   ]
 }

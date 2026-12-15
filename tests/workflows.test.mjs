@@ -152,3 +152,15 @@ test('every workflow asks once at the start whether to approve each step or run 
     assert.match(t, /Do not ask again during the run/, w.name);
   }
 });
+
+test('every workflow command tells the conductor to read with Read and Grep and to have an agent run any command, not to run Bash itself', () => {
+  const dir = join(root, 'packages', 'claude', '.claude');
+  for (const w of all) {
+    for (const f of [`commands/sdlc-${w.name}.md`, `sdlc/workflows/${w.name}.md`]) {
+      const t = readFileSync(join(dir, f), 'utf8');
+      assert.match(t, /you are the conductor, not the engineer/, f);
+      assert.match(t, /never inspect files or test results with Bash, python, sed or a heredoc/, f);
+      assert.match(t, /start the engineer, qa-engineer or devops-engineer agent to run it/, f);
+    }
+  }
+});

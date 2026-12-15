@@ -106,6 +106,7 @@ export function workflowCommand(w, target) {
     `- ${sr.auto}`,
     `- ${sr.loop}`,
     `- ${sr.records}`,
+    `- ${sr.tools}`,
     '- Do not skip, reorder or merge steps unless I say so, and tell me when I do.',
     `- Read ${guideDir(target)}/workflows/${w.name}.md first. It says what must exist before you start and when the workflow is done.`,
     '- If I ask you to resume, list the files below for the name and continue from the first missing one.',
