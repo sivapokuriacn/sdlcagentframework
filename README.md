@@ -19,7 +19,16 @@ agents.lock.json             SHA-256 of each package (npm run verify)
 
 ## Start here: use the framework in a new project
 
-Copy the commands below in order. Lines marked `# CHANGE` hold a value you replace. Everything else you paste as it is. You need Node 20 and Git. Nothing is installed with npm. The commands are for macOS, Linux, WSL and Git Bash on Windows (not PowerShell).
+**Fastest way: run the guided script.** It checks your computer, asks which tool, tracker, knowledge source and host you use, and does Steps 1 to 7 below for you:
+
+```sh
+git clone https://github.com/sivapokuriacn/sdlcagentframework.git && cd sdlcagentframework
+./init.sh          # macOS, Linux, WSL, Git Bash.  On Windows run: init.cmd
+```
+
+Everything about the script is in [README-INIT.md](README-INIT.md). The numbered steps below do the same by hand.
+
+Doing it by hand: copy the commands below in order. Lines marked `# CHANGE` hold a value you replace. Everything else you paste as it is. You need Node 20 and Git. Nothing is installed with npm. The commands are for macOS, Linux, WSL and Git Bash on Windows (not PowerShell).
 
 ### Step 0. Set your values (once per terminal window)
 

@@ -1,0 +1,3 @@
+# Batch files need Windows line endings or labels and goto can fail; shell scripts need Unix ones.
+*.cmd text eol=crlf
+*.sh text eol=lf

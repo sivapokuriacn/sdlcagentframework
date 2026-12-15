@@ -905,5 +905,36 @@
         }
       ]
     }
+  },
+  "serverDefaults": {
+    "_comment": "Suggested connection values the setup wizard offers. URLs come from vendor documentation and were not tested; the person running the wizard can change them. A urlHint is shown but never used as the value.",
+    "atlassian": {
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "tokenEnv": "ATLASSIAN_TOKEN"
+    },
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "tokenEnv": "GITHUB_MCP_TOKEN"
+    },
+    "google-drive": {
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "tokenEnv": "GOOGLE_DRIVE_TOKEN"
+    },
+    "gitlab": {
+      "urlHint": "https://<your-gitlab-host>/api/v4/mcp",
+      "tokenEnv": "GITLAB_MCP_TOKEN"
+    },
+    "azure-devops": {
+      "urlHint": "see the note in CONNECTORS.md",
+      "tokenEnv": "AZURE_DEVOPS_TOKEN"
+    },
+    "sharepoint": {
+      "urlHint": "the URL of your SharePoint MCP server",
+      "tokenEnv": "SHAREPOINT_TOKEN"
+    },
+    "bitbucket": {
+      "urlHint": "the URL of your Bitbucket MCP server",
+      "tokenEnv": "BITBUCKET_TOKEN"
+    }
   }
 }
