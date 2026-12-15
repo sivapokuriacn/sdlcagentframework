@@ -17,6 +17,174 @@ dist/*.zip                   the same, zipped and committed
 agents.lock.json             SHA-256 of each package (npm run verify)
 ```
 
+## Start here: use the framework in a new project
+
+Copy the commands below in order. Lines marked `# CHANGE` hold a value you replace. Everything else you paste as it is. You need Node 20 and Git. Nothing is installed with npm. The commands are for macOS, Linux, WSL and Git Bash on Windows (not PowerShell).
+
+### Step 0. Set your values (once per terminal window)
+
+```sh
+export FRAMEWORK_DIR=~/frameworks/sdlcagentframework   # CHANGE: where the framework is cloned (any new folder)
+export PROJECT_DIR=~/work/my-project                    # CHANGE: your project's folder (it must already exist)
+export TOOL=claude                                      # CHANGE: claude (Claude Code) or copilot (GitHub Copilot in VS Code)
+
+# leave these lines as they are
+export GIT_URL=https://github.com/sivapokuriacn/sdlcagentframework.git
+if [ "$TOOL" = copilot ]; then export GUIDE=.github/sdlc INSTRUCTIONS=.github/copilot-instructions.md; else export GUIDE=.claude/sdlc INSTRUCTIONS=CLAUDE.md; fi
+```
+
+| Placeholder | Example | Meaning |
+|---|---|---|
+| `FRAMEWORK_DIR` | `~/frameworks/sdlcagentframework` | Folder for the framework clone. Shared by all your projects. |
+| `PROJECT_DIR` | `~/work/orders-service` | The repository that will use the agents. |
+| `TOOL` | `claude` or `copilot` | One tool per project. |
+
+### Step 1. Get the framework
+
+```sh
+git clone "$GIT_URL" "$FRAMEWORK_DIR"
+```
+
+Already cloned? Update it instead: `git -C "$FRAMEWORK_DIR" pull`.
+
+### Step 2. Install it into your project
+
+```sh
+node "$FRAMEWORK_DIR/tools/install.mjs" "$PROJECT_DIR" --target "$TOOL"
+cd "$PROJECT_DIR"
+```
+
+It copies the agents, commands, skills and guides, and your starter files (`CLAUDE.md` or `.github/copilot-instructions.md`, `docs/`, a CI workflow). Starter files are copied only if missing, so re-running never overwrites your edits. No clone? Unzip the zip for your tool from [`dist/`](dist/) into the project instead.
+
+### Step 3. Fill in your project facts
+
+```sh
+grep -n TODO "$INSTRUCTIONS"      # shows each line to fill in
+```
+
+Open the file named by `$INSTRUCTIONS` and replace each `TODO`:
+
+| Line | Replace with (example) |
+|---|---|
+| Name and purpose | `Orders service: order placement and tracking for online and store channels` |
+| Repository layout | `backend in /api, frontend in /web` |
+| Auth provider | `Okta` |
+| Backend run | `./gradlew bootRun` |
+| Frontend install, test, lint | `npm ci`, `npm test`, `npm run lint` |
+| Local services | `docker compose up -d` |
+| Framework repository | `https://github.com/sivapokuriacn/sdlcagentframework` |
+| Environments, release approvers | `dev, test, prod` and `Jane Doe` |
+
+Agents read this file first, so keep it short and true.
+
+### Step 4. Tell the framework which tools your team uses
+
+The file `$GUIDE/connectors/sdlc.connectors.json` starts with every tracker, knowledge source and host switched on. Switch off the ones you don't use, so agents get only the tools they need.
+
+```sh
+OPT_TRACKER=jira OPT_KNOWLEDGE=confluence OPT_HOST=github \
+node -e '
+const fs = require("fs"), f = process.argv[1], j = JSON.parse(fs.readFileSync(f, "utf8")), e = process.env;
+const list = (v) => (v || "").split(",").map((x) => x.trim()).filter(Boolean);
+j.options = { tracker: list(e.OPT_TRACKER), knowledge: list(e.OPT_KNOWLEDGE), host: list(e.OPT_HOST) };
+fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n"); console.log("options:", JSON.stringify(j.options));
+' "$GUIDE/connectors/sdlc.connectors.json"
+```
+
+| Placeholder | Allowed values | Use `""` (empty) for none |
+|---|---|---|
+| `OPT_TRACKER` | `github`, `jira` (comma separated for both) | yes |
+| `OPT_KNOWLEDGE` | `confluence`, `sharepoint`, `google-drive`, `local-files` | yes |
+| `OPT_HOST` | `github`, `gitlab`, `bitbucket`, `azure` | yes |
+
+### Step 5. Add each connector (repeat once per server)
+
+```sh
+MCP_NAME=atlassian MCP_URL=https://mcp.atlassian.com/v2/mcp MCP_TOKEN_ENV=ATLASSIAN_TOKEN \
+node -e '
+const fs = require("fs"), f = process.argv[1], j = JSON.parse(fs.readFileSync(f, "utf8")), e = process.env;
+const list = (j.integrations.mcp = j.integrations.mcp || []);
+const m = { name: e.MCP_NAME, url: e.MCP_URL, tokenEnv: e.MCP_TOKEN_ENV };
+const i = list.findIndex((x) => x.name === e.MCP_NAME);
+if (i >= 0) list[i] = m; else list.push(m);
+fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n"); console.log("saved", m.name);
+' "$GUIDE/connectors/sdlc.connectors.json"
+```
+
+Repeat it for every server you switched on in Step 4 (`connect.mjs` in Step 6 lists any you missed). Change the three values on the first two lines each time:
+
+| Server | `MCP_NAME` | `MCP_URL` | `MCP_TOKEN_ENV` |
+|---|---|---|---|
+| Jira and Confluence | `atlassian` | `https://mcp.atlassian.com/v2/mcp` | `ATLASSIAN_TOKEN` |
+| GitHub | `github` | `https://api.githubcopilot.com/mcp/` | `GITHUB_MCP_TOKEN` |
+| GitLab | `gitlab` | `https://<your-gitlab-host>/api/v4/mcp` | `GITLAB_MCP_TOKEN` |
+| Azure DevOps | `azure-devops` | see the note in `$GUIDE/connectors/CONNECTORS.md` | `AZURE_DEVOPS_TOKEN` |
+| Google Drive | `google-drive` | `https://drivemcp.googleapis.com/mcp/v1` | `GOOGLE_DRIVE_TOKEN` |
+
+`MCP_TOKEN_ENV` is the NAME of an environment variable, never the token itself. The URLs come from each vendor's documentation and have not been tested here. Check them against the vendor's page before relying on them. Other kinds of connector (REST APIs, search, hooks, triggers, CI) are described under Integrations below.
+
+### Step 6. Apply it
+
+```sh
+node "$GUIDE/connectors/connect.mjs" --dry-run    # shows what it would write
+node "$GUIDE/connectors/connect.mjs"              # writes the MCP file, agent tool grants and workflows
+```
+
+It prints each environment variable as `set` or `NOT SET`. Set the ones that are missing, on your machine only:
+
+```sh
+export ATLASSIAN_TOKEN=<your-token>    # CHANGE: name as printed above; paste your own token. Never write it in a file
+```
+
+Put the `export` line in your shell profile (`~/.zshrc` or `~/.bashrc`) to keep it. Then open the project in your tool and authorise each server (`/mcp` in Claude Code). **Copilot:** skip the `export`. VS Code asks for each token when you start the server from its MCP server list, and keeps it out of the file. Skip steps 4 to 6 if you only want the agents.
+
+### Step 7. Check the agents
+
+```sh
+node "$GUIDE/evals/run.mjs"       # expect: 70/70 checks passed for 11 agents (Copilot: 59/59)
+```
+
+Open the project in Claude Code (or VS Code for Copilot) and run `/sdlc-agents`. It lists the installed agents and the order to run them.
+
+### Step 8. Run your first piece of work
+
+Paste one of these into the chat and replace the text after the command:
+
+| You have | Paste this (replace the text after the command) |
+|---|---|
+| An existing codebase | `/sdlc-brownfield orders-system Existing Spring Boot order service. Critical areas: order placement, payment` |
+| A new project | `/sdlc-greenfield orders-platform A retail order management system for online and store channels` |
+| A new feature | `/sdlc-feature order-history Let customers see their past orders online and in store` |
+| A defect | `/sdlc-bugfix BUG-142 Login fails after a password reset` |
+
+The first word after the command is a short name used in file names. The rest is your goal in a sentence or two. Each workflow stops for your approval after every stage and writes its result to `docs/<stage>/<name>.md`. `/sdlc-status <name>` shows where you are. `$GUIDE/WORKFLOW.md` lists every stage and command. Use `/sdlc-brownfield` first on code that already exists, so the agents learn it.
+
+### Step 9. Commit what the team shares
+
+```sh
+for p in "$INSTRUCTIONS" docs .claude .github .mcp.json .vscode; do [ -e "$p" ] && git add "$p"; done
+git reset -q .claude/settings.local.json 2>/dev/null    # personal settings stay out
+git status --short                 # check: no tokens, no .env
+git commit -m "Add SDLC agents"
+```
+
+Tokens are never in these files: `.mcp.json` holds only `${VARIABLE_NAME}` references. Each teammate sets their own variables (Step 6).
+
+### Updating later
+
+```sh
+git -C "$FRAMEWORK_DIR" pull
+cd "$PROJECT_DIR" && git add -A && git commit -m "Before SDLC agents update"    # saves your connector file first
+node "$FRAMEWORK_DIR/tools/install.mjs" "$PROJECT_DIR" --target "$TOOL"
+node "$GUIDE/connectors/connect.mjs"
+```
+
+Agent, command and skill files are overwritten and your starter files are kept. If an update ever replaces your connector file, restore it with `git checkout -- "$GUIDE/connectors/sdlc.connectors.json"`. Change agents in the framework repo, never in your project.
+
+### Known limits
+
+The hooks, MCP server URLs and tool names, slash-command syntax and trigger workflows are written from each vendor's documentation and have not yet run in a real project. Copilot output is untested on a real install, and Copilot gets no hooks or triggers. Try it on a small project first and report what breaks.
+
 ## Configure
 Edit `sdlc.config.json`, then run `npm run compile:all` and `node tools/verify.mjs --update`. The packages contain only what you choose.
 
