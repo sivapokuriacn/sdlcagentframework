@@ -1,5 +1,5 @@
 {
   "name": "sdlc-agents",
-  "description": "List the installed agents and the order to run them for a task: feature, bug, hotfix, refactor, spike or release.",
+  "description": "List the installed agents and the order to run them: new project, existing code, feature, bug, hotfix, refactor, spike or release.",
   "agent": "sdlc-router"
 }

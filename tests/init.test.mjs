@@ -147,3 +147,11 @@ test('launchers: init.sh parses, stops with a clear message when Node is missing
   assert.ok(cmd.indexOf('\n:node_ok') > cmd.indexOf('\n:run'), 'the subroutine sits after the main path');
   assert.ok(!/\bdel\b|rmdir|format /i.test(cmd), 'the launcher deletes nothing');
 });
+
+test('/sdlc-agents offers every workflow, including a new project and existing code', () => {
+  const body = readFileSync(join(root, 'commands', 'sdlc-agents.md'), 'utf8');
+  const desc = JSON.parse(readFileSync(join(root, 'commands', 'sdlc-agents.json'), 'utf8')).description;
+  for (const w of ['greenfield', 'brownfield', 'feature', 'bug', 'hotfix', 'refactor', 'spike', 'release']) assert.ok(body.includes(w), `the command body names ${w}`);
+  assert.match(desc, /new project, existing code/);
+  assert.match(JSON.parse(readFileSync(join(root, 'roles', 'sdlc-router', 'role.json'), 'utf8')).description, /new project, existing code/);
+});

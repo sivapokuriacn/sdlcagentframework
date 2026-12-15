@@ -343,7 +343,7 @@ Copilot support status: the format follows the VS Code custom agent docs, but it
 | qa-engineer | Test strategy, generation, validation. Flakiness is failure | Read, Grep, Glob, Edit, Write, Bash |
 | security-engineer | STRIDE threat modeling, OWASP review | Read, Grep, Glob, Write, Bash |
 | devops-engineer | CI/CD, IaC, rollback discipline | Read, Grep, Glob, Edit, Write, Bash |
-| sdlc-router | Lists every installed agent and gives the order to run them for a feature, bug, hotfix, refactor, spike or release. Plans only. Read-only | Read, Grep, Glob |
+| sdlc-router | Lists every installed agent and gives the order to run them for a new project, existing code, feature, bug, hotfix, refactor, spike or release. Plans only. Read-only | Read, Grep, Glob |
 | sdlc-lead | Conductor. Starts each stage's agent in order, checks its file, stops for your approval at every gate. Read-only | Read, Grep, Glob, plus starting the 9 role agents |
 
 `Write` on the doc-producing roles is for their own `docs/` file only, stated as an anti-trait. A tool allowlist cannot enforce paths, so that is an instruction, not a guarantee. Use a hook if you need enforcement.
