@@ -141,3 +141,14 @@ test('every workflow command and file carries step 0, intake, --auto, the fix lo
   }
   assert.match(readFileSync(join(dir, 'commands', 'sdlc-feature.md'), 'utf8'), /\*\*deploy\*\*.*always stop for my approval, even with --auto/);
 });
+
+test('every workflow asks once at the start whether to approve each step or run all, and --auto / --manual skip the question', () => {
+  const dir = join(root, 'packages', 'claude', '.claude');
+  for (const w of all) {
+    const t = readFileSync(join(dir, 'commands', `sdlc-${w.name}.md`), 'utf8');
+    assert.match(t, /approve after every step, or run all steps and stop only for blockers and major steps/, w.name);
+    assert.match(t, /Skip that one question when the request contains --auto \(run all\) or --manual \(approve every step\)/, w.name);
+    assert.match(t, /If I do not choose, approve every step/, w.name);
+    assert.match(t, /Do not ask again during the run/, w.name);
+  }
+});

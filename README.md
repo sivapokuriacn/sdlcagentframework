@@ -253,7 +253,7 @@ Never edit agent files in the project: the next update overwrites them. Change a
 **A project that is halfway through a workflow.** Your files stay valid. The new rules apply from the next run:
 
 - Run `/sdlc-status <name>`. Files from earlier steps show as present. The new intake, approval and review-verdict files show as missing, which is expected.
-- Continue with `/sdlc-<workflow> <name>` (add `--auto` to run hands-off). It lists your existing files, continues from the first missing step, checks the tools, and asks the intake questions if `docs/intake/<name>.md` does not exist yet.
+- Continue with `/sdlc-<workflow> <name>` (it asks once whether to approve every step or run all steps; add `--auto` or `--manual` to skip the question). It lists your existing files, continues from the first missing step, checks the tools, and asks the intake questions if `docs/intake/<name>.md` does not exist yet.
 - Approvals from before the update cannot be rebuilt. Tell the conductor which steps you approved and it records your words. It never invents one.
 
 ### Known limits
