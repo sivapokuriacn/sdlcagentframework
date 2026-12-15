@@ -23,6 +23,10 @@
       },
       "rules": [
         "spring-boot"
+      ],
+      "allow": [
+        "Bash(./gradlew build:*)",
+        "Bash(./gradlew test:*)"
       ]
     },
     "react": {
@@ -31,6 +35,11 @@
       },
       "rules": [
         "react"
+      ],
+      "allow": [
+        "Bash(npm test:*)",
+        "Bash(npm run lint:*)",
+        "Bash(npm run typecheck:*)"
       ]
     },
     "node": {
@@ -42,6 +51,13 @@
       },
       "rules": [
         "python"
+      ],
+      "allow": [
+        "Bash(pytest:*)",
+        "Bash(python -m pytest:*)",
+        "Bash(ruff check:*)",
+        "Bash(ruff format --check:*)",
+        "Bash(mypy:*)"
       ]
     }
   },

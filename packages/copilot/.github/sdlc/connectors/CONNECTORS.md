@@ -25,7 +25,7 @@ Then set each environment variable it lists as NOT SET, on your machine, and aut
 | google-drive | Google Drive | TBD | TBD |
 | sharepoint | SharePoint (Microsoft 365) | TBD | TBD |
 
-Setup: run `/sdlc-connect`. Config file: `.vscode/mcp.json.example`.
+Setup: run `/sdlc-connect`. Config file: `.vscode/mcp.json`, written once a server has its url and token variable.
 
 ## Which agents can call which MCP tools
 

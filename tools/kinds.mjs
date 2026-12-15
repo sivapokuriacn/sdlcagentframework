@@ -229,9 +229,11 @@ const integrations = {
 
     // Let the agents run the REST scripts without a prompt each time, as a suggestion the team merges.
     const sug = posix.join(STARTER, '.claude/settings.sdlc-suggested.json');
-    if (files.has(sug) && r.allow.length) {
+    if (files.has(sug)) {
       const j = JSON.parse(files.get(sug).toString('utf8'));
-      j.permissions.allow.push(...r.allow);
+      const cat = loadCatalog(root);
+      const lines = [...config.stacks.flatMap((st) => cat.stacks?.[st]?.allow ?? []), ...r.allow];
+      j.permissions.allow.push(...lines.filter((l, i) => !j.permissions.allow.includes(l) && lines.indexOf(l) === i));
       files.set(sug, Buffer.from(JSON.stringify(j, null, 2) + '\n'));
     }
 

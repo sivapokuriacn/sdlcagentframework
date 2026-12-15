@@ -175,47 +175,30 @@ export function mergeMcp(optionConns, integrations = {}) {
 
 const complete = (s) => (s.command ? true : Boolean(s.url && s.tokenEnv));
 
-// The MCP config files for one target. Servers whose values are all in the config go into the live file, which works
-// once the environment variables are set. Servers still missing a value go into the .example file with TBD.
+// The MCP config file for one target. Only servers whose values are all in the config are written. A server still
+// missing its url or token variable is left out: connect.mjs and the guide say what is missing.
 export function mcpFiles(servers, ex) {
-  const envName = (s) => s.toUpperCase().replace(/-/g, '_');
-  const one = (list, live) => {
-    const entries = {};
-    const inputs = [];
-    for (const s of list) {
-      const tokenVar = s.tokenEnv ?? `TBD_${envName(s.server)}_TOKEN`;
-      if (s.command) {
-        const e = { type: 'stdio', command: s.command, args: s.args ?? [] };
-        if ((s.envVars ?? []).length) e.env = Object.fromEntries(s.envVars.map((v) => [v, ex.auth === 'input' ? `\${input:${v}}` : `\${${v}}`]));
-        entries[s.server] = e;
-        if (ex.auth === 'input') for (const v of s.envVars ?? []) inputs.push({ type: 'promptString', id: v, description: `${v} for ${s.server}`, password: true });
-        continue;
-      }
-      entries[s.server] = {
-        type: 'http',
-        url: s.url ?? 'TBD',
-        headers: { Authorization: ex.auth === 'input' ? `Bearer \${input:${tokenVar}}` : `Bearer \${${s.tokenEnv ?? `${tokenVar}_ENV_VAR`}}` },
-      };
-      if (ex.auth === 'input') inputs.push({ type: 'promptString', id: tokenVar, description: s.tokenEnv ? `Token for ${s.server}` : 'TBD', password: true });
+  const entries = {};
+  const inputs = [];
+  for (const s of servers.filter(complete)) {
+    if (s.command) {
+      const e = { type: 'stdio', command: s.command, args: s.args ?? [] };
+      if ((s.envVars ?? []).length) e.env = Object.fromEntries(s.envVars.map((v) => [v, ex.auth === 'input' ? `\${input:${v}}` : `\${${v}}`]));
+      entries[s.server] = e;
+      if (ex.auth === 'input') for (const v of s.envVars ?? []) inputs.push({ type: 'promptString', id: v, description: `${v} for ${s.server}`, password: true });
+      continue;
     }
-    const doc = {};
-    if (!live) {
-      const names = list.map((c) => `${c.server} (${c.labels.join(' + ') || 'integration'})`).join(', ');
-      const target = ex.path.replace('.example', '');
-      doc._comment = ex.auth === 'input'
-        ? `EXAMPLE, generated from sdlc.config.json for: ${names}. These servers still have TBD values. Fill them in sdlc.config.json and rebuild, or copy the entries into ${target}, delete this _comment line, replace every TBD, then start each server from VS Code. Never put a token in this file: VS Code asks for it through the inputs below. Check the current VS Code MCP docs, because the format changes.`
-        : `EXAMPLE, generated from sdlc.config.json for: ${names}. These servers still have TBD values. Fill them in sdlc.config.json and rebuild, or copy the entries into ${target}, delete this _comment line, replace every TBD, then run /mcp to authorise. Never put a token in this file: use \${ENV_VAR} and set the variable on your machine. Shared with the team if committed, so commit only if the servers are approved for everyone.`;
-    }
-    doc[ex.rootKey] = entries;
-    if (ex.auth === 'input' && inputs.length) doc.inputs = inputs;
-    return JSON.stringify(doc, null, 2) + '\n';
-  };
-  const done = servers.filter(complete);
-  const open = servers.filter((s) => !complete(s));
-  const out = [];
-  if (done.length) out.push({ path: ex.path.replace(/\.example$/, ''), live: true, content: one(done, true) });
-  if (open.length) out.push({ path: ex.path, live: false, content: one(open, false) });
-  return out;
+    entries[s.server] = {
+      type: 'http',
+      url: s.url,
+      headers: { Authorization: ex.auth === 'input' ? `Bearer \${input:${s.tokenEnv}}` : `Bearer \${${s.tokenEnv}}` },
+    };
+    if (ex.auth === 'input') inputs.push({ type: 'promptString', id: s.tokenEnv, description: `Token for ${s.server}`, password: true });
+  }
+  if (!Object.keys(entries).length) return [];
+  const doc = { [ex.rootKey]: entries };
+  if (ex.auth === 'input' && inputs.length) doc.inputs = inputs;
+  return [{ path: ex.path.replace(/\.example$/, ''), live: true, content: JSON.stringify(doc, null, 2) + '\n' }];
 }
 
 // ---------- REST ----------
@@ -548,7 +531,7 @@ export function connectorsDoc({ servers, rest, hooks, triggers, ci = [], guideDi
   if (servers.length) {
     L.push('| Server | Used for | Connection | Token |', '|---|---|---|---|');
     for (const s of servers) L.push(`| ${s.server} | ${s.labels.join(' + ') || 'integration'}${s.rag ? ' (search)' : ''} | ${s.command ? `${s.command} ${(s.args ?? []).join(' ')}`.trim() : s.url ?? 'TBD'} | ${s.command ? (s.envVars ?? []).join(', ') || 'none' : s.tokenEnv ? `env ${s.tokenEnv}` : 'TBD'} |`);
-    L.push('', `Setup: run \`/sdlc-connect\`. Config file: \`${target.mcpExample?.path ?? 'not generated for this tool'}\`.`);
+    L.push('', `Setup: run \`/sdlc-connect\`. Config file: \`${target.mcpExample?.path.replace(/\.example$/, '') ?? 'not generated for this tool'}\`, written once a server has its url and token variable.`);
   } else L.push('None selected.');
   L.push('', '## Which agents can call which MCP tools', '');
   const roles = [...(grants?.byRole ?? new Map()).entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));

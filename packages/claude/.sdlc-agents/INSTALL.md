@@ -17,7 +17,7 @@ Starter files are copied into your project once, then they are yours to edit:
 - `CLAUDE.md` project instructions with TODOs
 - `.github/workflows/sdlc-ci-build.yml` a build, test and lint workflow for GitHub Actions, built from the stacks you chose, with a job that checks the agents. It deploys nothing and needs no secrets. Edit `integrations.ci` in `.claude/sdlc/connectors/sdlc.connectors.json` and run `connect.mjs` to change it, or delete the file to turn it off.
 - `.claude/settings.sdlc-suggested.json` suggested permissions (Claude does not load it; merge what you want into `.claude/settings.json`)
-- `.mcp.json.example` an example MCP config with every value TBD. Copy it to `.mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
+- `.mcp.json` is written by `connect.mjs` once a server has its url and token variable (see `docs/reference/mcp-setup.md`)
 - `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
 - `docs/<stage>/README.md` for requirements, specs, design, security, stories, build, test-reports, deploy
 

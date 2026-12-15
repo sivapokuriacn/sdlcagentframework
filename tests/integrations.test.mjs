@@ -41,7 +41,7 @@ test('validation rejects tokens in place of names, bad URLs, unknown actions and
   bad({ rest: [{ name: 'same', baseUrl: 'https://a.example', tokenEnv: 'A_TOKEN', calls: [{ name: 'a', method: 'GET', path: '/a' }] }], rag: [{ name: 'same', via: 'rest', url: 'https://b.example', tokenEnv: 'B_TOKEN' }] }, /already used/);
 });
 
-test('mcp: servers with values go to the live file, the rest to the example; tokens are only ${ENV} names', () => {
+test('mcp: servers with values go to the live file, the rest are not written; tokens are only ${ENV} names', () => {
   const c = build('claude');
   const live = JSON.parse(c.get(S + '.mcp.json').toString());
   assert.deepEqual(Object.keys(live.mcpServers), ['atlassian', 'wiki-search']);
@@ -49,16 +49,14 @@ test('mcp: servers with values go to the live file, the rest to the example; tok
   assert.equal(live.mcpServers['wiki-search'].headers.Authorization, 'Bearer ${WIKI_SEARCH_TOKEN}');
   assert.equal(live.mcpServers.atlassian.headers.Authorization, 'Bearer ${ATLASSIAN_TOKEN}');
   assert.ok(!('_comment' in live));
-  // the options with no values yet (github, gitlab, sharepoint ...) stay in the example, with TBD
-  const ex = JSON.parse(c.get(S + '.mcp.json.example').toString());
-  assert.ok('github' in ex.mcpServers && 'gitlab' in ex.mcpServers && !('atlassian' in ex.mcpServers));
-  assert.match(JSON.stringify(ex), /TBD/);
-  // everything configured: no example file at all
+  // the options with no values yet (github, gitlab, sharepoint ...) are left out, and no example file is written
+  assert.ok(!('github' in live.mcpServers) && !('gitlab' in live.mcpServers) && !JSON.stringify(live).includes('TBD'));
+  assert.ok(!c.has(S + '.mcp.json.example'));
   const all = build('claude', { ...full, tracker: [], knowledge: [], host: [] });
   assert.ok(all.has(S + '.mcp.json') && !all.has(S + '.mcp.json.example'));
-  // nothing configured: example only, as before
+  // nothing configured: no MCP file at all
   const none = build('claude', config);
-  assert.ok(none.has(S + '.mcp.json.example') && !none.has(S + '.mcp.json'));
+  assert.ok(!none.has(S + '.mcp.json.example') && !none.has(S + '.mcp.json'));
   const co = build('copilot', { ...full, tracker: [], knowledge: [], host: [], integrations: { ...examples, rest: [], mcp: [examples.mcp[0]] } });
   const v = JSON.parse(co.get(S + '.vscode/mcp.json').toString());
   assert.equal(v.servers.atlassian.headers.Authorization, 'Bearer ${input:ATLASSIAN_TOKEN}');
@@ -545,4 +543,16 @@ test('grants: gitlab, azure-devops and google-drive tools follow the option, and
   for (const bad of ['accept_merge_request', 'save_merge_request_review', 'apply_suggestion', 'add_commit', 'delete_pipeline', 'repo_pull_request_write', 'repo_file_write', 'pipelines_write', 'share_file', 'trash_file']) assert.ok(!all.includes(bad), `${bad} must not be granted`);
   const guide = build('claude', gl).get('.claude/sdlc/connectors/CONNECTORS.md').toString();
   assert.match(guide, /### Notes on each server\n\n- \*\*gitlab\*\*: Remote server at/);
+});
+
+test('suggested settings: allow lines follow the chosen stacks, and deny rules protect secrets and destructive git', () => {
+  const sug = (stacks) => JSON.parse(build('claude', { ...config, stacks }).get(S + '.claude/settings.sdlc-suggested.json').toString());
+  const py = sug(['python']).permissions;
+  assert.ok(py.allow.includes('Bash(pytest:*)') && !py.allow.some((l) => l.includes('gradlew') || l.includes('npm')));
+  const both = sug(['spring-boot', 'react']).permissions;
+  assert.ok(both.allow.includes('Bash(./gradlew build:*)') && both.allow.includes('Bash(npm test:*)') && !both.allow.includes('Bash(pytest:*)'));
+  assert.equal(new Set(both.allow).size, both.allow.length, 'no duplicate lines');
+  for (const d of ['Read(./.env)', 'Bash(git push --force:*)', 'Bash(git reset --hard:*)']) assert.ok(py.deny.includes(d), d);
+  assert.ok(!py.deny.some((d) => /\.env\.example/.test(d)), 'the example file stays readable');
+  assert.ok(!py.allow.some((a) => py.deny.includes(a)), 'nothing is both allowed and denied');
 });

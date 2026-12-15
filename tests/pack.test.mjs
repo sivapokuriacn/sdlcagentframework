@@ -168,17 +168,11 @@ test('install.mjs keeps an edited connector file but replaces the generated file
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('example MCP configs ship as starter files, are valid JSON, and hold no real values', () => {
-  const cases = { claude: ['.mcp.json.example', 'mcpServers'], copilot: ['.vscode/mcp.json.example', 'servers'] };
-  for (const [t, [file, key]] of Object.entries(cases)) {
+test('no MCP config file ships by default: no example with TBD values and no live file', () => {
+  const cases = { claude: ['.mcp.json.example', '.mcp.json'], copilot: ['.vscode/mcp.json.example', '.vscode/mcp.json'] };
+  for (const [t, names] of Object.entries(cases)) {
     const files = unzip(buildPackage(root, t).zip);
-    const body = text(files, `.sdlc-agents/starter/${file}`);
-    const cfg = JSON.parse(body);
-    for (const name of Object.keys(cfg[key])) assert.equal(cfg[key][name].url, 'TBD', `${t}/${name}`);
-    assert.doesNotMatch(body, /https?:\/\//, `${t}: example must not hold a real URL`);
-    assert.doesNotMatch(body.replace(/Bearer \$\{[^}]+\}/g, ''), /Bearer [A-Za-z0-9]/, `${t}: example must not hold a token`);
-    // the live config file is never shipped, only the example
-    assert.ok(!files.has('.mcp.json') && !files.has('.vscode/mcp.json') && !files.has(`.sdlc-agents/starter/${file.replace('.example', '')}`));
+    for (const n of names) assert.ok(!files.has(`.sdlc-agents/starter/${n}`) && !files.has(n), `${t}: ${n}`);
     assert.ok(files.has('.sdlc-agents/starter/docs/reference/integrations.md'));
   }
 });

@@ -78,11 +78,11 @@ for (const role of cfg.roles) {
   wrote.push(`${dry ? 'would update' : 'updated'}  ${rel}  (MCP tools: ${(grants.byRole.get(role) ?? []).length})`);
 }
 
-// An example file for servers that are now complete is out of date. Remove it only if this script wrote it.
+// Older packages wrote a .example file full of TBD values. Remove it only if this script or the build wrote it.
 const exPath = cfg.target.mcpExample?.path;
-if (exPath && !out.starter.has(exPath) && existsSync(join(root, exPath)) && /"_comment": "EXAMPLE, generated from sdlc\.config\.json/.test(readFileSync(join(root, exPath), 'utf8'))) {
+if (exPath && existsSync(join(root, exPath)) && /"_comment": "EXAMPLE, generated from sdlc\.config\.json/.test(readFileSync(join(root, exPath), 'utf8'))) {
   if (!dry) unlinkSync(join(root, exPath));
-  wrote.push(`${dry ? 'would remove' : 'removed'}  ${exPath}  (every server now has its values)`);
+  wrote.push(`${dry ? 'would remove' : 'removed'}  ${exPath}  (no longer generated; the servers are listed in the connector guide)`);
 }
 
 console.log(wrote.join('\n'));
@@ -100,6 +100,6 @@ if (vars.size) {
   for (const v of [...vars].sort()) console.log(`  ${v}  ${process.env[v] ? 'is set' : 'NOT SET'}`);
 }
 const tbd = out.servers.filter((s) => !s.command && !(s.url && s.tokenEnv)).map((s) => s.server);
-if (tbd.length) console.log(`\nStill missing a url or tokenEnv in "integrations.mcp": ${tbd.join(', ')}. They are listed in ${exPath} with TBD.`);
+if (tbd.length) console.log(`\nStill missing a url or tokenEnv in "integrations.mcp": ${tbd.join(', ')}. They were not written to the MCP file. Add them under "integrations.mcp" in sdlc.connectors.json and run this again.`);
 if (out.allow.length) console.log(`\nTo let agents run the REST scripts without a prompt, add to permissions.allow in .claude/settings.json:\n${out.allow.map((a) => `  ${a}`).join('\n')}`);
 if (dry) console.log('\nDry run: nothing was written.');

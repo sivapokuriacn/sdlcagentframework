@@ -138,19 +138,16 @@ test('connector config follows the chosen options, one entry per server', () => 
   assert.deepEqual(selectedConnectors(root, base).map((c) => c.server), ['atlassian', 'azure-devops', 'bitbucket', 'github', 'gitlab', 'google-drive', 'sharepoint']);
 });
 
-test('the example connector files and the setup guide are generated from the config', () => {
+test('the setup guide is generated from the config, and no example MCP file is written', () => {
   const cfg = { ...none, tracker: ['jira'], knowledge: ['confluence', 'sharepoint'] };
   const c = files(cfg);
-  assert.deepEqual(servers(c, '.mcp.json.example', 'mcpServers'), ['atlassian', 'sharepoint']);
   const g = files(cfg, 'copilot');
-  assert.deepEqual(servers(g, '.vscode/mcp.json.example', 'servers'), ['atlassian', 'sharepoint']);
-  const inputs = JSON.parse(g.get('.sdlc-agents/starter/.vscode/mcp.json.example').toString()).inputs.map((i) => i.id);
-  assert.deepEqual(inputs, ['TBD_ATLASSIAN_TOKEN', 'TBD_SHAREPOINT_TOKEN']);
+  for (const [m, keys] of [[c, ['.mcp.json.example', '.mcp.json']], [g, ['.vscode/mcp.json.example', '.vscode/mcp.json']]]) for (const k of keys) assert.ok(!m.has(`.sdlc-agents/starter/${k}`), `${k} has no values yet, so it is not written`);
   const guide = c.get('.sdlc-agents/starter/docs/reference/mcp-setup.md').toString();
   assert.match(guide, /\| Confluence \+ Jira \| atlassian \| project \| TBD/);
   assert.match(guide, /\| SharePoint \(Microsoft 365\) \| sharepoint \|/);
   assert.ok(!guide.includes('{{connector_rows}}'));
-  assert.ok(!/google-drive|gitlab|azure-devops/.test(c.get('.sdlc-agents/starter/.mcp.json.example').toString()));
+  assert.ok(!/google-drive|gitlab|azure-devops/.test(guide.split('## ')[0] + (guide.match(/\n\|[^\n]*\|/g) ?? []).join('')));
 });
 
 test('no connector selected: no example file and the guide says so', () => {

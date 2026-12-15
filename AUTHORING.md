@@ -123,6 +123,8 @@ To add a stack or domain, for example `python`:
 4. In `shared/project-instructions.md`, wrap stack-specific lines in `<!-- if:stack-python -->` and `<!-- endif -->` on their own lines.
 5. `npm run compile:all`, `node tools/verify.mjs --update`, `npm test`. Tests fail if a skill folder is not in the catalog or a `stack-*`/`domain-*` tag has no module.
 
+A stack can also list `allow` lines (for example `Bash(pytest:*)`) in `modules.json`. They go into the suggested permissions file in the Claude starter, which also carries a fixed list of deny rules for secrets and destructive git commands.
+
 Path rules: write `rules/<name>.json` (`name`, `description`, `paths` globs) and `rules/<name>.md`, then list the name under `stacks.<stack>.rules` in `modules.json`. It is built only when that stack is chosen. `target.json` needs `rulesDir`, `rulesExt` and `rulesFormat` (`claude-paths` or `copilot-applyTo`); a tool without them skips the rules with a note. Keep a rule short and put the reasons in the skill.
 
 Core skills (needed by every project) go under `core` in `modules.json`. Do not require a stack or domain skill from a role that must work without it: list it in `requires` only if disabling that module would not break the role, because disabled skills are skipped by the check.

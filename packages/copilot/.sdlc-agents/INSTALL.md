@@ -15,7 +15,7 @@ Package: `sdlc-agents-copilot`. Built for Copilot custom agents in VS Code. Inte
 
 Starter files are copied into your project once, then they are yours to edit:
 - `.github/copilot-instructions.md` project instructions with TODOs
-- `.vscode/mcp.json.example` an example MCP config with every value TBD. Copy it to `.vscode/mcp.json` when your servers are approved (see `docs/reference/mcp-setup.md`)
+- `.vscode/mcp.json` is written by `connect.mjs` once a server has its url and token variable (see `docs/reference/mcp-setup.md`)
 - `.github/workflows/sdlc-ci-build.yml` a build, test and lint workflow for GitHub Actions, built from the stacks you chose, with a job that checks the agents. It deploys nothing and needs no secrets. Edit `integrations.ci` in `.github/sdlc/connectors/sdlc.connectors.json` and run `connect.mjs` to change it, or delete the file to turn it off.
 - `docs/reference/` org knowledge placeholders (sources, integrations, architecture context, MCP setup)
 - `docs/<stage>/README.md` for requirements, specs, design, security, stories, build, test-reports, deploy
