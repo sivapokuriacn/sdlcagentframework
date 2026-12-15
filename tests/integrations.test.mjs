@@ -548,7 +548,7 @@ test('grants: gitlab, azure-devops and google-drive tools follow the option, and
 test('suggested settings: allow lines follow the chosen stacks, and deny rules protect secrets and destructive git', () => {
   const sug = (stacks) => JSON.parse(build('claude', { ...config, stacks }).get(S + '.claude/settings.sdlc-suggested.json').toString());
   const py = sug(['python']).permissions;
-  assert.ok(py.allow.includes('Bash(pytest:*)') && !py.allow.some((l) => l.includes('gradlew') || l.includes('npm')));
+  assert.ok(py.allow.includes('Bash(pytest:*)') && !py.allow.some((l) => l.includes('gradlew') || (l.includes('npm') && !l.includes('--version'))));
   const both = sug(['spring-boot', 'react']).permissions;
   assert.ok(both.allow.includes('Bash(./gradlew build:*)') && both.allow.includes('Bash(npm test:*)') && !both.allow.includes('Bash(pytest:*)'));
   assert.equal(new Set(both.allow).size, both.allow.length, 'no duplicate lines');

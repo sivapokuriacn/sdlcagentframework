@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { loadCatalog, listTargets, loadTarget } from './compile.mjs';
 import { optionConnectors } from './integrations.mjs';
+import { applyPermissions } from './permissions.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const AXES = ['tracker', 'knowledge', 'host'];
@@ -192,7 +193,18 @@ async function main() {
   if (await confirm('\nWrite these files?')) spawnSync(process.execPath, [connect], { stdio: 'inherit' });
   else say('   Skipped. Run later: node ' + join(guide, 'connectors', 'connect.mjs'));
 
-  say('\n7. Checking the agents');
+  if (tool === 'claude' && !args.includes('--no-permissions')) {
+    say('\n7. Permissions (so Claude stops asking before routine commands and file edits)');
+    const peek = applyPermissions(project, { dry: true });
+    if (peek.skipped) say(`   ${peek.skipped}`);
+    else if (!peek.changed) say('   already applied');
+    else if (await confirm(`   Add ${peek.added.allow.length} allowed commands, ${peek.added.deny.length} protections and "accept edits" mode to .claude/settings.json? git push still asks.`)) {
+      applyPermissions(project);
+      say('   added to .claude/settings.json (commit it so the team shares it)');
+    } else say('   Skipped. Run update.sh later to apply them.');
+  }
+
+  say('\n8. Checking the agents');
   spawnSync(process.execPath, [join(project, guide, 'evals', 'run.mjs')], { stdio: 'inherit' });
 
   const instr = target.instructionsFile;

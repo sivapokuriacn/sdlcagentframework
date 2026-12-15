@@ -1,10 +1,23 @@
 {
-  "_comment": "Suggested starting point. Claude Code does not load this file. Merge the permissions you want into .claude/settings.json, then delete this file. The allow lines come from the stacks you chose. Review each line against your own policy.",
+  "_comment": "Suggested permissions so Claude Code stops asking before routine commands and file edits in the workflows. Claude Code does not load this file itself: update.sh and init.sh merge it into .claude/settings.json (or merge it by hand). git push is not allowed, so pushing still asks. The allow lines come from the stacks you chose. Review each line against your own policy.",
   "permissions": {
     "allow": [
       "Bash(git status:*)",
       "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git init:*)",
+      "Bash(git branch:*)",
+      "Bash(node --version:*)",
+      "Bash(npm --version:*)",
+      "Bash(java -version:*)",
+      "Bash(python3 --version:*)",
+      "Bash(docker --version:*)",
+      "Bash(mkdir:*)",
+      "Bash(ls:*)",
+      "Bash(date:*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -15,6 +28,7 @@
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)",
       "Bash(rm -rf:*)"
-    ]
+    ],
+    "defaultMode": "acceptEdits"
   }
 }

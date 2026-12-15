@@ -3,7 +3,7 @@
 // reinstalls the agents, commands, skills and guides, rebuilds the connector files and runs the agent checks.
 //   node tools/update.mjs                         asks for the project folder
 //   node tools/update.mjs ~/work/app --yes        no questions
-// Flags: --tool claude|copilot (otherwise found from the project), --bundle <name> (otherwise the one recorded at install), --dry-run (shows what would change, writes nothing),
+// Flags: --tool claude|copilot (otherwise found from the project), --bundle <name> (otherwise the one recorded at install), --dry-run (shows what would change, writes nothing), --no-permissions (do not touch .claude/settings.json),
 // --no-pull (skip git pull in the framework folder), --yes (answer yes to every question). Node 20, no dependencies.
 // Your docs/, code, project instructions file, settings and connector file are never overwritten. It never pushes.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { walk } from './fsutil.mjs';
 import { loadTarget, listTargets } from './compile.mjs';
+import { applyPermissions } from './permissions.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STARTER = '.sdlc-agents/starter/';
@@ -106,7 +107,7 @@ function main() {
   const flag = (n) => args.includes(n);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
   if (flag('--help') || flag('-h')) {
-    console.log('usage: update.sh [project-folder] [--tool claude|copilot] [--bundle <name>] [--dry-run] [--no-pull] [--yes]');
+    console.log('usage: update.sh [project-folder] [--tool claude|copilot] [--bundle <name>] [--dry-run] [--no-pull] [--no-permissions] [--yes]');
     return 0;
   }
   const yes = flag('--yes'), dry = flag('--dry-run');
@@ -188,7 +189,20 @@ function main() {
         if (c.status !== 0) console.log('   connect.mjs reported a problem (above). Your connector file was not touched.');
       } else console.log('   no connect script in this project, skipped');
 
-      console.log('\n6. Running the agent checks');
+      if (d.tool === 'claude' && !flag('--no-permissions')) {
+        console.log('\n6. Permissions (so Claude stops asking before routine commands and file edits)');
+        const peek = applyPermissions(dest, { dry: true });
+        if (peek.skipped) console.log(`   ${peek.skipped}`);
+        else if (!peek.changed) console.log('   already applied');
+        else {
+          console.log(`   new allowed commands: ${peek.added.allow.length}, new protections: ${peek.added.deny.length}${peek.added.defaultMode ? `, mode: ${peek.added.defaultMode} (file edits in the project are not asked about)` : ''}. git push still asks.`);
+          const a = yes ? 'y' : (await ask('   Add them to .claude/settings.json? [Y/n] ')).trim().toLowerCase();
+          if (a === 'n' || a === 'no') console.log('   skipped');
+          else { applyPermissions(dest); console.log('   added to .claude/settings.json (commit it so the team shares it)'); }
+        }
+      }
+
+      console.log('\n7. Running the agent checks');
       const ev = join(dest, target.guideDir, 'evals', 'run.mjs');
       let evalOk = true;
       if (existsSync(ev)) {
@@ -198,7 +212,7 @@ function main() {
         evalOk = e.status === 0;
       } else console.log('   no checks in this project, skipped');
 
-      if (inGit) { console.log('\n7. Files changed in your project'); console.log(out(git(dest, 'status', '--short')).split('\n').slice(0, 15).map((l) => `   ${l}`).join('\n') || '   none'); }
+      if (inGit) { console.log('\n8. Files changed in your project'); console.log(out(git(dest, 'status', '--short')).split('\n').slice(0, 15).map((l) => `   ${l}`).join('\n') || '   none'); }
 
       console.log(`\n${evalOk ? 'Update finished.' : 'Update finished, but the agent checks failed. See above.'}\nNext:`);
       console.log('  1. Start a new Claude Code session (or reload VS Code for Copilot). Open sessions keep the old agents.');
