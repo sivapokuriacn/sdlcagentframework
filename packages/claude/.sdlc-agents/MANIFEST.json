@@ -115,7 +115,7 @@
     ".claude/skills/spring-boot-backend/SKILL.md": "af2a018b6bb4827d24a31a89db8a15c5a77860982347f9c74ba73933d2fd9f78",
     ".sdlc-agents/INSTALL.md": "393d2a9639f1fdff68ac5922f8afdb2de256214c01474ad5fcd6c5e6e55361d3",
     ".sdlc-agents/starter/.claude/settings.json": "ac3b104246aee92eb1d3abed1b846aaf7297cc0b1c447020312658878a239dcf",
-    ".sdlc-agents/starter/.claude/settings.sdlc-suggested.json": "fa3205e3109f26a17caaec1b13d3aa162779086e8f8c7dda250faaf97a811711",
+    ".sdlc-agents/starter/.claude/settings.sdlc-suggested.json": "a0f950150d14d4a5405b2b1a152f775642b3536b7bb06ce0614dcc64189358fa",
     ".sdlc-agents/starter/.github/workflows/sdlc-ci-build.yml": "c2539f8ab33c90f60def6af4c7929cdab11b7d404b53ba13c3f074c3413c0621",
     ".sdlc-agents/starter/CLAUDE.md": "4ba6a30273e550a5ef712939500a469d765f89d9cde311bfe60d55190b6b77ce",
     ".sdlc-agents/starter/docs/build/README.md": "617b91cc9d8b8f4c1df0cc15833cc44b6743070dd00587649709eb7b763e5637",

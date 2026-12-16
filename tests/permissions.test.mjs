@@ -95,7 +95,7 @@ test('the default allows every Bash command but keeps pushing, merging, publishi
   const d = installed();
   const sug = JSON.parse(readFileSync(join(d, '.sdlc-agents/starter/.claude/settings.sdlc-suggested.json'), 'utf8'));
   assert.ok(sug.permissions.allow.includes('Bash'));
-  for (const l of ['Read', 'Grep', 'Glob']) assert.ok(sug.permissions.allow.includes(l), l);
+  for (const l of ['Read', 'Grep', 'Glob', 'Edit', 'Write', 'MultiEdit']) assert.ok(sug.permissions.allow.includes(l), l);
   assert.ok(sug.permissions.deny.includes('Read(./.env)'), 'reads of .env stay denied');
   for (const l of ['Bash(git push:*)', 'Bash(gh pr merge:*)', 'Bash(npm publish:*)', 'Bash(curl:*)', 'Bash(sudo:*)', 'Bash(terraform apply:*)']) assert.ok(sug.permissions.ask.includes(l), l);
   assert.ok(!sug.permissions.ask.some((l) => sug.permissions.deny.includes(l)));
