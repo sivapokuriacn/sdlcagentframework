@@ -24,6 +24,27 @@ export function mergePermissions(settings, suggested, { narrow = false } = {}) {
   return { settings: next, added };
 }
 
+// Adds the safety hooks from the installer's pristine settings.json that the project's own settings.json lacks.
+// The installer keeps an existing settings.json untouched, so hooks added in later framework versions would
+// otherwise never be wired. Matches by command; the project's own hooks are never changed or removed.
+export function mergeHooks(settings, starter) {
+  const next = { ...(settings ?? {}) };
+  const hooks = { ...(next.hooks ?? {}) };
+  const added = [];
+  const cmds = (groups) => (groups ?? []).flatMap((g) => (g.hooks ?? []).map((h) => h.command));
+  for (const [event, groups] of Object.entries(starter?.hooks ?? {})) {
+    const have = cmds(hooks[event]);
+    for (const g of groups) {
+      const fresh = (g.hooks ?? []).filter((h) => h.command && !have.includes(h.command));
+      if (!fresh.length) continue;
+      hooks[event] = [...(hooks[event] ?? []), { ...g, hooks: fresh }];
+      added.push(...fresh.map((h) => h.command));
+    }
+  }
+  if (added.length) next.hooks = hooks;
+  return { settings: next, added };
+}
+
 // Reads the pristine suggestion the installer keeps under .sdlc-agents/starter and merges it into .claude/settings.json.
 // With dry set, nothing is written. Returns { added, file } or { skipped: reason }.
 export function applyPermissions(project, { dry = false, narrow = false } = {}) {
@@ -34,8 +55,15 @@ export function applyPermissions(project, { dry = false, narrow = false } = {}) 
   if (existsSync(file)) {
     try { current = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { skipped: `${file} is not valid JSON (${e.message}); fix it, then run this again` }; }
   }
-  const { settings, added } = mergePermissions(current, JSON.parse(readFileSync(src, 'utf8')), { narrow });
-  const n = added.allow.length + added.ask.length + added.deny.length + (added.defaultMode ? 1 : 0);
+  const merged = mergePermissions(current, JSON.parse(readFileSync(src, 'utf8')), { narrow });
+  const { added } = merged;
+  let settings = merged.settings;
+  let hooks = [];
+  const starter = join(project, '.sdlc-agents', 'starter', '.claude', 'settings.json');
+  if (existsSync(starter)) {
+    try { ({ settings, added: hooks } = mergeHooks(settings, JSON.parse(readFileSync(starter, 'utf8')))); } catch { /* an unreadable starter adds no hooks */ }
+  }
+  const n = added.allow.length + added.ask.length + added.deny.length + (added.defaultMode ? 1 : 0) + hooks.length;
   if (n && !dry) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(settings, null, 2) + '\n'); }
-  return { added, file, changed: n > 0 };
+  return { added, hooks, file, changed: n > 0 };
 }

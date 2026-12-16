@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { mergePermissions, applyPermissions } from '../tools/permissions.mjs';
+import { mergePermissions, mergeHooks, applyPermissions } from '../tools/permissions.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GIT = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
@@ -109,5 +109,23 @@ test('the default allows every Bash command but keeps pushing, merging, publishi
   const r = applyPermissions(d, { narrow: true });
   assert.equal(r.changed, true);
   assert.ok(!JSON.parse(readFileSync(join(d, '.claude/settings.json'), 'utf8')).permissions.allow.includes('Bash'));
+  rmSync(d, { recursive: true });
+});
+
+test('mergeHooks wires hooks the project lacks, keeps its own, and applyPermissions does it on an old settings.json', () => {
+  const g = (c, m) => ({ matcher: m, hooks: [{ type: 'command', command: c }] });
+  const starter = { hooks: { PreToolUse: [g('a', 'Bash'), g('b', 'Bash')] } };
+  const r = mergeHooks({ hooks: { PreToolUse: [g('a', 'Bash'), g('mine', 'Edit')] } }, starter);
+  assert.deepEqual(r.added, ['b']);
+  assert.deepEqual(r.settings.hooks.PreToolUse.map((x) => x.hooks[0].command), ['a', 'mine', 'b']);
+  assert.deepEqual(mergeHooks(r.settings, starter).added, []); // idempotent
+  const d = installed();
+  const file = join(d, '.claude/settings.json');
+  const cur = JSON.parse(readFileSync(file, 'utf8'));
+  cur.hooks.PreToolUse = cur.hooks.PreToolUse.filter((x) => !JSON.stringify(x).includes('block-shell-scripts'));
+  writeFileSync(file, JSON.stringify(cur));
+  assert.ok(applyPermissions(d).hooks.some((c) => c.includes('block-shell-scripts')));
+  assert.ok(readFileSync(file, 'utf8').includes('block-shell-scripts'));
+  assert.deepEqual(applyPermissions(d).hooks, []);
   rmSync(d, { recursive: true });
 });

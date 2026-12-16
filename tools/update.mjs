@@ -195,7 +195,7 @@ function main() {
         if (peek.skipped) console.log(`   ${peek.skipped}`);
         else if (!peek.changed) console.log('   already applied');
         else {
-          console.log(`   allow: ${peek.added.allow.includes('Bash') ? 'every Bash command' : `${peek.added.allow.length} named commands`}; still ask: ${peek.added.ask.length} (git push, merges, publishing, curl, sudo ...); new protections: ${peek.added.deny.length}${peek.added.defaultMode ? `; mode: ${peek.added.defaultMode} (file edits in the project are not asked about)` : ''}. The safety hooks still block secrets and force-push.`);
+          console.log(`   allow: ${peek.added.allow.includes('Bash') ? 'every Bash command' : `${peek.added.allow.length} named commands`}; still ask: ${peek.added.ask.length} (git push, merges, publishing, curl, sudo ...); new protections: ${peek.added.deny.length}${peek.added.defaultMode ? `; mode: ${peek.added.defaultMode} (file edits in the project are not asked about)` : ''}. ${peek.hooks.length ? `; wiring ${peek.hooks.length} missing safety hook(s)` : ''}. The safety hooks still block secrets and force-push.`);
           const a = yes ? 'y' : (await ask('   Add them to .claude/settings.json? [Y/n] ')).trim().toLowerCase();
           if (a === 'n' || a === 'no') console.log('   skipped');
           else { applyPermissions(dest, { narrow }); console.log('   added to .claude/settings.json (commit it so the team shares it)'); }
