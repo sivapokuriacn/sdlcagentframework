@@ -75,7 +75,7 @@ test('a project can check its installed agents: both packages pass, from any fol
     const dir = installed(t);
     const r = runIn(dir, t, [], tmpdir());
     assert.equal(r.status, 0, `${t}: ${r.stderr}`);
-    assert.match(r.stdout, /checks passed for 11 agents \(0 failed, 0 warnings\)/);
+    assert.match(r.stdout, /checks passed for 12 agents \(0 failed, 0 warnings\)/);
   }
 });
 
@@ -123,14 +123,14 @@ test('a project that installed only some agents is checked on those, and your ow
   for (const r of ['spec', 'architect', 'product-manager']) unlinkSync(join(dir, `.claude/agents/${r}.md`));
   const ok = runIn(dir, 'claude');
   assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, /for 8 agents/);
+  assert.match(ok.stdout, /for 9 agents/);
   const extra = join(dir, 'ours.json');
   writeFileSync(extra, JSON.stringify({ contracts: [{ id: 'planner-has-no-edit-either', agents: ['planner'], check: 'tool-absent', tools: ['Write'], why: 'our own rule for the test' }] }));
   const r = runIn(dir, 'claude', ['--extra', extra]);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /FAIL planner-has-no-edit-either planner: has the Write tool/);
   assert.equal(spawnSync(process.execPath, [join(dir, '.claude/sdlc/evals/run.mjs')], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH } }).status, 0);
-  for (const f of ['reviewer', 'engineer']) unlinkSync(join(dir, `.claude/agents/${f}.md`));
+  for (const f of ['reviewer', 'engineer', 'ux-designer']) unlinkSync(join(dir, `.claude/agents/${f}.md`));
   for (const a of ['devops-engineer', 'planner', 'qa-engineer', 'security-engineer', 'sdlc-lead', 'sdlc-router']) unlinkSync(join(dir, `.claude/agents/${a}.md`));
   const none = runIn(dir, 'claude');
   assert.equal(none.status, 2);

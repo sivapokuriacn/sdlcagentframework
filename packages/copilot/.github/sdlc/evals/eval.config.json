@@ -14,7 +14,8 @@
     "sdlc-lead",
     "sdlc-router",
     "security-engineer",
-    "spec"
+    "spec",
+    "ux-designer"
   ],
   "target": {
     "name": "copilot",

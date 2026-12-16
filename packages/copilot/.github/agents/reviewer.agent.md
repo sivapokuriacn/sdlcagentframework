@@ -3,7 +3,7 @@ name: reviewer
 description: "Use to review a diff. Reads the diff first, substance before nits; blocks on missing tests or unvalidated boundary input. Read-only."
 tools: ['read', 'search', 'execute', 'azure-devops/pipelines_build', 'azure-devops/pipelines_build_log', 'azure-devops/pipelines_run', 'azure-devops/repo_pull_request', 'azure-devops/repo_pull_request_thread', 'azure-devops/repo_pull_request_thread_write', 'azure-devops/repo_repository', 'github/actions_get', 'github/actions_list', 'github/add_issue_comment', 'github/get_job_logs', 'github/list_pull_requests', 'github/pull_request_read', 'gitlab/get_job', 'gitlab/get_merge_request', 'gitlab/get_pipeline', 'gitlab/list_merge_requests', 'gitlab/list_pipelines', 'gitlab/save_note']
 ---
-<!-- Compiled by tools/compile.mjs from roles/reviewer. DO NOT EDIT. | v1.6.0 | entries 13/13 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/reviewer. DO NOT EDIT. | v1.7.0 | entries 14/14 | tokenBudget 40 -->
 
 ## Personality
 
@@ -22,6 +22,7 @@ tools: ['read', 'search', 'execute', 'azure-devops/pipelines_build', 'azure-devo
 - **Python backend conventions**: For Python backend work, read .github/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .github/instructions/sdlc-python.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **React frontend conventions**: For frontend work, read .github/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .github/instructions/sdlc-react.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Spring Boot backend conventions**: For backend work, read .github/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .github/instructions/sdlc-spring-boot.instructions.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **UI design and visual checks**: For any screen change, also read .github/skills/ui-design/SKILL.md, docs/reference/ui-guide.md and docs/design/ui-<feature>.md (or ui-foundation.md). Open the screenshots listed in docs/build/<feature>.md and check them against the guide: library, theme, app shell, four states, copy, contrast. Missing screenshots for a screen change, a second component library or hard-coded colours is REQUEST CHANGES.
 - **Intent check**: Compare the diff to docs/specs/<feature>.md and docs/stories/<feature>.md. Flag behavior the spec does not ask for and spec items the diff misses.
 
 ## Procedures

@@ -32,6 +32,7 @@ Instead of starting each agent yourself, start the session as `sdlc-lead` (Claud
 ## Skills the agents use
 - `spec-driven-development`: how requirements become specs and stories.
 - `org-engineering-standards`: placeholder until your org standards are filled in.
+- `ui-design`: Screen design and visual rules: component library, theme, app shell, page patterns, states, visual checks.
 - `retail-order-management`: order lifecycle, rules and events for online and store channels.
 - `spring-boot-backend`: Java 25, Spring Boot, Gradle, PostgreSQL, Kafka modular monolith.
 - `react-frontend`: React and TypeScript conventions.

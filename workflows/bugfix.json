@@ -56,6 +56,19 @@
       "onFail": "fix"
     },
     {
+      "id": "ui-review",
+      "agent": "ux-designer",
+      "procedure": "Review screens against the design",
+      "reads": [
+        "docs/reference/ui-guide.md",
+        "docs/design/ui-foundation.md, when it exists",
+        "the screenshots listed in docs/build/{slug}.md"
+      ],
+      "writes": "docs/design/ui-{slug}-review.md",
+      "when": "the fix changes how a screen looks",
+      "onFail": "fix"
+    },
+    {
       "id": "regression",
       "agent": "qa-engineer",
       "procedure": "Validate a feature",

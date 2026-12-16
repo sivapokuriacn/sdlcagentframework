@@ -144,6 +144,15 @@
       "importance": 9,
       "content": "Change files with the Edit and Write tools, and read files and test results with Read and Grep. Do not edit files or parse results with a Bash heredoc, python, sed or perl one-liner: a shell edit cannot be reviewed, bypasses the project's edit permissions and prompts for approval every time.",
       "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "UI design and visual checks",
+      "importance": 9,
+      "content": "For any screen, also read {{skills_dir}}/ui-design/SKILL.md, docs/reference/ui-guide.md, and docs/design/ui-foundation.md or docs/design/ui-<feature>.md when they exist. Use the component library and theme from the guide, put every route in the app shell, and design all four states. Run the app and save a Playwright screenshot of each new screen and state under docs/build/screens/<feature>/, and list them in docs/build/<feature>.md. If the app cannot be run, say so; never claim a screen looks right unseen.",
+      "tags": [
+        "stack-react"
+      ]
     }
   ]
 }

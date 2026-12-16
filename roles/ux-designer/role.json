@@ -1,0 +1,14 @@
+{
+  "name": "ux-designer",
+  "version": "1.0.0",
+  "description": "Use for screen design: flows, layouts, states and copy from the UI guide. Writes docs/design/ui-<feature>.md. Never edits code.",
+  "tools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write"
+  ],
+  "requires": [],
+  "tokenBudget": 40,
+  "model": "opus"
+}

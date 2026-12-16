@@ -78,12 +78,25 @@
       "writes": "docs/stories/walking-skeleton.md"
     },
     {
+      "id": "ui",
+      "agent": "ux-designer",
+      "procedure": "Design the screens",
+      "reads": [
+        "docs/reference/ui-guide.md",
+        "docs/design/architecture-baseline.md",
+        "docs/stories/walking-skeleton.md"
+      ],
+      "writes": "docs/design/ui-foundation.md",
+      "when": "the project has a web frontend"
+    },
+    {
       "id": "scaffold",
       "agent": "engineer",
       "procedure": "Scaffold a project",
       "reads": [
         "docs/stories/walking-skeleton.md",
-        "docs/design/architecture-baseline.md"
+        "docs/design/architecture-baseline.md",
+        "docs/design/ui-foundation.md, when it exists"
       ],
       "writes": "code and docs/build/scaffold.md"
     },
@@ -97,6 +110,19 @@
         "docs/specs/walking-skeleton.md"
       ],
       "writes": "docs/reviews/{slug}.md",
+      "onFail": "scaffold"
+    },
+    {
+      "id": "ui-review",
+      "agent": "ux-designer",
+      "procedure": "Review screens against the design",
+      "reads": [
+        "docs/reference/ui-guide.md",
+        "docs/design/ui-foundation.md",
+        "the screenshots listed in docs/build/scaffold.md"
+      ],
+      "writes": "docs/design/ui-foundation-review.md",
+      "when": "the project has a web frontend",
       "onFail": "scaffold"
     },
     {

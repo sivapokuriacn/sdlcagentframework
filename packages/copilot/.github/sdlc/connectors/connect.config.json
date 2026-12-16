@@ -266,6 +266,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -282,6 +283,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -298,6 +300,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -433,6 +436,7 @@
           ],
           "roles": [
             "architect",
+            "ux-designer",
             "devops-engineer",
             "engineer",
             "planner",
@@ -456,6 +460,7 @@
           ],
           "roles": [
             "architect",
+            "ux-designer",
             "devops-engineer",
             "engineer",
             "planner",
@@ -726,6 +731,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -742,6 +748,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -758,6 +765,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -774,6 +782,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -823,7 +832,8 @@
     "sdlc-lead",
     "sdlc-router",
     "security-engineer",
-    "spec"
+    "spec",
+    "ux-designer"
   ],
   "agents": {
     "dir": ".github/agents",

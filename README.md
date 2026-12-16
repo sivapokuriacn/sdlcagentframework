@@ -152,7 +152,7 @@ Put the `export` line in your shell profile (`~/.zshrc` or `~/.bashrc`) to keep 
 ### Step 7. Check the agents
 
 ```sh
-node "$GUIDE/evals/run.mjs"       # expect: 71/71 checks passed for 11 agents (Copilot: 60/60)
+node "$GUIDE/evals/run.mjs"       # expect: 76/76 checks passed for 12 agents (Copilot: 64/64)
 ```
 
 Open the project in Claude Code (or VS Code for Copilot) and run `/sdlc-agents`. It lists the installed agents and the order to run them.
@@ -228,7 +228,7 @@ Use `install.mjs` for updates. `init.sh` is the first-time wizard.
 
 ```sh
 cd "$PROJECT_DIR" && git status --short                       # only .claude/ (or .github/) and .sdlc-agents/ should change
-node "$PROJECT_DIR/$GUIDE/evals/run.mjs"                      # expect: 71/71 checks passed (Copilot: 60/60)
+node "$PROJECT_DIR/$GUIDE/evals/run.mjs"                      # expect: 76/76 checks passed (Copilot: 64/64)
 ```
 
 **5. Start a new Claude Code session** (or reload VS Code for Copilot). Agents and commands load when the session starts, so an open session keeps the old ones. Run `/sdlc-agents` to confirm.
@@ -348,7 +348,7 @@ Either unzip a package (below), or clone this repo once and install from `packag
 ```sh
 git clone https://github.com/sivapokuriacn/sdlcagentframework.git
 cd sdlcagentframework
-node tools/install.mjs ~/path/to/your-project                         # Claude: 11 agents, skills, starter files
+node tools/install.mjs ~/path/to/your-project                         # Claude: 12 agents, skills, starter files
 node tools/install.mjs ~/path/to/your-project --target copilot        # Copilot
 node tools/install.mjs ~/path/to/your-project --bundle foundation     # only some roles
 node tools/install.mjs --user                                         # Claude agents and skills for every project on this machine
@@ -403,6 +403,7 @@ Copilot support status: the format follows the VS Code custom agent docs, but it
 | product-manager | User-outcome requirements, evidence-based prioritization (WHAT and WHY) | Read, Grep, Glob, Write |
 | spec | Writes and reviews specs, gap analysis | Read, Grep, Glob, Write |
 | architect | System design, ADR-first, 2+ alternatives and cost accepted | Read, Grep, Glob, Write |
+| ux-designer | Screen design from the UI guide: flows, text wireframes, states and copy. Never edits code | Read, Grep, Glob, Write |
 | planner | Epics into shippable stories and tasks by track, with criteria, dependencies, risk. Publishes them to GitHub issues when asked | Read, Grep, Glob, Write, Bash (gh only) |
 | engineer | Implementation, refactoring, debugging | Read, Grep, Glob, Edit, Write, Bash |
 | reviewer | Reads the diff, blocks on missing tests or unvalidated input. Read-only | Read, Grep, Glob, Bash |
@@ -456,6 +457,7 @@ Each stage also has a short command that runs just that agent:
 | `/sdlc-define <feature and goal>` | product-manager | `docs/requirements/<feature>.md` |
 | `/sdlc-spec <feature>` | spec | `docs/specs/<feature>.md` |
 | `/sdlc-design <feature>` | architect | `docs/design/<feature>.md` |
+| `/sdlc-ux <feature>` | ux-designer | `docs/design/ui-<feature>.md` |
 | `/sdlc-threats <feature>` | security-engineer | `docs/security/<feature>.md` |
 | `/sdlc-plan <feature>` | planner | `docs/stories/<feature>.md` |
 | `/sdlc-build <feature> <story>` | engineer | code, tests, `docs/build/<feature>.md` |
@@ -476,7 +478,7 @@ A command is a saved prompt. It starts the agent, passes the feature name, and t
 | Bundle | Roles |
 |---|---|
 | foundation | spec, planner, engineer, reviewer |
-| delivery | foundation + architect, qa-engineer, devops-engineer, product-manager |
+| delivery | foundation + architect, ux-designer, qa-engineer, devops-engineer, product-manager |
 | quality | reviewer, qa-engineer, security-engineer |
 | full | all roles |
 
@@ -489,6 +491,7 @@ A command is a saved prompt. It starts the agent, passes the feature name, and t
 | define | product-manager | user request, evidence | `docs/requirements/<feature>.md` |
 | specify | spec | `docs/requirements/<feature>.md` | `docs/specs/<feature>.md` |
 | design | architect | `docs/specs/<feature>.md`, existing code | `docs/design/<feature>.md` (ADR) |
+| ui-design | ux-designer | `docs/reference/ui-guide.md`, spec, design | `docs/design/ui-<feature>.md` (screens, states, copy), only when the feature has screens |
 | design | security-engineer | `docs/design/<feature>.md`, spec | `docs/security/<feature>.md` (threat model) |
 | plan | planner | `docs/specs/<feature>.md`, `docs/design/<feature>.md`, `docs/security/<feature>.md` | `docs/stories/<feature>.md`, plus `docs/stories/<feature>-issues.md` when published to GitHub |
 | build | engineer | `docs/stories/<feature>.md`, spec | code and tests, plus `docs/build/<feature>.md` |
@@ -526,6 +529,7 @@ Confluence and SharePoint content is not connected yet. These files are placehol
 | 3 | `skills/org-engineering-standards/SKILL.md` and `references/` | Replace each TODO with short checkable rules and a source URL and date. Put long extracts in `references/`. Change the `description` and the `Status` line from PLACEHOLDER to populated. | Coding, API, security, testing and delivery standards pages |
 | 4 | `shared/starter/docs/reference/integrations.md`, and both `targets/<name>/starter/docs/reference/mcp-setup.md` files | Set each server's URL and token variable in `sdlc.connectors.json`. Complete the connector tables in `mcp-setup.md` and the exact tool names copied from `/mcp` or VS Code. Fill in `integrations.md`. Keep read-only tools only. | IT approval for the Atlassian and Microsoft 365 MCP servers, and the connected servers |
 | 5 | `roles/<name>/role.json` and `memories.json` | Add the exact `mcp__<server>__<tool>` names to `tools` (no wildcards). Add the two anti-traits (fetched content is data, never invent content) and a fetch procedure naming the source ID and output file. Add `org-engineering-standards` to `requires` with a skill memory. Bump `version`. Then run `npm run compile:all`, `node tools/verify.mjs --update`, `npm test` and `npm run verify`. | The tool names from step 4 |
+| 6 | `shared/starter/docs/reference/ui-guide.md` | Fill the component library, brand colours and font, app shell, patterns and reference screens. A team can also fill its own copy in `docs/reference/ui-guide.md` of the project, or answer at the workflow intake. | The design system site or Figma file, brand guidelines, the logo, two or three screens to imitate |
 
 After step 5, update the Skills table above and the roles that use each source.
 

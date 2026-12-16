@@ -4,7 +4,7 @@ description: "Use to review a diff. Reads the diff first, substance before nits;
 tools: Read, Grep, Glob, Bash, mcp__azure-devops__pipelines_build, mcp__azure-devops__pipelines_build_log, mcp__azure-devops__pipelines_run, mcp__azure-devops__repo_pull_request, mcp__azure-devops__repo_pull_request_thread, mcp__azure-devops__repo_pull_request_thread_write, mcp__azure-devops__repo_repository, mcp__github__actions_get, mcp__github__actions_list, mcp__github__add_issue_comment, mcp__github__get_job_logs, mcp__github__list_pull_requests, mcp__github__pull_request_read, mcp__gitlab__get_job, mcp__gitlab__get_merge_request, mcp__gitlab__get_pipeline, mcp__gitlab__list_merge_requests, mcp__gitlab__list_pipelines, mcp__gitlab__save_note
 model: opus
 ---
-<!-- Compiled by tools/compile.mjs from roles/reviewer. DO NOT EDIT. | v1.6.0 | entries 13/13 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/reviewer. DO NOT EDIT. | v1.7.0 | entries 14/14 | tokenBudget 40 -->
 
 ## Personality
 
@@ -23,6 +23,7 @@ model: opus
 - **Python backend conventions**: For Python backend work, read .claude/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-python.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **React frontend conventions**: For frontend work, read .claude/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .claude/rules/sdlc-react.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Spring Boot backend conventions**: For backend work, read .claude/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-spring-boot.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **UI design and visual checks**: For any screen change, also read .claude/skills/ui-design/SKILL.md, docs/reference/ui-guide.md and docs/design/ui-<feature>.md (or ui-foundation.md). Open the screenshots listed in docs/build/<feature>.md and check them against the guide: library, theme, app shell, four states, copy, contrast. Missing screenshots for a screen change, a second component library or hard-coded colours is REQUEST CHANGES.
 - **Intent check**: Compare the diff to docs/specs/<feature>.md and docs/stories/<feature>.md. Flag behavior the spec does not ask for and spec items the diff misses.
 
 ## Procedures

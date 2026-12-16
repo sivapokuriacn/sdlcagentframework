@@ -89,6 +89,16 @@ Spec requirements for events:
 
 State the permission per action, not per screen. Typical roles: `customer`, `store-associate` (limited to their own `storeId` claim), `store-manager`, `csr`, `warehouse`, `admin`. A customer can only read their own orders.
 
+## Example screens
+
+Customer: product list and detail, cart, checkout (address, delivery or pickup choice, payment), order confirmation, order history, order detail with a status timeline, cancel and return request.
+
+Store associate: order lookup, create in-store order, pickup queue (click and collect), mark ready or collected, process return.
+
+Back office: order queue with filters, order detail with audit trail, manual cancel and refund (role-gated).
+
+These are examples of the screens this domain usually needs. Build only what the stories ask for, and follow `docs/reference/ui-guide.md` for how they look.
+
 ## Good vs bad requirements
 
 - Bad: "Orders should be cancellable."

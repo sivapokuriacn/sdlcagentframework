@@ -46,6 +46,18 @@
       "writes": "docs/design/{slug}.md"
     },
     {
+      "id": "ui-design",
+      "agent": "ux-designer",
+      "procedure": "Design the screens",
+      "reads": [
+        "docs/reference/ui-guide.md",
+        "docs/specs/{slug}.md",
+        "docs/design/{slug}.md"
+      ],
+      "writes": "docs/design/ui-{slug}.md",
+      "when": "the feature adds or changes screens"
+    },
+    {
       "id": "threats",
       "agent": "security-engineer",
       "procedure": "Threat model a design",
@@ -83,7 +95,8 @@
       "procedure": "Implement a story",
       "reads": [
         "one story in docs/stories/{slug}.md",
-        "docs/specs/{slug}.md"
+        "docs/specs/{slug}.md",
+        "docs/design/ui-{slug}.md, when it exists"
       ],
       "writes": "code, tests and docs/build/{slug}.md",
       "repeat": "one story at a time"
@@ -95,10 +108,24 @@
       "reads": [
         "the diff",
         "the story",
-        "docs/specs/{slug}.md"
+        "docs/specs/{slug}.md",
+        "docs/design/ui-{slug}.md and the screenshots in docs/build/{slug}.md, when screens changed"
       ],
       "writes": "docs/reviews/{slug}.md",
       "repeat": "after each story",
+      "onFail": "build"
+    },
+    {
+      "id": "ui-review",
+      "agent": "ux-designer",
+      "procedure": "Review screens against the design",
+      "reads": [
+        "docs/reference/ui-guide.md",
+        "docs/design/ui-{slug}.md",
+        "the screenshots listed in docs/build/{slug}.md"
+      ],
+      "writes": "docs/design/ui-{slug}-review.md",
+      "when": "the feature adds or changes screens",
       "onFail": "build"
     },
     {

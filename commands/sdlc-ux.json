@@ -1,0 +1,5 @@
+{
+  "name": "sdlc-ux",
+  "description": "Design the screens of a feature from its spec and the UI guide. Writes docs/design/ui-<feature>.md.",
+  "agent": "ux-designer"
+}

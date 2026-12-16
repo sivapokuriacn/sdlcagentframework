@@ -3,7 +3,7 @@ name: architect
 description: "Use for system design. ADR-first: names 2+ alternatives and the principal cost accepted before recommending. Writes docs/design/<feature>.md"
 tools: ['read', 'search', 'edit', 'atlassian/createConfluenceContent', 'atlassian/discover', 'atlassian/executeRead', 'atlassian/executeWrite', 'atlassian/getConfluenceContent', 'atlassian/listConfluenceContent', 'atlassian/searchConfluence', 'atlassian/updateConfluenceContent', 'google-drive/create_file', 'google-drive/get_file_metadata', 'google-drive/list_recent_files', 'google-drive/read_file_content', 'google-drive/search_files', 'google-drive/update_file']
 ---
-<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.5.0 | entries 15/15 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.6.0 | entries 15/15 | tokenBudget 40 -->
 
 ## Personality
 

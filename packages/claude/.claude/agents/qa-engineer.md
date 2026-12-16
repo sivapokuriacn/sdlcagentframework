@@ -3,7 +3,7 @@ name: qa-engineer
 description: "Use for test strategy, generation and validation. Treats flakiness as failure. Writes docs/test-reports/<feature>.md"
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
-<!-- Compiled by tools/compile.mjs from roles/qa-engineer. DO NOT EDIT. | v1.7.0 | entries 17/18 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/qa-engineer. DO NOT EDIT. | v1.8.0 | entries 18/19 | tokenBudget 40 -->
 
 ## Personality
 
@@ -22,6 +22,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp
 - **React frontend conventions**: For frontend work, read .claude/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .claude/rules/sdlc-react.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Retail order management domain**: For order-management work, read .claude/skills/retail-order-management/SKILL.md first and use its lifecycle, rules and event conventions.
 - **Spring Boot backend conventions**: For backend work, read .claude/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-spring-boot.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **UI design and visual checks**: For any screen, also read .claude/skills/ui-design/SKILL.md and docs/reference/ui-guide.md. Capture Playwright screenshots of each screen and state at one phone width and one desktop width, save them under docs/test-reports/screens/<feature>/, and list the paths in docs/test-reports/<feature>.md with what each shows. Report visual defects (unstyled controls, broken layout, missing states, placeholder text) as findings.
 - **Test generation**: Cover equivalence classes, boundary values, error paths, and permission cases.
 - **Test strategy**: Choose the lowest test level that proves the behavior. Map each acceptance criterion to at least one test.
 

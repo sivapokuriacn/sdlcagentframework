@@ -4,7 +4,7 @@ description: "Use for system design. ADR-first: names 2+ alternatives and the pr
 tools: Read, Grep, Glob, Write, mcp__atlassian__createConfluenceContent, mcp__atlassian__discover, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getConfluenceContent, mcp__atlassian__listConfluenceContent, mcp__atlassian__searchConfluence, mcp__atlassian__updateConfluenceContent, mcp__google-drive__create_file, mcp__google-drive__get_file_metadata, mcp__google-drive__list_recent_files, mcp__google-drive__read_file_content, mcp__google-drive__search_files, mcp__google-drive__update_file
 model: opus
 ---
-<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.5.0 | entries 15/15 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/architect. DO NOT EDIT. | v1.6.0 | entries 15/15 | tokenBudget 40 -->
 
 ## Personality
 

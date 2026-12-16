@@ -12,3 +12,5 @@ Short form of the `react-frontend` skill. Read the skill for the reasons and the
 - Labels on every input, semantic HTML, keyboard support, and never colour alone for status.
 - Disable submit while submitting and send one `Idempotency-Key` per checkout attempt.
 - One test per acceptance criterion, named with its id. Query by role and label. No fixed waits.
+- Screens follow `docs/reference/ui-guide.md` and the `ui-design` skill: one component library, theme tokens instead of literal colours or sizes, every route in the app shell, no unstyled controls.
+- Save a screenshot of each new screen and state and list the paths in the build notes.

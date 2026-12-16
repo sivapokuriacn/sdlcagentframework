@@ -97,6 +97,15 @@
       "importance": 9,
       "content": "Ask for the PR number. 1) Run gh pr view <n> --json title,body,baseRefName,headRefName,files,statusCheckRollup,reviewDecision and gh pr diff <n>. If the PR title or branch names a slug, read docs/specs/<slug>.md, docs/stories/<slug>.md, docs/security/<slug>.md and docs/test-reports/<slug>.md. 2) Run the Review a change checks on the whole diff: findings grouped blocking, major, nit, each with file:line and a fix; the intent check against the spec and stories; tests for changed behavior; validation of boundary input. 3) Add what only the PR shows: failing or missing CI checks, a PR that mixes unrelated changes, and a description that does not match the diff. 4) Reply with the findings and the verdict APPROVE or REQUEST CHANGES, and a merge-readiness checklist: checks green, tests present, rollback noted, no open blocking items. 5) Offer to post it as one pull request comment that starts with 'sdlc-pr-review verdict: APPROVE' or 'sdlc-pr-review verdict: REQUEST CHANGES'. Post only after the user approves the exact text, with gh pr comment. Do not merge. Next: devops-engineer merges when the user decides.",
       "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "UI design and visual checks",
+      "importance": 9,
+      "content": "For any screen change, also read {{skills_dir}}/ui-design/SKILL.md, docs/reference/ui-guide.md and docs/design/ui-<feature>.md (or ui-foundation.md). Open the screenshots listed in docs/build/<feature>.md and check them against the guide: library, theme, app shell, four states, copy, contrast. Missing screenshots for a screen change, a second component library or hard-coded colours is REQUEST CHANGES.",
+      "tags": [
+        "stack-react"
+      ]
     }
   ]
 }

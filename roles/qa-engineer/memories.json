@@ -133,6 +133,15 @@
       "importance": 9,
       "content": "Change files with the Edit and Write tools, and read files and test results with Read and Grep. Do not edit files or parse results with a Bash heredoc, python, sed or perl one-liner: a shell edit cannot be reviewed, bypasses the project's edit permissions and prompts for approval every time.",
       "tags": []
+    },
+    {
+      "type": "skill",
+      "title": "UI design and visual checks",
+      "importance": 9,
+      "content": "For any screen, also read {{skills_dir}}/ui-design/SKILL.md and docs/reference/ui-guide.md. Capture Playwright screenshots of each screen and state at one phone width and one desktop width, save them under docs/test-reports/screens/<feature>/, and list the paths in docs/test-reports/<feature>.md with what each shows. Report visual defects (unstyled controls, broken layout, missing states, placeholder text) as findings.",
+      "tags": [
+        "stack-react"
+      ]
     }
   ]
 }

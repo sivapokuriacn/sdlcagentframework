@@ -87,7 +87,7 @@ test('workflowSummary and workflowTables are pure and fill in the slug', () => {
 test('every docs path a workflow writes is one the roles are allowed to write', () => {
   const allowed = {
     'product-manager': /^docs\/requirements\//, spec: /^docs\/specs\//, architect: /^docs\/(design\/|reference\/architecture-context\.md)/,
-    'security-engineer': /^docs\/security\//, planner: /^docs\/stories\//, 'qa-engineer': /^docs\/test-reports\//,
+    'ux-designer': /^docs\/design\/ui-/, 'security-engineer': /^docs\/security\//, planner: /^docs\/stories\//, 'qa-engineer': /^docs\/test-reports\//,
     'devops-engineer': /^docs\/deploy\//, engineer: /^docs\/build\//,
   };
   for (const w of all) for (const s of w.steps) {
@@ -112,11 +112,12 @@ test('each workflow gets its own file with the same sections, and no placeholder
 test('every review step writes a verdict file and every failing step returns to an earlier step', () => {
   for (const w of all) for (const s of w.steps) {
     if (s.procedure === 'Review a change') assert.equal(s.writes, 'docs/reviews/{slug}.md', `${w.name}/${s.id}`);
+    if (s.procedure === 'Review screens against the design') assert.match(s.writes, /^docs\/design\/ui-.*-review\.md$/, `${w.name}/${s.id}`);
     if (s.onFail) assert.ok(w.steps.findIndex((x) => x.id === s.onFail) < w.steps.findIndex((x) => x.id === s.id), `${w.name}/${s.id}`);
   }
   const loops = (n) => all.find((w) => w.name === n).steps.filter((s) => s.onFail).map((s) => `${s.id}>${s.onFail}`);
-  assert.deepEqual(loops('greenfield'), ['review>scaffold', 'test>scaffold']);
-  assert.deepEqual(loops('bugfix'), ['review>fix', 'regression>fix']);
+  assert.deepEqual(loops('greenfield'), ['review>scaffold', 'ui-review>scaffold', 'test>scaffold']);
+  assert.deepEqual(loops('bugfix'), ['review>fix', 'ui-review>fix', 'regression>fix']);
 });
 
 test('checkWorkflow rejects an onFail that does not name an earlier step', () => {
@@ -173,4 +174,24 @@ test('every workflow that ships code ends in a deployment step that always stops
     assert.match(last.writes, /^docs\/deploy\//, name);
     assert.equal(last.pause, true, `${name}: the last step pauses`);
   }
+});
+
+test('screens are designed before they are built, and every frontend agent is told how screens must look', () => {
+  const w = (n) => JSON.parse(readFileSync(join(root, 'workflows', `${n}.json`), 'utf8'));
+  for (const [name, id, doc] of [['feature', 'ui-design', 'docs/design/ui-{slug}.md'], ['greenfield', 'ui', 'docs/design/ui-foundation.md']]) {
+    const steps = w(name).steps;
+    const ui = steps.find((s) => s.id === id);
+    assert.equal(ui.agent, 'ux-designer', name);
+    assert.equal(ui.procedure, 'Design the screens');
+    assert.equal(ui.writes, doc);
+    assert.ok(ui.when, `${name}: the screen design is conditional`);
+    assert.ok(steps.findIndex((s) => s.id === id) < steps.findIndex((s) => s.id === 'build' || s.id === 'scaffold'), `${name}: before the code is written`);
+  }
+  for (const r of ['engineer', 'reviewer', 'qa-engineer', 'ux-designer']) {
+    const m = JSON.parse(readFileSync(join(root, 'roles', r, 'memories.json'), 'utf8')).memories;
+    assert.ok(m.some((x) => /ui-design|Design the screens/.test(x.content) && /ui-guide/.test(x.content)), `${r} reads the UI guide`);
+  }
+  assert.ok(readFileSync(join(root, 'skills/ui-design/SKILL.md'), 'utf8').includes('docs/reference/ui-guide.md'));
+  assert.ok(readFileSync(join(root, 'shared/starter/docs/reference/ui-guide.md'), 'utf8').includes('Component library'));
+  assert.ok(!/Place Order|retail|cart|checkout/i.test(readFileSync(join(root, 'skills/react-frontend/SKILL.md'), 'utf8')), 'the React skill is not tied to one business');
 });

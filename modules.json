@@ -3,7 +3,8 @@
   "core": {
     "skills": {
       "spec-driven-development": "how requirements become specs and stories.",
-      "org-engineering-standards": "placeholder until your org standards are filled in."
+      "org-engineering-standards": "placeholder until your org standards are filled in.",
+      "ui-design": "Screen design and visual rules: component library, theme, app shell, page patterns, states, visual checks."
     }
   },
   "domains": {
@@ -369,6 +370,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -385,6 +387,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -401,6 +404,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -536,6 +540,7 @@
           ],
           "roles": [
             "architect",
+            "ux-designer",
             "devops-engineer",
             "engineer",
             "planner",
@@ -559,6 +564,7 @@
           ],
           "roles": [
             "architect",
+            "ux-designer",
             "devops-engineer",
             "engineer",
             "planner",
@@ -829,6 +835,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -845,6 +852,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -861,6 +869,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },
@@ -877,6 +886,7 @@
             "product-manager",
             "spec",
             "architect",
+            "ux-designer",
             "devops-engineer"
           ]
         },

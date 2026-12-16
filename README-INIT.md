@@ -42,7 +42,7 @@ It then prints a **Plan** and asks `Install and apply this? [Y/n]`. Nothing is w
 2. **Installs the agents** into your project. Files you already have (`CLAUDE.md`, `docs/`, settings) are kept.
 3. **Saves your choices** in `<guide>/connectors/sdlc.connectors.json` (`.claude/sdlc/...` for Claude, `.github/sdlc/...` for Copilot). Only URLs and the NAMES of token variables go in the file, never a token.
 4. **Shows what the connectors would change**, asks, then applies them: the MCP file (`.mcp.json` or `.vscode/mcp.json`), each agent's tool list, and the CI workflow.
-5. **Runs the agent checks.** You should see `71/71 checks passed` for Claude or `60/60` for Copilot.
+5. **Runs the agent checks.** You should see `76/76 checks passed` for Claude or `64/64` for Copilot.
 6. **Prints what is left for you.**
 
 ## 5. What is left for you

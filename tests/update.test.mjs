@@ -71,7 +71,7 @@ test('an update commits the team\'s work first, restores the agent, keeps the te
   const r = update([dir, '--yes', '--no-pull']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /committed/);
-  assert.match(r.stdout, /71\/71 checks passed/);
+  assert.match(r.stdout, /76\/76 checks passed/);
   assert.match(sh('git', ['-C', dir, 'log', '--oneline']).stdout, /Before SDLC agents update/);
   assert.match(readFileSync(join(dir, '.claude/agents/engineer.md'), 'utf8'), /^---\nname: engineer/);
   assert.equal(readFileSync(join(dir, 'notes.txt'), 'utf8'), 'my work');
@@ -97,7 +97,7 @@ test('a Copilot project is updated with the Copilot package', () => {
   writeFileSync(join(dir, '.github/agents/engineer.agent.md'), 'stale');
   const r = update([dir, '--yes', '--no-pull']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /60\/60 checks passed/);
+  assert.match(r.stdout, /64\/64 checks passed/);
   assert.match(readFileSync(join(dir, '.github/agents/engineer.agent.md'), 'utf8'), /^---/);
   rmSync(dir, { recursive: true });
 });

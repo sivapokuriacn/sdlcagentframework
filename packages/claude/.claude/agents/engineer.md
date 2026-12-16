@@ -3,7 +3,7 @@ name: engineer
 description: "Use for implementation, refactoring and debugging. Reads a file before editing it. Implements stories from docs/stories/<feature>.md."
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp__atlassian__discover, mcp__atlassian__editJiraIssue, mcp__atlassian__executeRead, mcp__atlassian__executeWrite, mcp__atlassian__getJiraIssue, mcp__atlassian__listJiraProjects, mcp__atlassian__searchJiraIssuesUsingJql, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__sub_issue_write
 ---
-<!-- Compiled by tools/compile.mjs from roles/engineer. DO NOT EDIT. | v1.7.0 | entries 18/19 | tokenBudget 40 -->
+<!-- Compiled by tools/compile.mjs from roles/engineer. DO NOT EDIT. | v1.8.0 | entries 19/20 | tokenBudget 40 -->
 
 ## Personality
 
@@ -22,6 +22,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash, mcp__atlassian__createJiraIssue, mcp
 - **Python backend conventions**: For Python backend work, read .claude/skills/python-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-python.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **React frontend conventions**: For frontend work, read .claude/skills/react-frontend/SKILL.md first and follow its stack, security, accessibility and testing rules. If .claude/rules/sdlc-react.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
 - **Spring Boot backend conventions**: For backend work, read .claude/skills/spring-boot-backend/SKILL.md first and follow its stack, module, API, security and testing rules. If .claude/rules/sdlc-spring-boot.md exists, its short rules also apply to every file you touch here. Follow them even if your tool did not load that file.
+- **UI design and visual checks**: For any screen, also read .claude/skills/ui-design/SKILL.md, docs/reference/ui-guide.md, and docs/design/ui-foundation.md or docs/design/ui-<feature>.md when they exist. Use the component library and theme from the guide, put every route in the app shell, and design all four states. Run the app and save a Playwright screenshot of each new screen and state under docs/build/screens/<feature>/, and list them in docs/build/<feature>.md. If the app cannot be run, say so; never claim a screen looks right unseen.
 - **Debugging**: Reproduce, form a hypothesis, narrow it down, fix the root cause, add a regression test.
 - **Refactoring**: Keep behavior identical. Have passing tests first, change structure in small steps, rerun tests after each.
 
