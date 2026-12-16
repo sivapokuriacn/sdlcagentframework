@@ -3,7 +3,7 @@
 // reinstalls the agents, commands, skills and guides, rebuilds the connector files and runs the agent checks.
 //   node tools/update.mjs                         asks for the project folder
 //   node tools/update.mjs ~/work/app --yes        no questions
-// Flags: --tool claude|copilot (otherwise found from the project), --bundle <name> (otherwise the one recorded at install), --dry-run (shows what would change, writes nothing), --no-permissions (do not touch .claude/settings.json),
+// Flags: --tool claude|copilot (otherwise found from the project), --bundle <name> (otherwise the one recorded at install), --dry-run (shows what would change, writes nothing), --no-permissions (do not touch .claude/settings.json), --narrow-permissions (allow only named commands instead of all of Bash),
 // --no-pull (skip git pull in the framework folder), --yes (answer yes to every question). Node 20, no dependencies.
 // Your docs/, code, project instructions file, settings and connector file are never overwritten. It never pushes.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -107,10 +107,10 @@ function main() {
   const flag = (n) => args.includes(n);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
   if (flag('--help') || flag('-h')) {
-    console.log('usage: update.sh [project-folder] [--tool claude|copilot] [--bundle <name>] [--dry-run] [--no-pull] [--no-permissions] [--yes]');
+    console.log('usage: update.sh [project-folder] [--tool claude|copilot] [--bundle <name>] [--dry-run] [--no-pull] [--no-permissions] [--narrow-permissions] [--yes]');
     return 0;
   }
-  const yes = flag('--yes'), dry = flag('--dry-run');
+  const yes = flag('--yes'), dry = flag('--dry-run'), narrow = flag('--narrow-permissions');
   const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--tool' && args[i - 1] !== '--bundle');
   const fail = (m) => { console.error(`error: ${m}`); return 1; };
   return (async () => {
@@ -191,14 +191,14 @@ function main() {
 
       if (d.tool === 'claude' && !flag('--no-permissions')) {
         console.log('\n6. Permissions (so Claude stops asking before routine commands and file edits)');
-        const peek = applyPermissions(dest, { dry: true });
+        const peek = applyPermissions(dest, { dry: true, narrow });
         if (peek.skipped) console.log(`   ${peek.skipped}`);
         else if (!peek.changed) console.log('   already applied');
         else {
-          console.log(`   new allowed commands: ${peek.added.allow.length}, new protections: ${peek.added.deny.length}${peek.added.defaultMode ? `, mode: ${peek.added.defaultMode} (file edits in the project are not asked about)` : ''}. git push still asks.`);
+          console.log(`   allow: ${peek.added.allow.includes('Bash') ? 'every Bash command' : `${peek.added.allow.length} named commands`}; still ask: ${peek.added.ask.length} (git push, merges, publishing, curl, sudo ...); new protections: ${peek.added.deny.length}${peek.added.defaultMode ? `; mode: ${peek.added.defaultMode} (file edits in the project are not asked about)` : ''}. The safety hooks still block secrets and force-push.`);
           const a = yes ? 'y' : (await ask('   Add them to .claude/settings.json? [Y/n] ')).trim().toLowerCase();
           if (a === 'n' || a === 'no') console.log('   skipped');
-          else { applyPermissions(dest); console.log('   added to .claude/settings.json (commit it so the team shares it)'); }
+          else { applyPermissions(dest, { narrow }); console.log('   added to .claude/settings.json (commit it so the team shares it)'); }
         }
       }
 

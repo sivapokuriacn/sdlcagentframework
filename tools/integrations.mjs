@@ -17,6 +17,7 @@ const REST_METHODS = ['GET', 'POST', 'PUT', 'PATCH'];
 export const HOOK_ACTIONS = {
   'block-secrets': { event: 'PreToolUse', matcher: 'Write|Edit|MultiEdit|Bash', summary: 'blocks writes or commands that contain a private key, a token or an .env file' },
   'block-dangerous-git': { event: 'PreToolUse', matcher: 'Bash', summary: 'blocks force-push, pushes to main or master, --no-verify and git reset --hard' },
+  'block-shell-scripts': { event: 'PreToolUse', matcher: 'Bash', summary: 'blocks python, node or perl scripts piped in or run inline, and sed -i, so files are read and edited with the Read, Grep, Edit and Write tools' },
 };
 
 const str = (v) => typeof v === 'string' && v.length > 0;
@@ -319,6 +320,23 @@ const RULES = [
   [/\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f?[a-zA-Z]*\\s+(\\/|~|\\$HOME)(\\s|$)/, 'deleting the root or home folder'],
 ];
 for (const [re, what] of RULES) if (re.test(cmd)) block(\`Blocked: \${what}. Ask the user to run this themselves if it is really needed.\`);
+process.exit(0);
+`;
+  }
+  if (action === 'block-shell-scripts') {
+    return `${HOOK_PRELUDE}
+if (tool !== 'Bash') process.exit(0);
+const cmd = args.command ?? '';
+const INTERP = '(?:python[0-9.]*|node|perl|ruby)';
+const RULES = [
+  [new RegExp('\\\\b' + INTERP + '\\\\b(?:\\\\s+-[A-Za-z]+)*\\\\s+-\\\\s*(?:<<|<|$|\\\\n)'), 'a script piped into an interpreter'],
+  [new RegExp('\\\\b' + INTERP + '\\\\b[^\\\\n|;&]*<<-?\\\\s*[\\'"]?\\\\w+'), 'a script written inline as a heredoc'],
+  [/\\b(?:python[0-9.]*)\\s+(?:-[A-Za-z]+\\s+)*-c\\b/, 'python -c'],
+  [/\\b(?:node|ruby)\\s+(?:-[A-Za-z]+\\s+)*-e\\b/, 'an inline -e script'],
+  [/\\bperl\\s+(?:-[A-Za-z]+\\s+)*-[A-Za-z]*[ep][A-Za-z]*\\b/, 'an inline perl script'],
+  [/\\bsed\\s+(?:-[A-Za-z]+\\s+)*-i/, 'sed -i'],
+];
+for (const [re, what] of RULES) if (re.test(cmd)) block(\`Blocked: \${what}. Do not read or edit files with a shell script. Read files and test results with the Read and Grep tools, change files with Edit and Write, and run a build or test by its own command (for example ./gradlew test or npm test).\`);
 process.exit(0);
 `;
   }

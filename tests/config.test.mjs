@@ -119,7 +119,7 @@ test('every option in the catalog validates, and choices that build nothing yet 
   assert.ok(!/scenarios/.test(w), 'scenarios now build workflows');
   assert.equal(configWarnings(root, { ...base, tools: ['claude'], stacks: [], domains: [], tracker: [], knowledge: [], host: ['github'], identity: [] }).join(), 'connector config only, no agents or docs yet: host');
   assert.deepEqual(configWarnings(root, { ...base, tools: ['claude'], stacks: [], domains: [], tracker: [], knowledge: [], host: [], identity: [] }), []);
-  assert.match(configWarnings(root, base).join('\n'), /copilot: hooks are not supported for this tool yet, so 2 hook\(s\) were skipped/);
+  assert.match(configWarnings(root, base).join('\n'), /copilot: hooks are not supported for this tool yet, so 3 hook\(s\) were skipped/);
 });
 
 test('sdlc.config.json lists every accepted option, kept in step with the catalog', () => {

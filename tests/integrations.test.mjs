@@ -18,9 +18,9 @@ const build = (t, c = full) => unzip(buildPackage(root, t, c).zip);
 const S = '.sdlc-agents/starter/';
 const PF = (guide) => `${guide}/connectors/sdlc.connectors.json`;
 
-test('the shipped config has only the two safety hooks, and every example in it is valid', () => {
+test('the shipped config has only the three safety hooks, and every example in it is valid', () => {
   assert.deepEqual(Object.keys(config.integrations).sort(), ['ci', 'hooks', 'mcp', 'rag', 'rest', 'triggers']);
-  assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }], 'the two safety hooks are on by default');
+  assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }, { action: 'block-shell-scripts' }], 'the three safety hooks are on by default');
   assert.ok(['mcp', 'rest', 'rag', 'triggers'].every((k) => config.integrations[k].length === 0));
   assert.deepEqual(config.integrations.ci, [{ name: 'build', stacks: ['spring-boot', 'python', 'react'] }], 'the build and test workflow is on by default');
   assert.deepEqual(validateIntegrations(examples), []);
@@ -148,6 +148,9 @@ test('hooks: scripts block secrets and dangerous git, and allow normal work', ()
   blocked('block-dangerous-git', 'Bash', { command: 'git reset --hard HEAD~3' });
   allowed('block-dangerous-git', 'Bash', { command: 'git push -u origin feature/order-history' });
   allowed('block-dangerous-git', 'Bash', { command: 'git status' });
+  for (const command of ["python3 -I - <<'E'\nimport re\nE", 'python3 - <<EOF\nx\nEOF', "python3 -c 'print(1)'", "node -e 'x'", 'sed -i s/a/b/ f', 'perl -pi -e s/a/b/ f']) blocked('block-shell-scripts', 'Bash', { command });
+  for (const command of ['python3 -m pytest', 'python3 script.py', 'node tools/x.mjs', './gradlew test --tests X', 'node --version', 'sed -n 1,5p f', "git commit -m \"$(cat <<'EOF'\nmsg\nEOF\n)\""]) allowed('block-shell-scripts', 'Bash', { command });
+  allowed('block-shell-scripts', 'Write', { file_path: '/p/a.py', content: 'python3 - <<EOF' });
   allowed('block-dangerous-git', 'Read', { file_path: '/p/a' });
 });
 

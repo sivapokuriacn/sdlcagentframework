@@ -21,7 +21,7 @@ test('mergePermissions adds new lines once, keeps the project\'s own lines and m
   assert.deepEqual(a.settings.hooks, { x: 1 });
   assert.equal(a.added.defaultMode, null);
   const b = mergePermissions(a.settings, sug);
-  assert.deepEqual(b.added, { allow: [], deny: [], defaultMode: null }); // idempotent
+  assert.deepEqual(b.added, { allow: [], ask: [], deny: [], defaultMode: null }); // idempotent
   assert.equal(mergePermissions({}, sug).settings.permissions.defaultMode, 'acceptEdits');
 });
 
@@ -71,7 +71,8 @@ test('update.sh --yes applies the permissions, and --no-permissions leaves setti
   const r2 = run(a);
   assert.equal(r2.status, 0, r2.stdout + r2.stderr);
   assert.match(r2.stdout, /Permissions/);
-  assert.match(r2.stdout, /git push still asks/);
+  assert.match(r2.stdout, /every Bash command/);
+  assert.match(r2.stdout, /still ask: 15/);
   assert.equal(JSON.parse(readFileSync(join(a, '.claude/settings.json'), 'utf8')).permissions.defaultMode, 'acceptEdits');
   assert.match(run(a).stdout, /already applied/);
   rmSync(a, { recursive: true });
@@ -87,5 +88,24 @@ test('the agents that run commands are told to edit with the editing tools, and 
   const allow = JSON.parse(readFileSync(join(d, '.sdlc-agents/starter/.claude/settings.sdlc-suggested.json'), 'utf8')).permissions.allow;
   for (const l of ['Bash(export:*)', 'Bash(./gradlew test:*)', 'Bash(./gradlew check:*)', 'Bash(npm ci:*)', 'Bash(grep:*)']) assert.ok(allow.includes(l), l);
   assert.ok(!allow.some((l) => /^Bash\((python3?|sh|bash|cat|node|perl|sed):\*\)$/.test(l)), 'no interpreter or cat that can write a file is allowed');
+  rmSync(d, { recursive: true });
+});
+
+test('the default allows every Bash command but keeps pushing, merging, publishing and network commands asking; narrow mode allows only the named commands', () => {
+  const d = installed();
+  const sug = JSON.parse(readFileSync(join(d, '.sdlc-agents/starter/.claude/settings.sdlc-suggested.json'), 'utf8'));
+  assert.ok(sug.permissions.allow.includes('Bash'));
+  for (const l of ['Bash(git push:*)', 'Bash(gh pr merge:*)', 'Bash(npm publish:*)', 'Bash(curl:*)', 'Bash(sudo:*)', 'Bash(terraform apply:*)']) assert.ok(sug.permissions.ask.includes(l), l);
+  assert.ok(!sug.permissions.ask.some((l) => sug.permissions.deny.includes(l)));
+  for (const l of ['Read(./.env)', 'Bash(git push --force:*)', 'Bash(rm -rf:*)', 'Bash(git reset --hard:*)']) assert.ok(sug.permissions.deny.includes(l), l);
+  const broad = mergePermissions({}, sug).settings.permissions;
+  assert.ok(broad.allow.includes('Bash') && broad.ask.length === 15);
+  const narrow = mergePermissions({}, sug, { narrow: true }).settings.permissions;
+  assert.ok(!narrow.allow.includes('Bash') && !narrow.ask && narrow.allow.includes('Bash(git commit:*)'));
+  assert.ok(narrow.deny.includes('Bash(rm -rf:*)'));
+  // applying narrow to a project writes no whole-Bash allow
+  const r = applyPermissions(d, { narrow: true });
+  assert.equal(r.changed, true);
+  assert.ok(!JSON.parse(readFileSync(join(d, '.claude/settings.json'), 'utf8')).permissions.allow.includes('Bash'));
   rmSync(d, { recursive: true });
 });

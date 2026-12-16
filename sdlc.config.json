@@ -56,6 +56,9 @@
       },
       {
         "action": "block-dangerous-git"
+      },
+      {
+        "action": "block-shell-scripts"
       }
     ],
     "triggers": [],

@@ -57,6 +57,7 @@ None.
 
 - `block-secrets`: blocks writes or commands that contain a private key, a token or an .env file (PreToolUse)
 - `block-dangerous-git`: blocks force-push, pushes to main or master, --no-verify and git reset --hard (PreToolUse)
+- `block-shell-scripts`: blocks python, node or perl scripts piped in or run inline, and sed -i, so files are read and edited with the Read, Grep, Edit and Write tools (PreToolUse)
 
 ## Event triggers
 

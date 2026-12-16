@@ -96,6 +96,7 @@ async function main() {
   const args = process.argv.slice(2);
   const yes = args.includes('--yes');
   const dry = args.includes('--dry-run');
+  const narrow = args.includes('--narrow-permissions');
   const ask = makeAsk();
   const say = (m = '') => console.log(m);
   const confirm = async (q, def = true) => {
@@ -195,11 +196,11 @@ async function main() {
 
   if (tool === 'claude' && !args.includes('--no-permissions')) {
     say('\n7. Permissions (so Claude stops asking before routine commands and file edits)');
-    const peek = applyPermissions(project, { dry: true });
+    const peek = applyPermissions(project, { dry: true, narrow });
     if (peek.skipped) say(`   ${peek.skipped}`);
     else if (!peek.changed) say('   already applied');
-    else if (await confirm(`   Add ${peek.added.allow.length} allowed commands, ${peek.added.deny.length} protections and "accept edits" mode to .claude/settings.json? git push still asks.`)) {
-      applyPermissions(project);
+    else if (await confirm(`   Allow ${peek.added.allow.includes('Bash') ? 'every Bash command' : `${peek.added.allow.length} named commands`} (git push, merges, publishing, curl and sudo still ask), add ${peek.added.deny.length} protections and "accept edits" mode to .claude/settings.json?`)) {
+      applyPermissions(project, { narrow });
       say('   added to .claude/settings.json (commit it so the team shares it)');
     } else say('   Skipped. Run update.sh later to apply them.');
   }

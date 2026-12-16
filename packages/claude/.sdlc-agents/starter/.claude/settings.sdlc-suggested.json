@@ -1,6 +1,7 @@
 {
-  "_comment": "Suggested permissions so Claude Code stops asking before routine commands and file edits in the workflows. Claude Code does not load this file itself: update.sh and init.sh merge it into .claude/settings.json (or merge it by hand). git push is not allowed, so pushing still asks. The allow lines come from the stacks you chose. Review each line against your own policy.",
+  "_comment": "Suggested permissions so Claude Code stops asking before commands and file edits in the workflows. Claude Code does not load this file itself: update.sh and init.sh merge it into .claude/settings.json (or merge it by hand). Bash is allowed as a whole; the commands under \"ask\" still ask (pushing, merging, publishing, deploying, network and admin commands); the deny list and the three safety hooks still block secrets, force-push and destructive commands. For a narrow list instead, apply it with --narrow-permissions. The stack lines come from the stacks you chose. Review every line against your own policy.",
   "permissions": {
+    "defaultMode": "acceptEdits",
     "allow": [
       "Bash(git status:*)",
       "Bash(git diff:*)",
@@ -29,6 +30,7 @@
       "Bash(git switch:*)",
       "Bash(git checkout -b:*)",
       "Bash(git stash:*)",
+      "Bash",
       "Bash(./gradlew build:*)",
       "Bash(./gradlew test:*)",
       "Bash(./gradlew check:*)",
@@ -49,6 +51,23 @@
       "Bash(ruff format --check:*)",
       "Bash(mypy:*)"
     ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(docker push:*)",
+      "Bash(npm publish:*)",
+      "Bash(terraform apply:*)",
+      "Bash(kubectl apply:*)",
+      "Bash(kubectl delete:*)",
+      "Bash(sudo:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.local)",
@@ -57,8 +76,12 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)",
-      "Bash(rm -rf:*)"
-    ],
-    "defaultMode": "acceptEdits"
+      "Bash(rm -rf:*)",
+      "Bash(git clean -fd:*)",
+      "Bash(git clean -fdx:*)",
+      "Bash(chmod -R 777:*)",
+      "Bash(mkfs:*)",
+      "Bash(dd if=:*)"
+    ]
   }
 }
