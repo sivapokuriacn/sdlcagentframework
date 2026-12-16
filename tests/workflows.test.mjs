@@ -164,3 +164,13 @@ test('every workflow command tells the conductor to read with Read and Grep and 
     }
   }
 });
+
+test('every workflow that ships code ends in a deployment step that always stops for approval', () => {
+  for (const name of ['greenfield', 'feature', 'bugfix', 'hotfix', 'refactor', 'release']) {
+    const w = JSON.parse(readFileSync(join(root, 'workflows', `${name}.json`), 'utf8'));
+    const last = w.steps.at(-1);
+    assert.equal(last.agent, 'devops-engineer', name);
+    assert.match(last.writes, /^docs\/deploy\//, name);
+    assert.equal(last.pause, true, `${name}: the last step pauses`);
+  }
+});

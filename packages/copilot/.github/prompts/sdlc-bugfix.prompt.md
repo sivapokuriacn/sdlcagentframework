@@ -31,3 +31,4 @@ Steps:
 3. **fix**: engineer, procedure "Fix a bug". Reads: docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md. Writes: code, tests and docs/build/<bug-id>.md.
 4. **review**: reviewer, procedure "Review a change". Reads: the diff; docs/test-reports/<bug-id>.md. Writes: docs/reviews/<bug-id>.md. (if it fails, send the findings back to "fix", up to 3 rounds)
 5. **regression**: qa-engineer, procedure "Validate a feature". Reads: docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md. Writes: docs/test-reports/<bug-id>.md (regression result added). (if it fails, send the findings back to "fix", up to 3 rounds)
+6. **deploy**: devops-engineer, procedure "Prepare a deployment". Reads: docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md. Writes: docs/deploy/<bug-id>.md. (always stop for my approval, even with --auto)

@@ -35,3 +35,4 @@ Steps:
 8. **review**: reviewer, procedure "Review a change". Reads: the scaffold diff; docs/stories/walking-skeleton.md; docs/specs/walking-skeleton.md. Writes: docs/reviews/<project>.md. (if it fails, send the findings back to "scaffold", up to 3 rounds)
 9. **test**: qa-engineer, procedure "Validate a feature". Reads: docs/stories/walking-skeleton.md; docs/build/scaffold.md. Writes: docs/test-reports/walking-skeleton.md. (if it fails, send the findings back to "scaffold", up to 3 rounds)
 10. **pipeline**: devops-engineer, procedure "Set up a pipeline". Reads: docs/build/scaffold.md; docs/test-reports/walking-skeleton.md; docs/design/architecture-baseline.md. Writes: docs/deploy/pipeline.md.
+11. **deploy**: devops-engineer, procedure "Prepare a deployment". Reads: docs/deploy/pipeline.md; docs/test-reports/walking-skeleton.md; docs/build/scaffold.md. Writes: docs/deploy/first-deployment.md. (always stop for my approval, even with --auto)

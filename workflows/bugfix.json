@@ -65,6 +65,17 @@
       ],
       "writes": "docs/test-reports/{slug}.md (regression result added)",
       "onFail": "fix"
+    },
+    {
+      "id": "deploy",
+      "agent": "devops-engineer",
+      "procedure": "Prepare a deployment",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "docs/deploy/{slug}.md",
+      "pause": true
     }
   ]
 }

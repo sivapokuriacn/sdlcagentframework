@@ -436,12 +436,12 @@ A workflow is an ordered list of steps. Each step names an agent, one of that ag
 
 | Workflow | Mode | Use it to |
 |---|---|---|
-| `greenfield` | new project | Start a project: brief, architecture baseline, threat model, walking skeleton, pipeline. Run once. |
+| `greenfield` | new project | Start a project: brief, architecture baseline, threat model, walking skeleton, pipeline, first deployment plan. Run once. |
 | `brownfield` | existing code | Assess existing code before changing it: as-is survey, behavior, test and security baselines, debt backlog. Run once. |
 | `feature` | both | Build a feature from request to deployment |
-| `bugfix` | existing code | Reproduce, find the cause, fix, review, check for regressions |
+| `bugfix` | existing code | Reproduce, find the cause, fix, review, check for regressions, deployment plan |
 | `hotfix` | existing code | Urgent fix with review, a security check when needed, rollback ready |
-| `refactor` | existing code | Change structure with no behavior change: impact, safety net, small steps |
+| `refactor` | existing code | Change structure with no behavior change: impact, safety net, small steps, deployment plan when runtime or infrastructure changes |
 | `spike` | both | Answer one time-boxed question and end in a recommendation |
 | `release` | both | Final tests, security check, release notes, rollout |
 

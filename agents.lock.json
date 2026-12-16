@@ -1,7 +1,7 @@
 {
   "version": 2,
   "packages": {
-    "claude": "8952101d76b6c36453b12c354565b44a3fa3f932cb315338f02437223432d0ce",
-    "copilot": "7d81915c3bea9c75a494cd1d1496b1736ff99df169986ccd74485d841eae69d3"
+    "claude": "c078ba8d36a4d8238151abf5d64df14e8c040906e1c6e637d6bcf94567969b22",
+    "copilot": "577d62027e902f0bf638e3f09ac96a53c1cfc7e40032198e23d7ea3bebb42b31"
   }
 }

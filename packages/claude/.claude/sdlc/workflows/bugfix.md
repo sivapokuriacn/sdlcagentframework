@@ -29,6 +29,7 @@ Each step stops for your approval unless you start with --auto. The agent for th
 | 3 | engineer | Fix a bug | docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md | code, tests and docs/build/<bug-id>.md |  |
 | 4 | reviewer | Review a change | the diff; docs/test-reports/<bug-id>.md | docs/reviews/<bug-id>.md | if it fails, send the findings back to "fix", up to 3 rounds |
 | 5 | qa-engineer | Validate a feature | docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md | docs/test-reports/<bug-id>.md (regression result added) | if it fails, send the findings back to "fix", up to 3 rounds |
+| 6 | devops-engineer | Prepare a deployment | docs/test-reports/<bug-id>.md; docs/build/<bug-id>.md | docs/deploy/<bug-id>.md | always stop for my approval, even with --auto |
 
 ## Hands-off, fix loops and records
 

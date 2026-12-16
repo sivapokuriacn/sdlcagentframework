@@ -79,6 +79,18 @@
       ],
       "writes": "docs/test-reports/{slug}.md (final result added)",
       "onFail": "refactor"
+    },
+    {
+      "id": "deploy",
+      "agent": "devops-engineer",
+      "procedure": "Prepare a deployment",
+      "reads": [
+        "docs/test-reports/{slug}.md",
+        "docs/build/{slug}.md"
+      ],
+      "writes": "docs/deploy/{slug}.md",
+      "when": "the refactor changes runtime behaviour, configuration or infrastructure",
+      "pause": true
     }
   ]
 }

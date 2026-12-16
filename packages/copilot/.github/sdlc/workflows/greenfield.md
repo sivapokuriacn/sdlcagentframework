@@ -35,6 +35,7 @@ Each step stops for your approval unless you start with --auto. The agent for th
 | 8 | reviewer | Review a change | the scaffold diff; docs/stories/walking-skeleton.md; docs/specs/walking-skeleton.md | docs/reviews/<project>.md | if it fails, send the findings back to "scaffold", up to 3 rounds |
 | 9 | qa-engineer | Validate a feature | docs/stories/walking-skeleton.md; docs/build/scaffold.md | docs/test-reports/walking-skeleton.md | if it fails, send the findings back to "scaffold", up to 3 rounds |
 | 10 | devops-engineer | Set up a pipeline | docs/build/scaffold.md; docs/test-reports/walking-skeleton.md; docs/design/architecture-baseline.md | docs/deploy/pipeline.md |  |
+| 11 | devops-engineer | Prepare a deployment | docs/deploy/pipeline.md; docs/test-reports/walking-skeleton.md; docs/build/scaffold.md | docs/deploy/first-deployment.md | always stop for my approval, even with --auto |
 
 ## Hands-off, fix loops and records
 

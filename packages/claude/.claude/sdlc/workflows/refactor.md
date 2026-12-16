@@ -31,6 +31,7 @@ Each step stops for your approval unless you start with --auto. The agent for th
 | 4 | engineer | Refactor without changing behavior | docs/test-reports/<refactor>.md; docs/design/<refactor>-impact.md | code and docs/build/<refactor>.md | in small steps |
 | 5 | reviewer | Review a change | the diff; docs/test-reports/<refactor>.md | docs/reviews/<refactor>.md | after each step; if it fails, send the findings back to "refactor", up to 3 rounds |
 | 6 | qa-engineer | Validate a feature | docs/test-reports/<refactor>.md; docs/build/<refactor>.md | docs/test-reports/<refactor>.md (final result added) | if it fails, send the findings back to "refactor", up to 3 rounds |
+| 7 | devops-engineer | Prepare a deployment | docs/test-reports/<refactor>.md; docs/build/<refactor>.md | docs/deploy/<refactor>.md | only if the refactor changes runtime behaviour, configuration or infrastructure; always stop for my approval, even with --auto |
 
 ## Hands-off, fix loops and records
 

@@ -120,6 +120,18 @@
         "docs/design/architecture-baseline.md"
       ],
       "writes": "docs/deploy/pipeline.md"
+    },
+    {
+      "id": "deploy",
+      "agent": "devops-engineer",
+      "procedure": "Prepare a deployment",
+      "reads": [
+        "docs/deploy/pipeline.md",
+        "docs/test-reports/walking-skeleton.md",
+        "docs/build/scaffold.md"
+      ],
+      "writes": "docs/deploy/first-deployment.md",
+      "pause": true
     }
   ]
 }
