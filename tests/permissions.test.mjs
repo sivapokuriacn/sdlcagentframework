@@ -95,13 +95,15 @@ test('the default allows every Bash command but keeps pushing, merging, publishi
   const d = installed();
   const sug = JSON.parse(readFileSync(join(d, '.sdlc-agents/starter/.claude/settings.sdlc-suggested.json'), 'utf8'));
   assert.ok(sug.permissions.allow.includes('Bash'));
+  for (const l of ['Read', 'Grep', 'Glob']) assert.ok(sug.permissions.allow.includes(l), l);
+  assert.ok(sug.permissions.deny.includes('Read(./.env)'), 'reads of .env stay denied');
   for (const l of ['Bash(git push:*)', 'Bash(gh pr merge:*)', 'Bash(npm publish:*)', 'Bash(curl:*)', 'Bash(sudo:*)', 'Bash(terraform apply:*)']) assert.ok(sug.permissions.ask.includes(l), l);
   assert.ok(!sug.permissions.ask.some((l) => sug.permissions.deny.includes(l)));
   for (const l of ['Read(./.env)', 'Bash(git push --force:*)', 'Bash(rm -rf:*)', 'Bash(git reset --hard:*)']) assert.ok(sug.permissions.deny.includes(l), l);
   const broad = mergePermissions({}, sug).settings.permissions;
   assert.ok(broad.allow.includes('Bash') && broad.ask.length === 15);
   const narrow = mergePermissions({}, sug, { narrow: true }).settings.permissions;
-  assert.ok(!narrow.allow.includes('Bash') && !narrow.ask && narrow.allow.includes('Bash(git commit:*)'));
+  assert.ok(!narrow.allow.includes('Bash') && !narrow.ask && narrow.allow.includes('Bash(git commit:*)') && narrow.allow.includes('Read'));
   assert.ok(narrow.deny.includes('Bash(rm -rf:*)'));
   // applying narrow to a project writes no whole-Bash allow
   const r = applyPermissions(d, { narrow: true });

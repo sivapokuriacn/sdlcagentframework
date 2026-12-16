@@ -1,8 +1,11 @@
 {
-  "_comment": "Suggested permissions so Claude Code stops asking before commands and file edits in the workflows. Claude Code does not load this file itself: update.sh and init.sh merge it into .claude/settings.json (or merge it by hand). Bash is allowed as a whole; the commands under \"ask\" still ask (pushing, merging, publishing, deploying, network and admin commands); the deny list and the three safety hooks still block secrets, force-push and destructive commands. For a narrow list instead, apply it with --narrow-permissions. The stack lines come from the stacks you chose. Review every line against your own policy.",
+  "_comment": "Suggested permissions so Claude Code stops asking before commands and file edits in the workflows. Read, Grep and Glob are allowed for the whole project; the deny list still blocks .env files and secrets/. Claude Code does not load this file itself: update.sh and init.sh merge it into .claude/settings.json (or merge it by hand). Bash is allowed as a whole; the commands under \"ask\" still ask (pushing, merging, publishing, deploying, network and admin commands); the deny list and the three safety hooks still block secrets, force-push and destructive commands. For a narrow list instead, apply it with --narrow-permissions. The stack lines come from the stacks you chose. Review every line against your own policy.",
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [
+      "Glob",
+      "Grep",
+      "Read",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
