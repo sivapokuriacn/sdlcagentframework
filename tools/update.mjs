@@ -170,7 +170,12 @@ function main() {
         if (a === 'n' || a === 'no') console.log('   not committed. The update will mix with these changes.');
         else {
           const c = git(dest, 'add', '-A'); const m = c.status === 0 ? git(dest, 'commit', '-q', '-m', 'Before SDLC agents update') : c;
-          if (m.status !== 0) return fail(`could not commit:\n${out(m)}\nCommit your work yourself, then run this again.`);
+          if (m.status !== 0) {
+            const noId = /identity unknown|unable to auto-detect email|no email was given/i.test(out(m));
+            return fail(noId
+              ? `git does not know who you are in this project, so it cannot commit. Set it once, then run this again:\n  git -C "${dest}" config user.name "Your Name"\n  git -C "${dest}" config user.email "you@your-company.com"`
+              : `could not commit:\n${out(m)}\nCommit your work yourself, then run this again.`);
+          }
           console.log('   committed');
         }
       }

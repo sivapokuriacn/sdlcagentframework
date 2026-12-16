@@ -148,3 +148,16 @@ test('a bundle install is recorded, and an update keeps to that bundle instead o
   assert.match(update([dir, '--bundle', 'nope', '--yes', '--no-pull']).stderr, /unknown bundle "nope"/);
   rmSync(dir, { recursive: true });
 });
+
+test('when git has no identity, the update says how to set it instead of printing a bare git error', () => {
+  const dir = project();
+  writeFileSync(join(dir, 'our-work.txt'), 'uncommitted\n');
+  const env = { ...process.env, HOME: mkdtempSync(join(tmpdir(), 'sdlc-nohome-')), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'user.useConfigOnly', GIT_CONFIG_VALUE_0: 'true' };
+  for (const k of ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL', 'EMAIL']) delete env[k];
+  const r = spawnSync('node', [join(root, 'tools', 'update.mjs'), dir, '--yes', '--no-pull'], { encoding: 'utf8', env });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr + r.stdout, /does not know who you are/);
+  assert.match(r.stderr + r.stdout, /config user\.name/);
+  assert.match(r.stderr + r.stdout, /config user\.email/);
+  rmSync(dir, { recursive: true });
+});
