@@ -18,9 +18,9 @@ const build = (t, c = full) => unzip(buildPackage(root, t, c).zip);
 const S = '.sdlc-agents/starter/';
 const PF = (guide) => `${guide}/connectors/sdlc.connectors.json`;
 
-test('the shipped config has only the three safety hooks, and every example in it is valid', () => {
+test('the shipped config has only the safety hooks and the project-reads approval, and every example in it is valid', () => {
   assert.deepEqual(Object.keys(config.integrations).sort(), ['ci', 'hooks', 'mcp', 'rag', 'rest', 'triggers']);
-  assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }, { action: 'block-shell-scripts' }], 'the three safety hooks are on by default');
+  assert.deepEqual(config.integrations.hooks, [{ action: 'block-secrets' }, { action: 'block-dangerous-git' }, { action: 'block-shell-scripts' }, { action: 'allow-project-reads' }], 'the three safety hooks are on by default');
   assert.ok(['mcp', 'rest', 'rag', 'triggers'].every((k) => config.integrations[k].length === 0));
   assert.deepEqual(config.integrations.ci, [{ name: 'build', stacks: ['spring-boot', 'python', 'react'] }], 'the build and test workflow is on by default');
   assert.deepEqual(validateIntegrations(examples), []);
@@ -152,6 +152,15 @@ test('hooks: scripts block secrets and dangerous git, and allow normal work', ()
   for (const command of ['python3 -m pytest', 'python3 script.py', 'node tools/x.mjs', './gradlew test --tests X', 'node --version', 'sed -n 1,5p f', "git commit -m \"$(cat <<'EOF'\nmsg\nEOF\n)\""]) allowed('block-shell-scripts', 'Bash', { command });
   allowed('block-shell-scripts', 'Write', { file_path: '/p/a.py', content: 'python3 - <<EOF' });
   allowed('block-dangerous-git', 'Read', { file_path: '/p/a' });
+  // allow-project-reads approves in-project reads on stdout and says nothing for secrets or outside paths
+  const approves = (tool, args) => { const r = spawnSync(process.execPath, [join(dir, 'allow-project-reads.mjs')], { input: JSON.stringify({ tool_name: tool, tool_input: args, cwd: '/p' }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '/p' } }); assert.equal(r.status, 0); return r.stdout.includes('"allow"'); };
+  writeFileSync(join(dir, 'allow-project-reads.mjs'), hookScript('allow-project-reads'));
+  assert.ok(approves('Read', { file_path: '/p/backend/src/test/TokenFactory.java' }));
+  assert.ok(approves('Read', { file_path: 'backend/a.java' }));
+  assert.ok(approves('Grep', { pattern: 'x' }));
+  assert.ok(approves('Glob', { pattern: '**/*.java', path: '/p/backend' }));
+  assert.ok(approves('Read', { file_path: '/p/.env.example' }));
+  for (const f of ['/etc/passwd', '/p/../q/a.java', '/p/.env', '/p/.env.local', '/p/secrets/k.txt', '/p/keys/a.pem', '/p/.ssh/id_rsa']) assert.ok(!approves('Read', { file_path: f }), f);
 });
 
 test('hooks: Claude gets a settings.json starter with grouped hooks and the scripts; Copilot skips them with a warning', () => {

@@ -18,6 +18,7 @@ export const HOOK_ACTIONS = {
   'block-secrets': { event: 'PreToolUse', matcher: 'Write|Edit|MultiEdit|Bash', summary: 'blocks writes or commands that contain a private key, a token or an .env file' },
   'block-dangerous-git': { event: 'PreToolUse', matcher: 'Bash', summary: 'blocks force-push, pushes to main or master, --no-verify and git reset --hard' },
   'block-shell-scripts': { event: 'PreToolUse', matcher: 'Bash', summary: 'blocks python, node or perl scripts piped in or run inline, and sed -i, so files are read and edited with the Read, Grep, Edit and Write tools' },
+  'allow-project-reads': { event: 'PreToolUse', matcher: 'Read|Grep|Glob', summary: 'approves reading files inside the project without a prompt, except secrets files; deny rules still apply' },
 };
 
 const str = (v) => typeof v === 'string' && v.length > 0;
@@ -337,6 +338,23 @@ const RULES = [
   [/\\bsed\\s+(?:-[A-Za-z]+\\s+)*-i/, 'sed -i'],
 ];
 for (const [re, what] of RULES) if (re.test(cmd)) block(\`Blocked: \${what}. Do not read or edit files with a shell script. Read files and test results with the Read and Grep tools, change files with Edit and Write, and run a build or test by its own command (for example ./gradlew test or npm test).\`);
+process.exit(0);
+`;
+  }
+  if (action === 'allow-project-reads') {
+    return `${HOOK_PRELUDE}
+// Approves reads of files inside the project, so Claude Code does not ask before reading its own source and tests.
+// Anything outside the project, or a secrets file, is left to the normal permission flow. Deny rules still win.
+import { resolve, relative, isAbsolute } from 'node:path';
+if (!['Read', 'Grep', 'Glob'].includes(tool)) process.exit(0);
+const root = resolve(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
+const base = resolve(input.cwd || root);
+const target = args.file_path ?? args.path ?? '';
+const full = target ? resolve(base, target) : base;
+const rel = relative(root, full);
+const SECRET = /(^|\\/)(\\.env(\\.(?!(example|sample|template)$)[\\w.-]+)?|id_(rsa|ed25519|ecdsa)|credentials(\\.json)?|secrets)(\\/|$)|\\.(pem|p12|pfx|key)$/;
+if (rel.startsWith('..') || isAbsolute(rel) || SECRET.test(rel)) process.exit(0);
+console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow', permissionDecisionReason: 'inside the project' } }));
 process.exit(0);
 `;
   }

@@ -59,6 +59,9 @@
       },
       {
         "action": "block-shell-scripts"
+      },
+      {
+        "action": "allow-project-reads"
       }
     ],
     "triggers": [],

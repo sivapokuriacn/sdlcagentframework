@@ -18,6 +18,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/sdlc/hooks/allow-project-reads.mjs\""
+          }
+        ],
+        "matcher": "Read|Grep|Glob"
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/sdlc/hooks/block-secrets.mjs\""
           }
         ],
